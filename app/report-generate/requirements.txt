@@ -1,0 +1,10 @@
+ecmwf-api-client
+cartopy
+metpy 
+cfgrib
+geopy
+xarray
+matplotlib
+pandas
+netCDF4
+imageio

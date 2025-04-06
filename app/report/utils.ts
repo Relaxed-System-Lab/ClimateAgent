@@ -6,6 +6,8 @@ type Metadata = {
   publishedAt: string
   summary: string
   image?: string
+  imagePath?: string
+  textContent?: string[]
 }
 
 function parseFrontmatter(fileContent: string) {
@@ -20,7 +22,15 @@ function parseFrontmatter(fileContent: string) {
     let [key, ...valueArr] = line.split(': ')
     let value = valueArr.join(': ').trim()
     value = value.replace(/^['"](.*)['"]$/, '$1') // Remove quotes
-    metadata[key.trim() as keyof Metadata] = value
+
+    // Handle arrays for keys like 'tags' or 'authors'
+    if (key.trim() === 'textContent') {
+      // Split the value by comma and trim each item
+      let arrayValues = value.split('||').map(item => item.trim());
+      metadata[key.trim()] = arrayValues; // Assign the array to the metadata
+    } else {
+      metadata[key.trim()] = value; // Assign the non-array value
+    }
   })
 
   return { metadata: metadata as Metadata, content }
@@ -50,7 +60,7 @@ function getMDXData(dir) {
 }
 
 export function getBlogPosts() {
-  return getMDXData(path.join(process.cwd(), 'app', 'blog', 'posts'))
+  return getMDXData(path.join(process.cwd(), 'app', 'report', 'posts'))
 }
 
 export function formatDate(date: string, includeRelative = false) {

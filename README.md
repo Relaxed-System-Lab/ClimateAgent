@@ -1,42 +1,26 @@
-# Portfolio Blog Starter
+Welcome to the Climate Report Demo repository! This project is structured into two main components:
 
-This is a porfolio site template complete with a blog. Includes:
+## 1. Report Generation (`app/report-generate` - Python)
 
-- MDX and Markdown support
-- Optimized for SEO (sitemap, robots, JSON-LD schema)
-- RSS Feed
-- Dynamic OG images
-- Syntax highlighting
-- Tailwind v4
-- Vercel Speed Insights / Web Analytics
-- Geist font
+This component is a Python pipeline that automates the generation of climate reports. It performs the following tasks:
+  1. **Data Download**: Retrieves raw climate data from a designated server. (`app/report-generate/code/download_data.py`)
+  2. **Data Processing**: Processes the downloaded data to extract relevant climate information, including atmospheric river (AR) visualizations. (`app/report-generate/code/[generate_IVT.py|predict_AR.py|visualize_AR.py]`)
+  3. **Report Generation**: Utilizes OpenAI APIs to generate sections of the climate report. (`app/report-generate/code/generate_report.py`)
+  4. **MDX Conversion**: Converts the generated content into an MDX file format for seamless integration with the frontend. (`app/report-generate/code/generate_report.py`)
 
-## Demo
+## 2. Frontend Application (Next.js)
 
-https://portfolio-blog-starter.vercel.app
+The remaining part of the repository comprises a Next.js frontend that:
+- Compiles the generated MDX files.
+- Renders them as a collection of report pages.
 
-## How to Use
+## Set up
 
-You can choose from one of the following two methods to use this repository:
-
-### One-Click Deploy
-
-Deploy the example using [Vercel](https://vercel.com?utm_source=github&utm_medium=readme&utm_campaign=vercel-examples):
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/vercel/examples/tree/main/solutions/blog&project-name=blog&repository-name=blog)
-
-### Clone and Deploy
-
-Execute [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app) with [pnpm](https://pnpm.io/installation) to bootstrap the example:
-
-```bash
-pnpm create next-app --example https://github.com/vercel/examples/tree/main/solutions/blog blog
+In order to launch the demo webpage, run the following command after cloning this repository.
+```shell
+npm i
+npm run dev
 ```
 
-Then, run Next.js in development mode:
+For report generation pipeline, please refer to the `readme.md` file in the `app/report-generate/` directory. 
 
-```bash
-pnpm dev
-```
-
-Deploy it to the cloud with [Vercel](https://vercel.com/templates) ([Documentation](https://nextjs.org/docs/app/building-your-application/deploying)).
