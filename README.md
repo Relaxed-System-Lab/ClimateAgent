@@ -1,5 +1,7 @@
 Welcome to the Climate Report Demo repository! This project is structured into two main components:
 
+![alt text](image.png)
+
 ## 1. Report Generation (`app/report-generate` - Python)
 
 This component is a Python pipeline that automates the generation of climate reports. It performs the following tasks:
