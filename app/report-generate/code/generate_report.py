@@ -3,6 +3,7 @@ import os # Included to Python
 from openai import OpenAI # OpenAI official Python package
 from IPython.display import Audio # Included to Python
 import base64
+from datetime import datetime
 
 load_dotenv()
 
@@ -15,7 +16,7 @@ def encode_image(image_path):
         return base64.b64encode(image_file.read()).decode("utf-8")
     
 # Path to your image
-image_path = ["AR/AR_IAP_week_freq_region/AR_frequency_week1_2025-01-01.png"]
+image_path = ["report-generate/AR/AR_IAP_week_freq_region/AR_frequency_week1_2025-01-01.png"]
 
 # Getting the Base64 string
 base64_image = [encode_image(path) for path in image_path]
@@ -29,18 +30,16 @@ response = client.responses.create(
         Attached is a visualization comparing Atmospheric River (AR) activity forecasts from IAP model. The maps display AR activity forecasts (AR days per week) and anomalies for the period of Week 1 (Jan 1 - Jan 7, 2025) over California. Based on the image, analyze and summarize the forecasted AR activity trends for Northern California, Central California, and Southern California, and provide a concise summary of the model.
 
         Use the following format (mdx header) for your response (Note that if more than one model predicts similarly, you can merge those predictions to make a report compact):
-        ---
+        
+        [Format]
         title: "AR Activity Forecast: (Appropriate Date)
         textContent: (Write 2-3 sentences within 15 words, descriptive analysis explaining how the model forecasts AR activity in Northern, Central, and Southern California, and describe whether the predictions indicate above-normal, near-normal, or below-normal AR activity.)
         summary: (provide a brief summary describing the AR activity over California during this period.)
-        ---
         
         [Example 1]
-        ---
         title: "AR Activity Forecast: Feb 17-23"
         textContent: "IAP is forecasting above-normal AR activity over Northern CA, near-normal AR activity over Central CA, and below-normal AR activity over Southern CA during Week 2 (17-23 Feb)"
         summary: "Models predicts below-normal AR activity forecasts over Southern CA during Week 2 (17-23 Feb)"
-        ---
  
         [Your Task]
         As in examples, write up an interpretation of modeling results for Week 1 (Jan 1 - Jan 7) (the given image).
@@ -57,10 +56,14 @@ response = client.responses.create(
     }],
 )
 
-print(response.output_text)
+print(f"""===
+{response.output_text}
+imagePath: {image_path[0]}
+publishedAt: {datetime.today().strftime('%Y-%m-%d')}
+===
+""")
 
-# TODO - process the output to conform to the following format
-
+# write a new mdx file in the following format
 # ---
 # title: "AR Activity Forecast: 11 March 2025"
 # publishedAt: "2025-04-05"
@@ -68,3 +71,13 @@ print(response.output_text)
 # textContent: "ECCC and ECMWF generally agree on slightly below-normal AR activity in Northem CA, near-normal to slightly above-normal AR activity in Central CA, and slightly above-normal to above-normal AR activity in Southern CA during Week 2 (17-23 Mar) || NCEP is forecasting below-normal AR activity in Northern CA and slightly below-normal AR activity in Central and Southern CA"
 # summary: "ECCC and ECMWF generally agree on AR activity over all of CA during Week 2 (17-23 Mar); NCEP differs, particularly over Central and Southern CA."
 # ---
+
+with open('report/posts/report.mdx', 'w') as file:
+    # Write a string to the file
+    file.write(f"""===
+{response.output_text}
+imagePath: {image_path[0]}
+publishedAt: {datetime.today().strftime('%Y-%m-%d')}
+===
+""")
+
