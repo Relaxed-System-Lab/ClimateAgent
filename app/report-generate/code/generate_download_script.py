@@ -91,7 +91,7 @@ def main():
     pattern = r'```python(.*?)```'
     match = re.findall(pattern, response.output_text, re.DOTALL)
 
-    with open(f'code/gpt-generated/download_grib_ncep_march_week2.py', 'w') as file:
+    with open(f'code/gpt-generated/download_${args.model}_${args.year}_${args.month}_week${args.week}.py', 'w') as file:
         # Write a string to the file
         file.write(f"""{match[0]}""")
 

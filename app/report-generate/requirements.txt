@@ -8,3 +8,4 @@ matplotlib
 pandas
 netCDF4
 imageio
+dotenv
