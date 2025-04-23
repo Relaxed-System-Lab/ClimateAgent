@@ -67,7 +67,7 @@ def main():
                     "model": "glob",
                     "origin": "ecmf",        # ecmf for ECMWF, anso for IAP-CAS, kwbc for NCEP
                     "param": "131/132/133",
-                    "step": [steps],
+                    "step": [steps],         # should start from 24 (e.g. 24/48/...)
                     "stream": "enfo",
                     "time": "00:00:00",
                     "type": "cf",
@@ -97,49 +97,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-# from ecmwfapi import ECMWFDataServer
-
-# server = ECMWFDataServer()
-
-# # Dates for March 10-16, 2025
-# dates = [
-#     '2025-03-10',
-#     '2025-03-11',
-#     '2025-03-12',
-#     '2025-03-13',
-#     '2025-03-14',
-#     '2025-03-15',
-#     '2025-03-16'
-# ]
-
-# # Convert to a slash-separated string as expected by ECMWF API
-# date_str = '/'.join(dates)
-
-# # Pressure levels (in hPa)
-# levelist = "200/300/500/700/850/925/1000"
-
-# # ECMWF parameter codes:
-# # 131 - U wind, 132 - V wind, 133 - Specific humidity
-# param = "131/132/133"
-
-# # Steps: 24h increments out to 46 days (ECMWF S2S goes to 46 days = 1104h)
-# steps = '/'.join(str(s) for s in range(24, 1105, 24))
-
-# server.retrieve({
-#     "class": "s2",
-#     "dataset": "s2s",
-#     "date": date_str,
-#     "expver": "prod",
-#     "levelist": levelist,
-#     "levtype": "pl",
-#     "model": "glob",
-#     "origin": "ecmf",        # ECMWF center
-#     "param": param,
-#     "step": steps,
-#     "stream": "enfo",
-#     "time": "00:00:00",
-#     "type": "cf",
-#     "target": "ECMWF_S2S_cf_20250310_20250316.grib"
-# })
-
-# print("Download complete!")

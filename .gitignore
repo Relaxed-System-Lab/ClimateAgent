@@ -40,3 +40,7 @@ next-env.d.ts
 *.grib
 *.nc
 *.pkl
+
+# API Experimentation
+play_with_api.py
+app/report-generate/code/ai-test/
