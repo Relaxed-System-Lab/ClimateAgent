@@ -27,3 +27,8 @@ fi
 # (2) Run the download script which is just generated from step (1)
 python "code/gpt-generated/download_${MODEL}_${YEAR}_${MONTH}_week${WEEK}.py"
 
+# (3) Generate IVT from downloaded raw data (grib file) 
+python code/generate_IVT.py --year $YEAR --month $MONTH --week $WEEK --model $MODEL
+
+# (4) Generate IVT 
+python code/generate_IVT.py --year $YEAR --month $MONTH --week $WEEK --model $MODEL

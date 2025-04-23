@@ -18,28 +18,58 @@ from argparse import ArgumentParser
 
 # =========== Global Parameters ==========
 
+parser = ArgumentParser()
+
+parser.add_argument('--year', type=int, required=True, help='The year in 4-digit format (e.g., 2023)')
+parser.add_argument('--month', type=int, required=True, help='The month in 2-digit format (e.g., 04)')
+parser.add_argument('--week', type=int, required=True, help='The month in 2-digit format (e.g., 04)')
+parser.add_argument('--model', type=str, required=True, help='model name')
+
+args = parser.parse_args()
+
+year = args.year
+month = args.month
+week = args.week
+model = args.model
+
 resolution_lat = 1.5
 resolution_long = 1.5
 predict_step = 21
 len_thres = 10  # Consider the condition not satisfied when the number of grid points is less than this value
 str_dual_thres = 'IVT_dual_thres_1999-2018_mon-'
 # Storage path for FGOALS output IVT field
-location_read = 'AR/IAP_IVT_2025/'
+location_read = f'AR/IVT/{model.lower()}'
 # Processed data save path
-location_save = "AR/predicted_AR_regional/"
+location_save = f"AR/predicted_AR_regional"
 # Threshold data path
 location_thres = 'predicted_IVT_thres/'
 
-parser = ArgumentParser()
+def get_start_date(year, month, week):
+    # Get the first day of the month
+    first_day_of_month = datetime.date(year, month, 1)
+    
+    # Calculate the first day of the specified week (Monday)
+    first_week_day = first_day_of_month + datetime.timedelta(weeks=week - 1)
+    
+    # Adjust to find the Monday of that week
+    monday = first_week_day - datetime.timedelta(days=first_week_day.weekday())
+        
+    # Format the output
+    return monday
 
-parser.add_argument('--year', type=str, required=True, help='The year in 4-digit format (e.g., 2023)')
-parser.add_argument('--month', type=str, required=True, help='The month in 2-digit format (e.g., 04)')
-
-args = parser.parse_args()
-
-year = int(args.year)
-month = int(args.month)
-
+def get_end_date(year, month, week):
+    # Get the first day of the month
+    first_day_of_month = datetime.date(year, month, 1)
+    
+    # Calculate the first day of the specified week (Monday)
+    first_week_day = first_day_of_month + datetime.timedelta(weeks=week - 1)
+    
+    # Adjust to find the Monday of that week
+    monday = first_week_day - datetime.timedelta(days=first_week_day.weekday())
+    sunday = monday + datetime.timedelta(days=6)
+    
+    # Format the output
+    return sunday
 
 # ============= Main Function ==============
 
@@ -48,8 +78,8 @@ def main():
     num_days = calendar.monthrange(year, month)[1]
     
     # Create start and end date strings
-    start_date = f"{year}-{month}-01"
-    end_date = f"{year}-{month}-{num_days}"
+    start_date = get_start_date(year, month, week).strftime('%Y%m%d')
+    end_date = get_end_date(year, month, week).strftime('%Y%m%d')
     
     # Main flow: loop only by timestep and step (ensemble dimension removed)
     timesteps = pd.date_range(start=start_date, end=end_date, freq='D')
@@ -407,7 +437,7 @@ def extract_IVT(timestep, step):
     # print(f"Starting to extract IVT data and thresholds for time {timestep}, step {step}...")
     real_time = timestep.strftime("%Y%m%d")
     filenames_total = "FGOALS_IVT_" + real_time + ".nc"
-    file_path = os.path.join(location_read, str(timestep)[0:7], filenames_total)
+    file_path = os.path.join(location_read, str(timestep.year), str(timestep.month), filenames_total)
     # print(f"Reading file: {file_path}")
     IVT_file = xr.open_dataset(file_path)
     IVT_wind = IVT_file['IVT']

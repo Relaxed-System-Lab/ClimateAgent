@@ -14,28 +14,77 @@ from concurrent.futures import ThreadPoolExecutor
 
 # =========== Global Parameters ============
 
-predict_step = 21
-IVT_path = "AR/IAP_IVT_2025/"
-Original_path = "data/"
+
 
 
 parser = ArgumentParser()
 
-parser.add_argument('--year', type=str, required=True, help='The year in 4-digit format (e.g., 2023)')
-parser.add_argument('--month', type=str, required=True, help='The month in 2-digit format (e.g., 04)')
+parser.add_argument('--year', type=int, required=True, help='The year in 4-digit format (e.g., 2023)')
+parser.add_argument('--month', type=int, required=True, help='month (e.g., 4, 12)')
+parser.add_argument('--week', type=int, required=True, help='week (e.g., 1, 2)')
+parser.add_argument('--model', type=str, required=True, help='Model (e.g., NCEP, IAP-CAS, ECMWF)')
 
 args = parser.parse_args()
 
 year = args.year
 month = args.month
+week = args.week
+model = args.model.lower()
+
+
+
+def get_week_date_range(year, month, week):
+    # Get the first day of the month
+    first_day_of_month = date(year, month, 1)
+    
+    # Calculate the first day of the specified week (Monday)
+    first_week_day = first_day_of_month + timedelta(weeks=week - 1)
+    
+    # Adjust to find the Monday of that week
+    monday = first_week_day - timedelta(days=first_week_day.weekday())
+    sunday = monday + timedelta(days=6)
+    
+    # Format the output
+    return f"{monday.strftime('%Y%m%d')}_{sunday.strftime('%Y%m%d')}"
+
+def get_start_date(year, month, week):
+    # Get the first day of the month
+    first_day_of_month = date(year, month, 1)
+    
+    # Calculate the first day of the specified week (Monday)
+    first_week_day = first_day_of_month + timedelta(weeks=week - 1)
+    
+    # Adjust to find the Monday of that week
+    monday = first_week_day - timedelta(days=first_week_day.weekday())
+        
+    # Format the output
+    return monday
+
+def get_end_date(year, month, week):
+    # Get the first day of the month
+    first_day_of_month = date(year, month, 1)
+    
+    # Calculate the first day of the specified week (Monday)
+    first_week_day = first_day_of_month + timedelta(weeks=week - 1)
+    
+    # Adjust to find the Monday of that week
+    monday = first_week_day - timedelta(days=first_week_day.weekday())
+    sunday = monday + timedelta(days=6)
+    
+    # Format the output
+    return sunday
+
+predict_step = 21
+# Expected: AR/IVT/ncep/2025/3
+IVT_path = f"AR/IVT/{model}/{year}/{month}"
+Original_path = "data/"
 
 # ============= Main Function ==============
 
 def main():
     
-    file = f"data/IAP{year}{month}.grib"
-
-
+    file = f"data/{model}_cf_{get_week_date_range(year, month, week)}.grib"
+    
     with tempfile.TemporaryDirectory() as temp_dir:
         data = xr.open_dataset(file, engine='cfgrib', backend_kwargs={
             'indexpath': os.path.join(temp_dir, f'index_q.idx')})
@@ -46,14 +95,14 @@ def main():
 
     layers = ['1000', '0925', '0850', '0700', '0500', '0300', '0200']
 
-    # TODO - is end_date really 2025-01-02?
-    start_date = date(2025, 1, 1)  # Calculation start date
-    end_date = date(2025, 2, 1)
-
+#     # TODO - is end_date really 2025-01-02?
+    start_date = get_start_date(year, month, week)  # Calculation start date
+    end_date = get_end_date(year, month, week)
+    
     date_tuples = [(current_date, layers, in_lon, in_lat, in_step) 
                 for current_date in (start_date + timedelta(days=n) for n in range((end_date - start_date).days + 1))]
 
-    max_workers = 10 
+    max_workers = 1
     print("Starting parallel processing for all time point data...")
 
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
@@ -66,13 +115,13 @@ def main():
     print("Processing for all time points completed.")
 
 
-# =========== Process Functions ============
+# # =========== Process Functions ============
 
 def process_date(date_tuple):
     date_timestep, date_layers, date_lon, date_lat, date_step = date_tuple
     date_str = date_timestep.strftime('%Y%m%d')
     
-    output_dir = f"AR/IAP_IVT_2025/{date_str[:4]}-{date_str[4:6]}"
+    output_dir = f"AR/IVT/{model}/{date_timestep.year}/{date_timestep.month}"
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
 
@@ -105,13 +154,14 @@ def calculate_ivt(layers, timestep):
 
     date_str = timestep.strftime('%Y-%m-%d')
     date_str = np.datetime64(date_str, 'ns')
+    
     shape = (7, predict_step, 121, 240)        # modify according to the region and domain
     qv_u = np.zeros(shape)
     qv_v = np.zeros(shape)
     
     p_levels = []
     # grib_file = "data/IAP202501.grib"
-    grib_file = f"data/IAP{year}{month}.grib"
+    grib_file = f"data/{model}_cf_{get_week_date_range(year, month, week)}.grib"
 
     # Use a temporary directory to store the GRIB index file
     with tempfile.TemporaryDirectory() as temp_dir:
@@ -123,11 +173,12 @@ def calculate_ivt(layers, timestep):
 
     # print("GRIB file reading completed.")
     print(date_str)
-
+    
     q = data['q'].sel(time=date_str).values
     u = data['u'].sel(time=date_str).values
     v = data['v'].sel(time=date_str).values
-    # print(f"Data shapes: q {q.shape}, u {u.shape}, v {v.shape}")
+
+    print(f"Data shapes: q {q.shape}, u {u.shape}, v {v.shape}")
 
     # Extract the list of pressure levels and convert them to float (unit: hPa)
     p_levels = np.array([float(lev) for lev in layers])

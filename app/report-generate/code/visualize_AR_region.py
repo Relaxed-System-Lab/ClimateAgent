@@ -11,10 +11,38 @@ from matplotlib.colors import LinearSegmentedColormap
 import matplotlib.colors as mcolors
 import pandas as pd
 import imageio
+from argparse import ArgumentParser
+
+parser = ArgumentParser()
+
+parser.add_argument('--year', type=int, required=True, help='The year in 4-digit format (e.g., 2023)')
+parser.add_argument('--month', type=int, required=True, help='month (e.g., 4, 12)')
+parser.add_argument('--week', type=int, required=True, help='week (e.g., 1, 2)')
+parser.add_argument('--model', type=str, required=True, help='Model (e.g., NCEP, IAP-CAS, ECMWF)')
+
+args = parser.parse_args()
+
+year = args.year
+month = args.month
+week = args.week
+model = args.model.lower()
+
+def get_start_date(year, month, week):
+    # Get the first day of the month
+    first_day_of_month = datetime.date(year, month, 1)
+    
+    # Calculate the first day of the specified week (Monday)
+    first_week_day = first_day_of_month + datetime.timedelta(weeks=week - 1)
+    
+    # Adjust to find the Monday of that week
+    monday = first_week_day - datetime.timedelta(days=first_week_day.weekday())
+        
+    # Format the output
+    return monday
 
 # ========== Global Parameters =========
 predict_AR_path = 'AR/predicted_AR_regional/'
-example_initial_date = datetime.datetime(2025, 1, 1, 0)
+example_initial_date = get_start_date(year, month, week)
 timestep_str = str(example_initial_date)  # Convert timestep to string
 year1 = int(timestep_str[0:4])
 month1 = int(timestep_str[5:7])
@@ -22,7 +50,7 @@ day1 = int(timestep_str[8:10])
 mypath_EA = predict_AR_path + str(year1) + '/' + str(month1) + '/' + str(day1) + '/'
 
 # Example file name format:
-example_file = f"AR_pathway_global_2025-01-01_01.nc"
+example_file = f"AR_pathway_global_{example_initial_date.strftime('%Y-%m-%d')}_01.nc"
 example_pathway = xr.open_dataset(mypath_EA + example_file)
 
 # ---- Define the visualization region boundaries ----
@@ -44,7 +72,7 @@ lon = region_dataset['longitude'].values
 
 # ============= Main Function ==============
 def main():
-    initial_date = datetime.datetime(2025, 1, 1)
+    initial_date = datetime.datetime.combine(get_start_date(year, month, week), datetime.datetime.min.time())
     lead_weeks = [1, 2, 3]      # Set multiple forecast weeks as needed
     lag_num = 0                 # Lag days (set to 0 when there is no ensemble)
     AR_forcast(initial_date, lead_weeks, lag_num)
@@ -206,7 +234,7 @@ def plot_AR_freq(AR_frequency, lon, lat, initial_date, validity_start, validity_
     ax.set_title(f'Validity: {validity_start.strftime("%Y-%m-%d")} to {validity_end.strftime("%Y-%m-%d")}', loc='right')
     
     # Check if save directory exists, if not, create it
-    save_dir = 'AR/AR_IAP_week_freq_region/'
+    save_dir = f'AR/AR_week_freq_region/{model}'
     if not os.path.exists(save_dir):
         os.makedirs(save_dir)
     plt.savefig(os.path.join(save_dir, f'AR_frequency_week{lead_week}_{initial_date.strftime("%Y-%m-%d")}.png'))
