@@ -1,0 +1,40 @@
+**Sub-task 1:** **Gather and preprocess week-2 (17-24 Mar) subseasonal forecast data.**
+- Acquire NCEP (GEFS/CFSv2) and ECMWF S2S ensemble forecasts for:
+  - IVT at the surface or 850-700 hPa (preferred vertical integration).
+  - Total precipitation.
+- Extract data for a bounding box over California (approx. 32°–42°N, 120°–125°W).
+- Obtain corresponding model climatologies for week-2 of March.
+- harmonize spatial/temporal resolution between model sources if necessary.
+
+---
+
+**Sub-task 2:** **Apply AR detection algorithms to identify AR activity.**
+- Run an AR detection algorithm (e.g., ARTMIP-standard, IVT threshold + geometry) separately on NCEP and ECMWF forecasts for 17-24 Mar.
+- Optionally, bias-correct IVT fields using model climatology before thresholding.
+- For each model, compute:
+  - AR count (number of time steps with AR detected over CA).
+  - AR duration, landfall location, and intensity metrics.
+  - Ensemble mean and spread for AR count/intensity.
+
+---
+
+**Sub-task 3:** **Visualize AR activity forecasts and ensemble statistics.**
+- Create maps showing ensemble mean AR occurrence frequency over California for each model.
+- Plot time series (or bar charts) of AR count, duration, or IVT maxima for the week.
+- Optionally, overlay model results for direct comparison.
+- Show ensemble spread (e.g., shading or error bars).
+
+---
+
+**Sub-task 4:** **Quantitatively compare and summarize model forecasts.**
+- Tabulate AR metrics (mean count, maximum IVT, event duration, etc.) for each model.
+- Compare model performance against each other and, if available, against reanalysis or recent observed AR events for similar periods.
+- Analyze ensemble spread and bias—discuss how these impact forecast confidence.
+
+---
+
+**Sub-task 5:** **Compose scientific summary report.**
+- Clearly summarize main findings regarding AR activity over California for week-2 (17-24 Mar): predicted frequency, intensity, regional focus, and inter-model agreement/disagreement.
+- Discuss forecast uncertainties (ensemble spread, bias).
+- Insert visuals (figure/table references) and cite climatology as context (above/below normal).
+- Note any caveats relating to data coverage, model resolution, or ARDT limitations.

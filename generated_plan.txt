@@ -1,0 +1,34 @@
+**Sub-task 1:** **Data Acquisition and Preprocessing**
+- a. Download or access ERA5 precipitation (e.g., total precipitation, tp) and 2m temperature (t2m) for North America (domain, e.g., 15�N�75�N, 200�W�45�W).
+- b. Extract daily data for 17�24 March 2025.
+- c. Load or define the array of weather regime labels (one per day in Week 2).
+- d. Aggregate data to weekly means (if data is daily/hourly).
+
+**Sub-task 2:** **Climatology Calculation and Anomaly Computation**
+- a. For each variable, calculate weekly climatology for Week 2 of March (17�24 March) over a chosen base period (e.g., 1991�2020).  
+  - Use the same calendar days from each year.
+- b. Compute anomalies for 2025 by subtracting climatology from observed values.
+
+**Sub-task 3:** **Composite Analysis by Weather Regimes**
+- a. For each weather regime (from the array), extract 2025 Week 2 days assigned to that regime.
+- b. Compute mean composite anomaly for precipitation and temperature for each regime.
+- c. Save mask/indices of dates matching each regime.
+
+**Sub-task 4:** **Statistical Significance Testing**
+- a. For each composite, perform statistical significance test at each grid point (e.g., one-sample t-test vs. historical Week 2 climatology).
+  - Optionally, use bootstrapping/randomization for robust significance, especially for small counts.
+- b. Apply field significance correction as appropriate (e.g., FDR).
+- c. Create boolean mask array for significance outcome (e.g., p<0.05).
+
+**Sub-task 5:** **Visualization: Multi-panel Anomaly Maps**
+- a. For each regime, generate a multi-panel map (one per variable per regime) of composite anomalies over North America.
+- b. Include colorbars with appropriate units/scales.
+- c. Overlay stippling to denote statistically significant regions.
+- d. Format maps with coastlines, borders, title, and labels.
+
+**Sub-task 6: Scientific Summary Report**
+- a. Write concise text summarizing key findings:
+  - Spatial anomaly patterns and magnitude by regime for precipitation and temperature.
+  - Regions with significant anomalies.
+  - Interpret results in the context of typical regime impacts.
+- b. Include figure(s) and brief methods summary (regimes, significance technique, climatology period).
