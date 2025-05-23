@@ -1,0 +1,1 @@
+For Week 2 of March, 2025 in Hong Kong, estimate the probability that the weekly maximum temperature exceeds the 90th percentile of historical weekly maximum temperatures (i.e., a "heatwave").

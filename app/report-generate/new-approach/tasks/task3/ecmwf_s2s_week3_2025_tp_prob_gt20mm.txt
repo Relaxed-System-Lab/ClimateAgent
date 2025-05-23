@@ -1,0 +1,10 @@
+ECMWF S2S Week 3 Forecast (>20 mm rain in Hong Kong)
+--------------------------------------------------------
+Forecast period: 2025-03-17 to 2025-03-23
+Ensemble size: 1
+Members > 20.0 mm: 1
+Probability: 1.000
+
+Ensemble member precipitation totals (mm):
+member  forecast_corr_mm
+    cf     501310.546875

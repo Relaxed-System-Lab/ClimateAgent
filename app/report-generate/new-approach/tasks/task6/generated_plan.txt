@@ -1,0 +1,43 @@
+**Main Task:** For Week 2 of March, 2025 in Hong Kong, estimate the probability that the weekly maximum temperature exceeds the 90th percentile of historical weekly maximum temperatures ("heatwave") using ECMWF S2S data.
+
+---
+
+**Sub-task 1:** Data Acquisition:  
+**A. Forecasts**
+- **Variable/parameter:** Maximum temperature at 2 metres in the last 6 hours (param code: 121)
+- **Level type:** Surface
+- **Model/source:** ECMWF S2S
+- **Spatial domain:** Grid cell(s) covering Hong Kong (~22.3N, 114.2E)
+- **Temporal period:** Week 2 of March 2025 (e.g., Mar 10–Mar 16, 2025)
+
+**B. Historical Climatology**
+- **Source:** ECMWF S2S reforecasts (hindcasts), same variable/parameter, level, and spatial domain as above.
+- **Period:** Same calendar week (Week 2 of March: e.g., Mar 8–14) for as many years as available (~1999–2022 typically).
+
+---
+
+**Sub-task 2:** Preprocess Temperature Data  
+- For each year/member:
+  - Aggregate 6-hourly max temperature data (param 121) to daily maxima for each day.
+  - For each forecast member (or reforecast year), compute the weekly maximum temperature (the highest daily max within the week).
+
+---
+
+**Sub-task 3:** Calculate the Heatwave Threshold (90th percentile)
+- Pool weekly maxima from all reforecast years (optionally, all ensemble members per year) for Week 2 of March.
+- Compute the 90th percentile of this historical distribution: this is the heatwave threshold.
+
+---
+
+**Sub-task 4:** Estimate Probability for 2025 Forecast  
+- For Week 2 of March 2025, for each ensemble member:
+  - Calculate weekly maximum temperature as above.
+  - Mark ensemble member as 'exceeds threshold' if its weekly max > calculated 90th percentile.
+- Compute the probability as the fraction of ensemble members exceeding the threshold.
+
+---
+
+**Sub-task 5:** Visualization and Reporting
+- Plot the distribution of historical weekly maxima with threshold indicated.
+- Plot the 2025 forecast ensemble weekly maxima, indicating what fraction exceed the threshold.
+- Produce a concise summary of the estimated probability and key figures.

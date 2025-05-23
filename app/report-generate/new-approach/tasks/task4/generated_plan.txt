@@ -1,0 +1,40 @@
+---
+
+**Sub-task 1:** Specify the Target Variable, Level, Source, Period, and Domain  
+- **Variable/Parameter:** Total precipitation (“228” in ECMWF S2S), units: mm  
+- **Level type:** Surface  
+- **Model/Source:** ECMWF S2S  
+- **Spatial Domain:** South Korea (approx. 33°N–39°N, 124°E–132°E)  
+- **Time Period:** Week 1 of July 2024 (2024-07-01 to 2024-07-07)
+
+---
+
+**Sub-task 2:** Download and Assemble Necessary Data  
+- **Forecast:** Obtain ECMWF S2S Week 1 forecast total precipitation (all ensemble members) initialized as close as possible before July 1, 2024 (e.g., last available late June 2024 run).
+- **Reforecasts:** Gather ECMWF S2S reforecast (“hindcast”) total precipitation for the same calendar week (past 20+ years, matching initialization approach), for calibrating model climatology and probabilities.
+
+> _Note: Clearly document variable: “Total precipitation (prcp, code 228), surface level.”  
+Source: ECMWF S2S database._
+
+---
+
+**Sub-task 3:** Preprocess and Aggregate Data  
+- For each ensemble member (forecast and reforecast), compute the accumulated total precipitation over the target week (2024-07-01 to 2024-07-07).
+- For each grid point or regional average (for South Korea), assemble forecast and reforecast weekly accumulations.
+
+---
+
+**Sub-task 4:** Calculate Probability of Exceedance (Calibration Step)  
+- **For each grid/region:**
+    - Using forecast ensemble: Calculate the raw forecast probability (fraction of ensemble members exceeding 20 mm in week 1).
+    - Using reforecasts: Calibrate/adjust forecast probabilities if possible (e.g., via quantile mapping or ensemble model output statistics (EMOS)), to account for model bias in simulating heavy rainfall.
+    - Optional: Create both raw and calibrated probabilities.
+
+---
+
+**Sub-task 5:** Visualize and Summarize Results  
+- **Spatial Maps:** Plot probability of >20 mm rainfall for week 1 of July 2024 over South Korea (gridded or regional average).
+- **Time series or histogram:** If needed, show historical reforecast distributions and observed forecast for context.
+- **Write brief scientific interpretation:** Summarize the estimated chance of >20 mm rainfall in the week, discuss confidence/uncertainty, climatology (is prediction above/below normal?), and any relevant forecast limitations.
+
+---

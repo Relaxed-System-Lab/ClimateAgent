@@ -1,0 +1,469 @@
+
+
+# ECMWF S2S Total Precipitation Downloaded Files
+**Data directory:** C:\Users\Hyeonjae Kim\Documents\web-dev\climate-report\app\report-generate\new-approach\tasks\task4\data
+
+## Directory Structure and Data Files
+
+- `data\228228_ecmf_forecast_sfc_cf_date-2024-06-24.grib`
+    - Realtime forecast; control
+- `data\228228_ecmf_forecast_sfc_pf_date-2024-06-24_mem1.grib`
+    - Realtime forecast; perturbed ensemble
+- `data\228228_ecmf_forecast_sfc_pf_date-2024-06-24_mem10.grib`
+    - Realtime forecast; perturbed ensemble
+- `data\228228_ecmf_forecast_sfc_pf_date-2024-06-24_mem2.grib`
+    - Realtime forecast; perturbed ensemble
+- `data\228228_ecmf_forecast_sfc_pf_date-2024-06-24_mem3.grib`
+    - Realtime forecast; perturbed ensemble
+- `data\228228_ecmf_forecast_sfc_pf_date-2024-06-24_mem4.grib`
+    - Realtime forecast; perturbed ensemble
+- `data\228228_ecmf_forecast_sfc_pf_date-2024-06-24_mem5.grib`
+    - Realtime forecast; perturbed ensemble
+- `data\228228_ecmf_forecast_sfc_pf_date-2024-06-24_mem6.grib`
+    - Realtime forecast; perturbed ensemble
+- `data\228228_ecmf_forecast_sfc_pf_date-2024-06-24_mem7.grib`
+    - Realtime forecast; perturbed ensemble
+- `data\228228_ecmf_forecast_sfc_pf_date-2024-06-24_mem8.grib`
+    - Realtime forecast; perturbed ensemble
+- `data\228228_ecmf_forecast_sfc_pf_date-2024-06-24_mem9.grib`
+    - Realtime forecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2005-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2006-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2007-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2008-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2009-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2010-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2011-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2012-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2013-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2014-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2015-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2016-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2017-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2018-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2019-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2020-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2021-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2022-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_cf_date-2024-06-24_hdate-2023-06-24.grib`
+    - Historical hindcast/reforecast; control
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2005-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2006-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2007-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2008-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2009-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2010-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2011-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2012-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2013-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2014-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2015-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2016-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2017-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2018-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2019-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2020-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2021-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2022-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem10_hdate-2023-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2005-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2006-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2007-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2008-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2009-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2010-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2011-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2012-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2013-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2014-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2015-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2016-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2017-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2018-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2019-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2020-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2021-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2022-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem1_hdate-2023-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2005-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2006-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2007-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2008-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2009-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2010-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2011-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2012-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2013-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2014-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2015-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2016-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2017-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2018-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2019-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2020-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2021-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2022-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem2_hdate-2023-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2005-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2006-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2007-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2008-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2009-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2010-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2011-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2012-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2013-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2014-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2015-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2016-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2017-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2018-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2019-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2020-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2021-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2022-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem3_hdate-2023-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2005-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2006-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2007-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2008-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2009-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2010-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2011-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2012-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2013-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2014-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2015-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2016-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2017-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2018-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2019-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2020-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2021-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2022-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem4_hdate-2023-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2005-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2006-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2007-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2008-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2009-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2010-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2011-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2012-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2013-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2014-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2015-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2016-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2017-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2018-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2019-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2020-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2021-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2022-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem5_hdate-2023-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2005-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2006-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2007-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2008-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2009-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2010-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2011-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2012-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2013-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2014-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2015-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2016-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2017-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2018-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2019-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2020-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2021-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2022-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem6_hdate-2023-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2005-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2006-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2007-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2008-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2009-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2010-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2011-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2012-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2013-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2014-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2015-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2016-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2017-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2018-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2019-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2020-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2021-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2022-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem7_hdate-2023-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2005-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2006-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2007-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2008-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2009-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2010-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2011-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2012-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2013-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2014-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2015-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2016-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2017-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2018-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2019-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2020-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2021-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2022-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem8_hdate-2023-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2005-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2006-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2007-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2008-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2009-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2010-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2011-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2012-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2013-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2014-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2015-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2016-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2017-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2018-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2019-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2020-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2021-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2022-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+- `data\228228_ecmf_hindcast_sfc_pf_date-2024-06-24_mem9_hdate-2023-06-24.grib`
+    - Historical hindcast/reforecast; perturbed ensemble
+
+## Variable and Parameter Descriptions
+ - Total precipitation (surface), ECMWF param code: 228228; units: mm
+
+## Target period:
+ - Week 1 of July 2024 (2024-07-01 to 2024-07-07)
+ - Reforecast years: 2005-2023; All files named with forecast/hindcast date, member, type.
+ - All files are in GRIB format.
+
+**NOTE:** Files may be large. Data is required for generating calibrated probabilities and forecast verification for the main analysis task.
+
+
+# ECMWF S2S Preprocessing Output
+## Preprocessed Files in `preprocessed/`
+
+## Preprocessing Description
+- For each ensemble member (forecast and reforecast), computed accumulated total precipitation for 2024-07-01 to 2024-07-07.
+- Output includes:
+  - NetCDF files with grid of weekly total precipitation for each member
+  - CSV with regional (South Korea) average for each member, for later calibration and probability computation.
+- Domain: 33–39°N, 124–132°E (South Korea bounding box)
+- Units: mm (consistent with ECMWF param 228228)

@@ -1,0 +1,43 @@
+**Main Task:** Generate a scientific summary report of Atmospheric River (AR) activity forecasts for Weeks 2 (17-24 March 2025) over California, using outputs from NCEP and ECMWF subseasonal models.
+
+---
+
+**Sub-task 1:** Collect and preprocess model forecast data and model climatology  
+- Download NCEP (GEFS/CFSv2) and ECMWF S2S forecast outputs for 17–24 March 2025.
+    - At minimum, extract U/V wind and specific humidity at 850, 700, and 500 hPa (to compute IVT).
+    - Extract total precipitation and surface variables for impact assessment.
+- Obtain matching model climatologies for bias-correction and anomaly calculation.
+- Regrid/interpolate data to a common 1° grid over California and adjacent Northeast Pacific (approx. 30°–45°N, 125°–115°W).
+
+---
+
+**Sub-task 2:** Compute Integrated Vapor Transport (IVT) and related AR metrics  
+- For each ensemble member and forecast day, compute IVT at each grid point:
+    - \( \text{IVT} = \frac{1}{g} \sqrt{(\int q \cdot u \, dp)^2 + (\int q \cdot v \, dp)^2} \), integrating from surface to 500 hPa.
+- Identify gridpoints and time periods with AR conditions (e.g., IVT > 500 kg m⁻¹ s⁻¹ for at least 24 hours, continuous regionally).
+- Calculate additional metrics:
+    - Frequency/probability of AR conditions (ensemble-based).
+    - Duration or intensity of AR events over California.
+    - Total precipitation, or precipitation attributable to AR events.
+
+---
+
+**Sub-task 3:** Visualize and compare AR activity forecasts between models  
+- Plot weekly mean IVT anomaly maps (forecast minus model climatology) for each model.
+- Map and compare probability of AR occurrence over California for 17–24 March from both models.
+- Plot spatial and temporal evolution (time series) of AR events and mean/peak IVT over California.
+- Optionally, show ensemble spread/uncertainty.
+
+---
+
+**Sub-task 4:** Quantitative and qualitative comparison  
+- Compare frequency, intensity, and spatial extent of AR events between NCEP and ECMWF models.
+- Quantify area-averaged AR metrics (mean IVT, AR days) over California.
+- Summarize agreement/disagreement between the two models, highlighting uncertainty.
+
+---
+
+**Sub-task 5:** Write scientific summary report  
+- Summarize and interpret key similarities and differences in AR forecasts for Weeks 2 (17–24 Mar) between NCEP and ECMWF.
+- Discuss forecast confidence, uncertainties, and likely hydrometeorological impacts (precipitation risk) for California.
+- Optionally, compare with historical climatology or recent analogs.

@@ -1,0 +1,38 @@
+**Sub-task 1:** **Define spatiotemporal domain and periods.**
+- Temporal: Week 2 of September 2018 (e.g., 8-14 Sept 2018).
+- Spatial: South Guangdong region, around Hong Kong (roughly 21°-25°N, 112°-116°E).
+
+---
+
+**Sub-task 2:** **Acquire and preprocess relevant S2S ECMWF forecast data.**  
+- Download ECMWF S2S forecasts for:
+    - 200-hPa and 850-hPa zonal wind (U) components (for RMM calculation).
+    - Outgoing longwave radiation (or proxy, e.g., top net longwave radiation if OLR is unavailable).
+    - Precipitation or convective precipitation.
+- Obtain hindcast/reforecast climatology for anomaly calculation and bias correction.
+
+---
+
+**Sub-task 3:** **Compute or obtain the RMM index for the target period.**
+- Calculate model-based RMM1 and RMM2 indices from ECMWF forecast fields, or try to find if indices are already provided by ECMWF S2S database.
+- Assess the amplitude (active if >1, inactive if <1).
+- Identify the dominant MJO phase for week 2.
+
+---
+
+**Sub-task 4:** **Visualize MJO forecast and diagnostics.**
+- Plot the MJO phase-space diagram (RMM1 vs RMM2) for the forecast period, highlighting week 2.
+- Map spatial anomalies of key variables (e.g., OLR/Top-net-lw, precipitation) over the region and time.
+- Highlight the South Guangdong/Hong Kong area on maps.
+
+---
+
+**Sub-task 5:** **Interpret results for South Guangdong/Hong Kong.**
+- Analyze expected impacts based on MJO phase and amplitude in week 2, referencing literature on typical weather influences for the identified phase.
+- Correlate forecasted anomalies (wind, precipitation, OLR) with potential impacts on local weather.
+
+---
+
+**Sub-task 6:** **Write a concise scientific summary/report.**
+- Summarize MJO forecast (phase, amplitude, confidence/ensemble spread).
+- Discuss implications for precipitation/convection/winds in the Hong Kong/South China region during week 2 of September 2018.

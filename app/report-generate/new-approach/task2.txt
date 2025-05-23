@@ -1,0 +1,1 @@
+Forecast the activity and phase of the Madden-Julian Oscillation (MJO) in Week 2 of September 2018 in the South Gaungdong region around Hong Kong.

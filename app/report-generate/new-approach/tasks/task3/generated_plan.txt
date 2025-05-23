@@ -1,0 +1,38 @@
+**Main Task:** Forecast the chance that Hong Kong will receive more than 20 mm rain in week 3 (March 17–23) of 2025, using ECMWF S2S precipitation forecasts (surface total precipitation).
+
+---
+
+**Sub-task 1:** Retrieve week 3 (Mar 17–23, 2025) ECMWF S2S forecast data for total precipitation (surface, param=228) over Hong Kong.
+  - **Location:** Hong Kong (approx 22.3°N, 114.2°E)
+  - **Model/source:** ECMWF S2S
+  - **Parameter:** Total precipitation (TP), param=228
+  - **Type of level:** Surface
+  - **Time period:** Forecasts initialized closest to Mar 3 or Mar 10, to target week 3 (Mar 17–23)
+
+**Sub-task 2:** Retrieve hindcast (“reforecast”) ECMWF S2S ensemble forecasts for total precipitation for Week 3 in March (for Hong Kong region, for past 20–30 years).
+  - **Purpose:** Establish forecast climatology and perform bias correction.
+  - **Model/source:** ECMWF S2S hindcasts
+  - **Parameter:** Total precipitation (TP), param=228, surface
+  - **Dates:** Use matching calendar weeks in March for past years.
+
+**Sub-task 3:** Apply bias correction to raw forecasts using hindcast climatology.
+  - **Approach:** Quantile mapping or mean/variance adjustment, as feasible.
+  - **Ensemble:** Adjust each forecast ensemble member accordingly.
+
+**Sub-task 4:** Calculate—for the week 3 forecast ensemble—what proportion of members predict >20 mm total rainfall for Hong Kong.
+  - **Probability metric:**  
+    - Prob = (number of ensemble members with week-3 precipitation > 20 mm) / (total ensemble members)
+
+**Sub-task 5:** Compare forecast to historical (climatological) probability:  
+  - Use hindcast data (step 2) to estimate climatological chance of >20 mm in Week 3 of March at Hong Kong.
+  - Compare to current forecasted probability of exceedance.
+
+**Sub-task 6:** Visualize:
+  - Histogram of ensemble weekly precipitation totals for week 3, with threshold (20mm) marked.
+  - Time series of past years showing hindcast probabilities and the range of observed/forecast values.
+  - Optional: “Plume” plot of week-3 forecast for 2025 with climatological distribution shaded.
+
+**Sub-task 7:** Generate a scientific summary:
+  - Quantify and interpret the probability of >20 mm rain in the week.
+  - Place forecast in the context of historical likelihood and model skill.
+  - Briefly discuss uncertainty and limitations.

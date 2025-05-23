@@ -1,0 +1,1 @@
+Predict whether Hong Kong in Week 2 of April 2025 will be warmer/colder or wetter/drier than normal.
