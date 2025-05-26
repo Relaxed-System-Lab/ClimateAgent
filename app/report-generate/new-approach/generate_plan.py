@@ -3,7 +3,7 @@ Script to generate a plan for a given task
 """
 import os
 import argparse
-from plan_utils import load_openai_client, generate_questions, generate_plan, extract_plan
+from agents import Planner
 
 def main():
     # Parse command line arguments
@@ -25,21 +25,23 @@ def main():
     # Create the output directory
     os.makedirs(args.output_dir, exist_ok=True)
     
-    # Initialize the OpenAI client
+    # Initialize the OpenAI client and Planner agent
+    from plan_utils import load_openai_client
     client = load_openai_client()
+    planner = Planner(client)
     
     # Generate contextual questions
     print("Generating contextual questions...")
-    questions = generate_questions(client, task, args.output_dir)
+    questions = planner.generate_questions(task, args.output_dir)
     print("\nGenerated Questions:")
     print(questions)
     
     # Generate plan using the questions
     print("\nGenerating plan...")
-    plan_text = generate_plan(client, task, questions, args.output_dir)
+    plan_text = planner.generate_plan(task, questions, args.output_dir)
     
     # Extract the plan part
-    extracted_plan = extract_plan(plan_text)
+    extracted_plan = planner.extract_plan(plan_text)
     
     print("\nExtracted Plan:")
     print(extracted_plan)

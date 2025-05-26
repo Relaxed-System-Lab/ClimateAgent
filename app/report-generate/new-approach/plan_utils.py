@@ -1,12 +1,18 @@
 """
 Utility functions for handling plan generation and extraction
+
+Utility functions only. Agent classes are now in agents.py
 """
 import re
 import os
 import json
 import datetime
+import subprocess
 from dotenv import load_dotenv
 from openai import OpenAI
+
+# --- AGENT INTERFACES MOVED TO agents.py ---
+# This file now only contains utility functions for planning, code generation, and validation.
 
 def load_openai_client():
     """
@@ -133,13 +139,14 @@ Here are some questions to refresh your memory.
 {questions}
              
 Answer those questions first and then decompose the given tasks into smaller subtasks as in the given example.
+
+When you break down the main task, you MUST use the exact heading style **Sub-task N:** (with double asterisks, a space, the word "Sub-task", the subtask number, and a colon) for each subtask. Do not use any other heading or markdown style for subtasks.
              
 [Note for downloading the data]
 Prioritize the data from the ECMWF S2S database. 
 The followings are available parameters (param code) from the datasource:
     (1) Type of level = Pressure levels
     - Geopotential height (156), Specific humidity (133), Temperature (130), U component of wind (131), V component of wind (132), Vertical velocity (135)
-    
     (2) Type of level = Surface
     - 10 metre U wind component (165), 10 metre V wind component (166), Convective precipitation (228143), Land-sea mask (172), Maximum temperature at 2 metres in the last 6 hours (121), Mean sea level pressure (151), Minimum temperature at 2 metres in the last 6 hours (122), Orography (228002), Snowfall water equivalent (228144), Soil type (43), Surface long-wave (thermal) radiation downwards (175), Surface net long-wave (thermal) radiation (177), Surface net short-wave (solar) radiation (176), Surface pressure (134), Surface runoff (174008), Surface short-wave (solar) radiation downwards (169), Time-integrated eastward turbulent surface stress (180), Time-integrated northward turbulent surface stress (181), Time-integrated surface latent heat net flux (147), Time-integrated surface sensible heat net flux (146), Top net long-wave (thermal) radiation (179), Total Precipitation (228228), Water runoff and drainage (228205)
     
@@ -217,3 +224,139 @@ def extract_plan(text):
         return match.group(1).strip()
     else:
         return ""
+
+def read_memory(task_dir):
+    """
+    Read the persistent memory (memory.json) for a given task directory.
+    Returns an empty dict if not found.
+    """
+    path = os.path.join(task_dir, "memory.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+def write_memory(task_dir, memory):
+    """
+    Write the persistent memory (memory.json) for a given task directory.
+    """
+    path = os.path.join(task_dir, "memory.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(memory, f, indent=2)
+
+def update_memory(task_dir, subtask_number, update_dict):
+    """
+    Update the persistent memory for a specific subtask.
+    Args:
+        task_dir (str): Directory for the task
+        subtask_number (int or str): Subtask number
+        update_dict (dict): Information to store for this subtask
+    """
+    memory = read_memory(task_dir)
+    memory.setdefault("subtasks", {})
+    memory["subtasks"][str(subtask_number)] = update_dict
+    write_memory(task_dir, memory)
+
+def extract_subtasks(plan_text: str) -> list:
+    """
+    Extract subtasks from the plan text.
+    Args:
+        plan_text (str): The plan text.
+    Returns:
+        list: List of subtask descriptions.
+    """
+    import re
+    pattern = r'(?:^|\n)\*\*Sub-task \d+:\*\*\s*(.*?)(?=(?:\n\*\*Sub-task \d+:\*\*)|$)'
+    matches = re.findall(pattern, plan_text, re.DOTALL)
+    subtasks = []
+    for match in matches:
+        cleaned = re.sub(r'^\s*-\s*', '', match, flags=re.MULTILINE)
+        cleaned = cleaned.strip()
+        subtasks.append(cleaned)
+    return subtasks
+
+# --- File I/O Utilities ---
+def read_plan(task_dir: str, file_name: str = "generated_plan.txt") -> str:
+    """
+    Read the plan from the specified file in the given directory.
+    Args:
+        task_dir (str): Directory containing the task files.
+        file_name (str): Name of the plan file.
+    Returns:
+        str: The plan text.
+    Raises:
+        FileNotFoundError: If the plan file does not exist.
+        IOError: If there is an error reading the file.
+    """
+    file_path = os.path.join(task_dir, file_name)
+    try:
+        with open(file_path, "r", encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError:
+        raise FileNotFoundError(f"Plan file not found: {file_path}")
+    except Exception as e:
+        raise IOError(f"Error reading plan file {file_path}: {e}")
+
+def read_task(task_dir: str, file_name: str = "task.txt") -> str:
+    """
+    Read the task from the specified file in the given directory.
+    Args:
+        task_dir (str): Directory containing the task files.
+        file_name (str): Name of the task file.
+    Returns:
+        str: The task text.
+    Raises:
+        FileNotFoundError: If the task file does not exist.
+        IOError: If there is an error reading the file.
+    """
+    file_path = os.path.join(task_dir, file_name)
+    try:
+        with open(file_path, "r", encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError:
+        raise FileNotFoundError(f"Task file not found: {file_path}")
+    except Exception as e:
+        raise IOError(f"Error reading task file {file_path}: {e}")
+
+def save_code_file(code: str, task_dir: str, filename: str) -> str:
+    """
+    Save code to a file in the task directory.
+    Args:
+        code (str): The code to save.
+        task_dir (str): Directory containing the task files.
+        filename (str): Name of the file to save.
+    Returns:
+        str: Path to the saved file.
+    Raises:
+        IOError: If there is an error writing the file.
+    """
+    code_dir = os.path.join(task_dir, "code")
+    os.makedirs(code_dir, exist_ok=True)
+    file_path = os.path.join(code_dir, filename)
+    try:
+        with open(file_path, "w", encoding="utf-8") as f:
+            f.write(code)
+        return file_path
+    except Exception as e:
+        raise IOError(f"Error saving code file {file_path}: {e}")
+
+def run_python_code(code_path: str, task_dir: str) -> tuple:
+    """
+    Execute a Python script and capture its output and errors.
+    Args:
+        code_path (str): Path to the Python script.
+        task_dir (str): Directory to run the script in.
+    Returns:
+        tuple: (success (bool), output (str), error (str))
+    """
+    try:
+        result = subprocess.run(
+            ["python", code_path],
+            cwd=task_dir,
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        return True, result.stdout, ""
+    except subprocess.CalledProcessError as e:
+        return False, e.stdout, e.stderr

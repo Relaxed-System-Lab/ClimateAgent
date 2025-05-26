@@ -1,0 +1,33 @@
+**Main Task:** Predict the likely start or end of the rainy season in Hong Kong in 2025 using ECMWF S2S forecasts.
+
+---
+
+**Sub-task 1:** Define quantitative “onset” and “withdrawal” criteria tailored for Hong Kong using only available S2S parameters.
+- Choose a rainfall threshold for onset/end (e.g., daily mean precipitation >5 mm/day for 5 consecutive days).
+- Document the spatial domain for Hong Kong (e.g., 22.2°–22.6°N, 113.8°–114.4°E).
+- Justify the use of total precipitation (surface; param code 228228) as the main variable for onset/withdrawal detection.
+
+**Sub-task 2:** Download and preprocess ECMWF S2S total precipitation forecasts for the Hong Kong domain for early 2025.
+- **Variable(s):** Total Precipitation (param=228228)
+- **Level type:** Surface
+- **Model/source:** ECMWF S2S
+- Define which forecast initialization dates to cover (e.g., all January–June 2025 runs for onset, July–October for withdrawal).
+- Regrid or average model data to the Hong Kong area.
+
+**Sub-task 3:** Bias-correct model precipitation, if possible, using model climatology or reanalysis.
+- Download model hindcast precipitation for Hong Kong for 20 past years (same forecast lead/season) to estimate systematic bias.
+- Apply bias correction (e.g., quantile mapping, mean adjustment) to the 2025 forecast.
+
+**Sub-task 4:** Detect the predicted rainy season onset (or withdrawal) from bias-corrected precipitation forecast.
+- Smooth precipitation time series (e.g., 5-day mean).
+- Automatically identify the first window when precipitation exceeds (or falls below) threshold for required duration.
+- Calculate uncertainty range from model ensemble members.
+
+**Sub-task 5:** Visualize the results.
+- Plot forecasted total precipitation over time for 2025 (with ensemble spread, bias-corrected and raw).
+- Indicate predicted rainy season onset (or withdrawal) dates and threshold(s) used.
+- (Optional) Compare to observed climatological onset/withdrawal dates.
+
+**Sub-task 6:** Summarize predictions and associated uncertainty.
+- Report predicted onset/withdrawal dates with confidence intervals.
+- Briefly interpret the result in context of local climatology and model uncertainties.
