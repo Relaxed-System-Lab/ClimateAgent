@@ -342,15 +342,20 @@ def extract_model_version_dates(origin_code, param_code, type_, level=None):
 def extract_reforecast_metadata_for_model_version(origin_code, param_code, type_, model_version_date, level=None, outpath=None):
     """
     Given origin, param, type, model version date, and optionally level (for pressure-level params), extract all available fields (metadata) for reforecast mode.
-    Saves the result to outpath if provided. Returns a dictionary with all available fields (model_version_dates, hindcast_dates, ensemble_numbers, steps, params, date_year_month, levels, level_params, etc.), except 'levelist-param' and 'param'.
-    Raises ValueError for invalid param/level combinations.
+    Uses the correct URL for daily averaged, surface, or pressure level variables.
     """
     validate_param_and_level(param_code, level)
+    param_type = get_param_type(param_code)
     is_pl = int(param_code) in PL_PARAM_CODES
-    levtype = 'pl' if is_pl else 'sfc'
-    url = REFORECAST_URL.format(origin=origin_code, levtype=levtype, type=type_, param=param_code)
-    if is_pl and level is not None:
-        url = url.replace('/?param={param}', '') + f'?levelist-param={level};{param_code}'
+    # Choose URL based on param_type
+    if param_type == 'daily_averaged':
+        levtype = 'sfc'
+        url = DAILY_AVG_REFORECAST_URL.format(origin=origin_code, type=type_, param=param_code)
+    else:
+        levtype = 'pl' if is_pl else 'sfc'
+        url = REFORECAST_URL.format(origin=origin_code, levtype=levtype, type=type_, param=param_code)
+        if is_pl and level is not None:
+            url = url.replace('/?param={param}', '') + f'?levelist-param={level};{param_code}'
     chrome_options = Options()
     chrome_options.add_argument('--headless')
     chrome_options.add_experimental_option('excludeSwitches', ['enable-logging'])
@@ -383,15 +388,20 @@ def extract_reforecast_metadata_for_model_version(origin_code, param_code, type_
 def extract_realtime_metadata_for_model_version(origin_code, param_code, type_, level=None, outpath=None):
     """
     Given origin, param, type, and optionally level (for pressure-level params), extract all available fields (metadata) for real-time mode.
-    Saves the result to outpath if provided. Returns a dictionary with all available fields (model_version_dates, hindcast_dates, ensemble_numbers, steps, params, date_year_month, levels, level_params, etc.), except 'levelist-param' and 'param'.
-    Raises ValueError for invalid param/level combinations.
+    Uses the correct URL for daily averaged, surface, or pressure level variables.
     """
     validate_param_and_level(param_code, level)
+    param_type = get_param_type(param_code)
     is_pl = int(param_code) in PL_PARAM_CODES
-    levtype = 'pl' if is_pl else 'sfc'
-    url = REALTIME_URL.format(origin=origin_code, levtype=levtype, type=type_, param=param_code)
-    if is_pl and level is not None:
-        url = url.replace('/?param={param}', '') + f'?levelist-param={level};{param_code}'
+    # Choose URL based on param_type
+    if param_type == 'daily_averaged':
+        levtype = 'sfc'
+        url = DAILY_AVG_REALTIME_URL.format(origin=origin_code, type=type_, param=param_code)
+    else:
+        levtype = 'pl' if is_pl else 'sfc'
+        url = REALTIME_URL.format(origin=origin_code, levtype=levtype, type=type_, param=param_code)
+        if is_pl and level is not None:
+            url = url.replace('/?param={param}', '') + f'?levelist-param={level};{param_code}'
     chrome_options = Options()
     chrome_options.add_argument('--headless')
     chrome_options.add_experimental_option('excludeSwitches', ['enable-logging'])

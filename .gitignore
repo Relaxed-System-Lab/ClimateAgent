@@ -40,6 +40,8 @@ next-env.d.ts
 *.grib
 *.nc
 *.pkl
+*.idx
+*.csv
 
 # API Experimentation
 play_with_api.py
