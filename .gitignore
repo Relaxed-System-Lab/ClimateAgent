@@ -46,3 +46,5 @@ next-env.d.ts
 # API Experimentation
 play_with_api.py
 app/report-generate/code/ai-test/
+app/report-generate/new-approach/experiments
+app/report-generate/new-approach/log

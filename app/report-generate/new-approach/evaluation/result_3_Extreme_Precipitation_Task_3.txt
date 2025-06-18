@@ -1,0 +1,66 @@
+**Systematic Evaluation of the System Report Against the Golden Report**
+
+---
+
+### 1. **Readability (0-10)**
+**Score:** 8
+
+**Justification:**  
+The system report is clear, well-structured and uses academic language. It includes a title, a clear **Methodology** section, an **Event Evolution** narrative, and a **Key Findings and Context** summary. It uses temporal markers and scientific language fluently.  
+However, compared to the golden report, it is more technical and less approachable for non-experts due to more condensed explanations and denser terminology (e.g., "core intensity declined slightly"). The golden report, in contrast, uses short bullet paragraphs and plain language for each date, making it slightly easier for a general reader to follow.
+
+---
+
+### 2. **Scientific Rigor (0-10)**
+**Score:** 9
+
+**Justification:**  
+The system report contains technically sound scientific explanations, explicit methodological descriptions, and interprets the evolution of precipitation with quantification (e.g., threshold areas, core migration speed). The golden report, while correct, does not describe any data processing or calculation methods.  
+The only reason for not assigning a perfect 10 is that some meteorological processes (e.g., explanation of why the core migrated northeastward) remain implicit and the interpretation is focused mostly on spatial/temporal evolution rather than underlying causes. However, this is a minor issue relative to the rigor shown.
+
+---
+
+### 3. **Completeness (0-10)**
+**Score:** 8
+
+**Justification:**  
+The system report covers all major phases (onset, intensification, peak, weakening/end) as in the golden report, and supplements with more quantitative detail (threshold exceedance, core movement).  
+However, some nuanced qualitative observations in the golden report—such as the explicit comment "virtually no precipitation" on the final day, and distinctions in regional coverage (e.g., "southern areas have weaker rain")—are summarized or omitted. Furthermore, the system report does not explicitly mention the exact color value associations as seen in the reference report text, which closely links the text commentary to visual plot interpretation.
+
+---
+
+### 4. **Visual/Figure Quality (0-10)**
+**Score:** 8
+
+**Justification:**  
+Both sets of images are similar in terms of scientific content and style: 
+- Stepped color scales for precipitation are consistent.
+- Both show six panels (one per day).
+- Both show province/city locations/boundaries clearly.
+
+However:
+- The system images have titles and colorbars well placed, but in one version, the colorbar is slightly overlapping with panel 3 in the bottom set, which is a very minor visual issue.
+- The golden report's first image provides a full colorbar label, and the layout is slightly more compact. The legends and colorbars in both are clear, but the golden report’s legends and axis formatting are marginally more standard (e.g., "Total precipitation (mm)" labeled vertically).
+- Both images are highly readable, but the golden report has slightly better legend placement and less overlap risk.
+
+---
+
+## **Overall Average Score**
+(8 + 9 + 8 + 8) / 4 = **8.25**
+
+---
+
+### **Summary Table**
+
+| Criterion              | Score | Justification Summary                        |
+|------------------------|-------|----------------------------------------------|
+| Readability            |   8   | Structured, technical, minor accessibility loss vs reference |
+| Scientific Rigor       |   9   | High; shows explicit methods and quantitation |
+| Completeness           |   8   | All phases covered; some qualitative details less explicit |
+| Visual/Figure Quality  |   8   | Clear, accurate; minor colorbar overlap in system report      |
+| **Overall Average**    | **8.25** |                                          |
+
+---
+
+**Conclusion:**  
+The system report closely matches the golden report in both scientific and visual quality, with some added rigor and quantitation. Small losses in qualitative narrative and accessibility prevent it from reaching a perfect result. With some minor improvements in visual layout and qualitative descriptions, it could be ideal.

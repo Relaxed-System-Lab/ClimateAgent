@@ -8,14 +8,34 @@ import traceback
 from dotenv import load_dotenv
 import openai
 from data_download_agent.extract_ecmwf_metadata import PARAMS, get_param_type, extract_available_levels_for_param, extract_realtime_metadata_for_model_version, extract_model_version_dates, extract_reforecast_metadata_for_model_version
+import hashlib
+import datetime
 
 from .base import BaseAgent
 from .utils import format_available_params
+from .logger_utils import get_agent_logger
+
+# Model/Database to origin code mapping for S2S data sources
+MODEL_ORIGIN_MAPPING = {
+    "BoM": "ammc",
+    "CMA": "babj",
+    "CNRM": "lfpw",
+    "CPTEC": "sbbc",
+    "ECCC": "cwao",
+    "ECMWF": "ecmf",
+    "HMCR": "cmcm",
+    "IAP-CAS": "anso",
+    "ISAC-CNR": "isac",
+    "JMA": "rjtd",
+    "KMA": "rksl",
+    "NCEP": "kwbc",
+    "UKMO": "egrr"
+}
 
 AVAILABLE_PARAMS_TEXT = format_available_params(PARAMS)
 
 class ECMWFDownloadAgent(BaseAgent):
-    def __init__(self, output_dir="./ecmwf_downloads", log_file="downloadAgent.log"):
+    def __init__(self, output_dir="./ecmwf_downloads", log_file="ecmwf_download_agent.log"):
         """
         Initialize the ECMWFDownloadAgent.
         Args:
@@ -24,24 +44,22 @@ class ECMWFDownloadAgent(BaseAgent):
         """
         self.output_dir = output_dir
         os.makedirs(self.output_dir, exist_ok=True)
-        # Set log directory as a sibling to output_dir
         self.log_dir = os.path.join(os.path.dirname(os.path.abspath(self.output_dir)), "log")
         os.makedirs(self.log_dir, exist_ok=True)
         self.log_path = os.path.join(self.log_dir, log_file)
-        logging.basicConfig(filename=self.log_path, level=logging.INFO, 
-                            format='%(asctime)s %(levelname)s %(message)s')
+        self.logger = get_agent_logger("ECMWFDownloadAgent", self.log_dir, log_file)
         load_dotenv()
         openai.api_key = os.getenv("OPENAI_API_KEY")
-        self.model = "o4-mini"
+        self.model = "o4-mini" # "gpt-4.1"
 
-    def log(self, msg):
+    def log(self, msg, level="info"):
         """
         Log a message to the agent's log file and print it.
         Args:
             msg (str): Log message.
         """
         print(msg)
-        logging.info(msg)
+        getattr(self.logger, level)(msg)
 
     def _extract_param_info(self, task_description: str) -> dict:
         """
@@ -49,6 +67,7 @@ class ECMWFDownloadAgent(BaseAgent):
         Returns a dict or list of dicts with parameter extraction results.
         """
         param_dict = PARAMS
+        mapping_str = """Model/Database to origin code mapping:\n""" + "\n".join([f"- {k}: {v}" for k, v in MODEL_ORIGIN_MAPPING.items()])
         prompt = f"""
 You are an expert in ECMWF S2S data. Given the following download task description and the available ECMWF parameter dictionary, extract the required download parameters in this JSON format:
 {{
@@ -63,20 +82,26 @@ If both forecast and reforecast are needed, return a list of such dicts (one for
 Available ECMWF parameters (use only codes from this dictionary):
 {json.dumps(param_dict, indent=2)}
 
+IMPORTANT: Always use the correct 'origin' code for the requested model/database.
+{mapping_str}
+(Always use the correct origin code for the requested model/database. For IAP-CAS, use origin="anso". Do NOT use origin="ecmf" unless ECMWF is specifically requested.)
+
 Task description:
 {task_description}
 """
         response = openai.chat.completions.create(
-            model=self.model,
+            model="gpt-4.1",
             messages=[{"role": "user", "content": prompt}]
         )
         content = response.choices[0].message.content
+        print(content)
         try:
             if content.strip().startswith('```json'):
                 content = content.strip().split('```json')[1].split('```')[0]
             param_info = json.loads(content)
-        except Exception:
-            param_info = eval(content)
+        except Exception as e:
+            self.log(f"LLM output could not be parsed as JSON. Output was:\n{content}")
+            raise ValueError(f"Failed to parse LLM output as JSON: {e}\nLLM output: {content}")
         return param_info
 
     def _extract_metadata(self, param_info, task_description=None, parallel=True) -> dict:
@@ -129,7 +154,7 @@ Available model version dates:
 {model_version_dates}
 """
                     response = openai.chat.completions.create(
-                        model=self.model,
+                        model="gpt-4.1",
                         messages=[{"role": "user", "content": llm_prompt}]
                     )
                     self.log(f"LLM prompt for model version date selection:\n{llm_prompt}")
@@ -163,8 +188,13 @@ Available model version dates:
                         paths.append(hindcast_path)
                 else:
                     # For real_time or other modes
+                    if level_type and level_type[1] == "pressure_level":
+                        levels = extract_available_levels_for_param(origin, param, type_, mode=mode)
+                        level = levels[0] if levels else None
+                    else:
+                        level = None
                     meta = extract_realtime_metadata_for_model_version(
-                        origin, param, type_, level=level if (level_type and level_type[1] == "pressure_level") else None, outpath=meta_path)
+                        origin, param, type_, level=level, outpath=meta_path)
                     self.log(f"Saved metadata JSON to {meta_path}")
                     paths.append(meta_path)
                 return (i, paths, None)
@@ -197,17 +227,13 @@ Available model version dates:
             raise RuntimeError("All metadata extraction tasks failed. See log for details.")
         return all_paths
 
-    def _generate_code_with_llm(self, task_description, param_info, meta_jsons):
+    def _generate_code_with_llm(self, task_description, param_info, meta_jsons, n_samples=8):
         """
-        Use LLM to generate the download code, providing the task, param info, and metadata paths.
-        Each metadata JSON is described with its file name and a summary of its content to help the LLM reduce API call errors.
+        Use LLM to generate multiple download code samples, providing the task, param info, and metadata paths.
+        Returns a list of code samples (strings).
         """
         def get_common_prompt_instructions():
-            """
-            Get common instructions used in multiple prompts
-            Returns:
-                str: Common prompt instructions
-            """
+            mapping_str = """Model/Database to origin code mapping:\n""" + "\n".join([f"- {k}: {v}" for k, v in MODEL_ORIGIN_MAPPING.items()])
             return f"""
 General Requirements for the Code:
 - The code must be modular, well-structured, and include clear, descriptive comments explaining each step and function.
@@ -215,12 +241,17 @@ General Requirements for the Code:
 - Use appropriate scientific/data libraries (e.g., numpy, pandas, matplotlib, xarray, etc.).
 - All necessary imports must be included at the top of the script.
 - All code should be directly executable, with all necessary fields and values filled in.
+- The script must be runnable as: python [code_name].py (with no arguments). Do not require or parse any command-line arguments.
 - All downloaded data files must be saved in the 'data' subdirectory of the current task folder. Do not save data files elsewhere.
-- Determine available forecast steps for each required variable using the ECMWF S2S Realtime Instantaneous and Accumulated dataset interface.
+- Do NOT use 'experiments/user_provided_data' for any downloaded data outputs. That directory is reserved for user-provided data only.
 - All relative paths should be constructed relative to the directory the code is running. Don't use absolute paths.
+
+IMPORTANT: For efficiency, always batch all required parameters and levels into a single API call using '/'-separated lists for 'param' and 'levelist'. Do NOT make a separate retrieve call for each parameter or level unless required by the API. Only loop over forecast type (cf/pf) or origin if absolutely necessary.
 
 Available parameters (with codes):
 {AVAILABLE_PARAMS_TEXT}
+
+IMPORTANT: Always use the correct 'origin' code for the requested model/database.\n{mapping_str}\n(Always use the correct origin code for the requested model/database. For IAP-CAS, use origin=\"anso\". Do NOT use origin=\"ecmf\" unless ECMWF is specifically requested.)
 
 Special Instructions for Data Downloading:
 - If the subtask involves data download, you must use the `ecmwf-api-client` library or the provided download tool.
@@ -240,7 +271,7 @@ Special Instructions for Data Downloading:
     - type: <cf|pf> (cf: control, pf: perturbed)
     - target: <target file name>
     - hdate: <yyyy-mm-dd> (only for hindcast, specify a list of hindcast initialization dates)
-    - number: <number of ensemble members> (only for perturbed hindcast, use '/'-separated list for multiple members e.g. "1/2/3/4/5")
+    - number: <number of ensemble members> (only for perturbed hindcast, use '/'-separated list for multiple members e.g. "1/2/3/4/5", maximum 15 members allowed)
 - Do not include any other fields.
 
 Guideline for Setting 'date', 'hdate', and 'step' Fields in Requests:
@@ -252,7 +283,7 @@ Guideline for Setting 'date', 'hdate', and 'step' Fields in Requests:
     C. You may specify the date range in the `date` field.
 2. Hindcast (Reforecast) Setting
   - Goal: Retrieve hindcast (reforecast) data for a set of past years, typically for statistical skill assessment or calibration.
-  - How to Set Parameters:	
+  - How to Set Parameters:    
     A. `date` field: Model version date (the "reference" version to use for all requested forecasts, real-time and hindcast). e.g. "2025-06-19"
     B. `hdate` field: Hindcast initialization dates (use `hindcast_dates` fields in data/hindcast_dates_..._YYYY-MM-DD.json files) e.g. "2024-06-19/2023-06-19/2022-06-19"
     C. You cannot set multiple dates in the `date` field for hindcast requests. It must be a single date.
@@ -368,15 +399,20 @@ Note. Make use of these JSONs to reduce API call errors.
 Return only the Python code, with all explanations and context provided through code comments. Do not include any narrative or markdown outside the code block.
 """
         self.log(prompt)
+        # Request n_samples completions from the LLM
         response = openai.chat.completions.create(
             model=self.model,
-            messages=[{"role": "user", "content": prompt}]
+            messages=[{"role": "user", "content": prompt}],
+            n=n_samples,
+            # temperature=0.8 # work only for gpt-4.1, not o4-mini
         )
-        code = response.choices[0].message.content
-        # Remove markdown if present
-        if code.strip().startswith('```python'):
-            code = code.strip().split('```python')[1].split('```')[0]
-        return code
+        code_samples = []
+        for choice in response.choices:
+            code = choice.message.content
+            if code.strip().startswith('```python'):
+                code = code.strip().split('```python')[1].split('```')[0]
+            code_samples.append(code)
+        return code_samples
 
     def _run_script(self, script_path):
         import subprocess
@@ -385,17 +421,12 @@ Return only the Python code, with all explanations and context provided through 
         return result.stdout, result.stderr, result.returncode
 
     def _short_hash(self, text, length=8):
-        import hashlib
         return hashlib.sha256(text.encode('utf-8')).hexdigest()[:length]
 
     def run(self, task_description: str, subtask_idx: int) -> dict:
         """
         Multi-step robust workflow: extract params, fetch metadata, generate code with context.
-        Args:
-            task_description (str): User's data download task description.
-            subtask_idx (int): Index of the subtask, used for file/log naming.
-        Returns:
-            dict: Status, code path, code content, or error info.
+        Now generates 10 code samples, validates each, and returns all syntax-valid samples for orchestrator to execute.
         """
         logs = []
         try:
@@ -407,43 +438,50 @@ Return only the Python code, with all explanations and context provided through 
             meta_jsons = self._extract_metadata(param_info, task_description)
             self.log(f"Saved metadata: {meta_jsons}")
 
-            self.log("Step 3: Generating download code with LLM...")
-            code = self._generate_code_with_llm(task_description, param_info, meta_jsons)
-            code_file = os.path.join(self.output_dir, 'download_script.py')
-            # If file exists, append a numeric suffix to avoid overwrite
-            base, ext = os.path.splitext(code_file)
-            suffix = 1
-            while os.path.exists(code_file):
-                code_file = f"{base}_{suffix}{ext}"
-                suffix += 1
-            with open(code_file, 'w', encoding='utf-8') as f:
-                f.write(code)
-            logs.append(f"Generated download code for subtask: {task_description}")
-            self.log(f"Download code saved to {code_file}")
-
-            # Optional: Validate code (static check)
-            self.log("Step 4: Validating generated code (syntax check)...")
-            compile(code, code_file, 'exec')
-            self.log("Code validation passed.")
+            self.log("Step 3: Generating 10 download code samples with LLM...")
+            code_samples = self._generate_code_with_llm(task_description, param_info, meta_jsons, n_samples=8)
+            code_files = []
+            validation_results = []
+            valid_code_samples = []
+            valid_code_files = []
+            # Save and validate each code sample
+            for idx, code in enumerate(code_samples):
+                code_file = os.path.join(self.output_dir, f'download_script_attempt_{idx+1}.py')
+                with open(code_file, 'w', encoding='utf-8') as f:
+                    f.write(code)
+                code_files.append(code_file)
+                # Validate code (syntax check only)
+                try:
+                    compile(code, code_file, 'exec')
+                    validation_results.append({'index': idx, 'file': code_file, 'valid': True, 'error': None})
+                    valid_code_samples.append(code)
+                    valid_code_files.append(code_file)
+                except Exception as e:
+                    validation_results.append({'index': idx, 'file': code_file, 'valid': False, 'error': str(e)})
+            logs.append(f"Generated and syntax-validated 10 code samples for subtask: {task_description}")
+            self.log(f"All code samples saved. Validation results: {validation_results}")
 
             result = {
                 "protocol_version": self.protocol_version,
-                "status": "ok",
-                "code": code,
-                "code_path": code_file,
-                "outputs": [code_file],
-                "result": None,
-                "error": None,
-                "error_type": None,
+                "status": "ok" if valid_code_samples else "error",
+                "code": valid_code_samples[0] if valid_code_samples else None,
+                "code_path": valid_code_files[0] if valid_code_files else None,
+                "outputs": valid_code_files,
+                "result": {
+                    "all_code_samples": code_samples,
+                    "validation_results": validation_results,
+                    "valid_code_samples": valid_code_samples,
+                    "valid_code_files": valid_code_files
+                },
+                "error": None if valid_code_samples else "No valid code sample passed syntax check.",
+                "error_type": None if valid_code_samples else "SyntaxError",
                 "traceback": None,
                 "logs": logs,
                 "metadata": {}
             }
             # Generate a safe log filename for the subtask
-            import hashlib
-            desc_str = str(task_description)
-            desc_hash = hashlib.md5(desc_str.encode('utf-8')).hexdigest()[:8]
-            safe_log_filename = f"download_{desc_hash}.log"
+            now_str = datetime.datetime.now().strftime('%Y%m%dT%H%M%S')
+            safe_log_filename = f"ecmwf_download_agent_subtask_{subtask_idx}_{now_str}.log"
             log_path = os.path.join(self.log_dir, safe_log_filename)
             with open(log_path, 'a', encoding='utf-8') as f:
                 for line in logs:
@@ -466,10 +504,8 @@ Return only the Python code, with all explanations and context provided through 
                 "metadata": {}
             }
             # Generate a safe log filename for the subtask (error case)
-            import hashlib
-            desc_str = str(task_description)
-            desc_hash = hashlib.md5(desc_str.encode('utf-8')).hexdigest()[:8]
-            safe_log_filename = f"download_{desc_hash}.log"
+            now_str = datetime.datetime.now().strftime('%Y%m%dT%H%M%S')
+            safe_log_filename = f"ecmwf_download_agent_subtask_{subtask_idx}_{now_str}.log"
             log_path = os.path.join(self.log_dir, safe_log_filename)
             with open(log_path, 'a', encoding='utf-8') as f:
                 for line in logs:

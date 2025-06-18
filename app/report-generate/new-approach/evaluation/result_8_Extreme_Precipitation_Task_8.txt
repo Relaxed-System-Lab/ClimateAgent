@@ -1,0 +1,48 @@
+### 1. Readability (Score: 9/10)
+
+**Justification:**  
+The system report is clear, logically structured with good use of headings, bullet points, and chronological organization. The event evolution is described in detail and the context is succinctly addressed. Compared to the golden report, which is very concise and straightforward but quite brief, the system report offers more depth without sacrificing clarity. However, some terms (e.g., “rainfall cores”) might need more explanation for a broader audience.
+
+---
+
+### 2. Scientific Rigor (Score: 9/10)
+
+**Justification:**  
+The system report demonstrates strong scientific understanding. It specifies data sourcing, variable transformations (including units), thresholds, temporal resolution, and geospatial focus. The evolution and mechanisms are interpreted in a scientifically accurate manner, with mention of convective cells and mesoscale systems. This rigor exceeds the golden report’s brevity, which only describes the spatial rainfall pattern without discussing methods or causal mechanisms. Deductions are minor: a slightly less accessible description of some technical steps and potential lack of discussion of uncertainty.
+
+---
+
+### 3. Completeness (Score: 8/10)
+
+**Justification:**  
+The system report is comprehensive, covering temporal evolution, spatial patterns, methods, context, and impacts. However, there are gaps when compared to the golden report:
+- The golden report focuses on July 21, while the system report centers on July 1–6 (possible event mismatch).
+- The color interpretation for the spatial regions (e.g., pink for >100 mm) in the golden report is directly tied to the plots, while the system report assumes threshold connections.
+- Some specific details from the golden text (e.g., exact spatial focus on southwestern Beijing on the core event day) aren’t as explicit in the system report.
+
+Had the time periods matched exactly, completeness would score even higher.
+
+---
+
+### 4. Visual/Figure Quality (Score: 9/10)
+
+**Justification:**  
+The system image(s) (as described) appear to mirror the golden reference: daily panels with consistent color mapping and a clear colorbar. The golden figures have a well-placed, unobstructed colorbar and clear legends, with day-by-day evolution panels. The system’s figure quality appears equivalent in clarity and informative value, but if the system panels do not match the event day or labels precisely (e.g., wrong dates on panels, or incomplete legend placement), one point is deducted. Otherwise, the use of spatial maps, scales, and overlays is on par with the reference.
+
+---
+
+### **Overall Average Score**
+
+(9 + 9 + 8 + 9) / 4 = **8.75**
+
+---
+
+### **Summary Table**
+
+| Criterion            | Score (0–10) | Justification                                                                                   |
+|----------------------|:------------:|:-----------------------------------------------------------------------------------------------|
+| Readability          |     9        | Well-structured, clear narrative, logical sequence. Slightly technical language in places.      |
+| Scientific rigor     |     9        | Thorough methodology, correct interpretation, more detailed than reference.                     |
+| Completeness         |     8        | Nearly all aspects covered, but some mismatch in event focus/dates; not all golden details.     |
+| Visual/figure quality|     9        | Clear, relevant, and well-labeled; minor possible mismatch in timeline or colorbar labeling.    |
+| **Overall Average**  |   **8.75**   |                                                                                                 |

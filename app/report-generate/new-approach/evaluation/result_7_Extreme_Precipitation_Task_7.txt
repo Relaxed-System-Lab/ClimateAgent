@@ -1,0 +1,58 @@
+Below is a detailed evaluation of the **system report** against the **golden (reference) report** based on the four given criteria:
+
+---
+
+## 1. Readability (Score: **8/10**)
+
+**Justification:**  
+The system report is clear, logically structured with sections (Summary, Methodology, Event Evolution, Spatial Patterns & Threshold Exceedance, Context & Impacts, Figures), and uses concise language. The use of bullet points for event evolution helps clarity. However, it is **less detailed in narrative flow** compared to the golden report. The golden report provides a day-by-day, event-focused explanation with explicit reference to both spatial and temporal features for each day, ensuring readers can follow the event sequence easily. The system report’s structure is strong but less readable for a general audience due to its more technical and summary-driven phrasing.
+
+---
+
+## 2. Scientific Rigor (Score: **7/10**)
+
+**Justification:**  
+The system report demonstrates familiarity with relevant data and analysis. It mentions data source (ERA5), methodology (aggregation, unit conversion, threshold analysis), and gives interpretations regarding moisture dynamics. However, **some explanations are broad**—the physical mechanisms (e.g., explicit reference to moisture bands and their movement, abrupt onset, sustained peaks) are less rigorously or specifically described compared to the golden report. The golden report is more thorough in interpreting spatial evolution and impacts with clear attribution to flooding and changing event intensity on each day. The system report lacks some of the diagnostic sharpness shown in the golden report.
+
+---
+
+## 3. Completeness (Score: **6.5/10**)
+
+**Justification:**  
+While the core temporal evolution and impacts are addressed, the **system report omits certain details** present in the golden report:
+- The **golden report covers each day’s spatial and intensity evolution in more detail**.
+- It describes the rainfall retreat, specific intensity cutoffs, and the northward shift and reduction in rainfall with precision.
+- The system report summarizes phases but sometimes merges or generalizes information. There is less mention of, for example, specific spatial shifts (northward on July 7) or exact change in rainfall intensities and coverage for all days.
+- Impact descriptions are present but not as precisely mapped to the daily rainfall reports as in the golden report.
+
+---
+
+## 4. Visual/Figure Quality (Score: **7/10**) 
+
+**Justification:**  
+- The system figures (as described) visualize daily precipitation, but **details such as inclusion of city names, clear legends, and fine color separation** (which are present in the golden report) are not clearly mentioned.
+- The golden figures use obvious shading/colorbars, readable legends, city markers, and **consistent spatial context** to guide interpretation. The placement of legends and colorbars is appropriate and non-overlapping.
+- The system figures appear clear and relevant but possibly lack some annotation and visual polish (e.g., city labels, more explicit thresholds and color keys).
+- Both reports provide daily precipitation maps, but **the golden report’s figures are more informative and polished**.
+
+---
+
+## **Overall Average Score: 7.1 / 10**
+
+---
+
+### **Summary Table**
+
+| Criterion             | Score | Justification (summary)                                                      |
+|-----------------------|-------|------------------------------------------------------------------------------|
+| Readability           | 8     | Clear structure, but less narrative detail than golden report                 |
+| Scientific Rigor      | 7     | Solid; some missing depth in explanations and diagnostics                     |
+| Completeness          | 6.5   | Main points covered, but some key day-by-day evolution details are missing    |
+| Visual/Figure Quality | 7     | Good maps, but less detail/clarity than golden report’s polished figures      |
+
+**Average:** (8 + 7 + 6.5 + 7) / 4 = **7.1**
+
+---
+
+**Conclusion:**  
+The system report is clear, structured, and scientifically grounded, but does not fully capture the day-by-day diagnostic richness, spatial specificity, and clear visualization quality of the golden report. Attention to detailed event progression and figure annotation would most improve its alignment to the reference standard.

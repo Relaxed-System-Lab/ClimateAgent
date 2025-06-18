@@ -1,0 +1,49 @@
+### Evaluation of the System Report Against the Golden Report
+
+---
+
+#### **1. Readability (Score: 9/10)**
+- **Justification:**  
+  The system report is clearly written, well-structured, and uses concise scientific language appropriate for the domain. It opens with a succinct introduction, then uses chronological sub-sections mirroring the golden report’s sequence. The addition of an explicit “Conclusion” is helpful. The description of rainfall evolution is vivid and coherent. However, the text is slightly denser and has more technical jargon than the golden report, which is slightly simpler and may be easier for a broader audience.
+- **Deduction:** Minor reduction for slightly heavier/scientific prose compared to the golden report’s more segmental stepwise structure.
+
+#### **2. Scientific Rigor (Score: 9/10)**
+- **Justification:**  
+  The system report presents correct scientific reasoning: it specifies data source (ERA5), methodology (aggregation, visualization, spatial analysis), and discusses synoptic processes. The description of precipitation trends is accurate and aligns well with the golden report, and the narrative covers physical phenomena (e.g., convergence, flash-flood warnings, propagation of maxima) not explicitly present in the golden. The event chronology is accurate.  
+- **Deduction:** Slight markdown for a minor lack of stepwise quantification (e.g., exact values given in golden for each day) and for some inferred/interpretive elements not directly visible in the figures.
+
+#### **3. Completeness (Score: 8/10)**
+- **Justification:**  
+  The system report covers all core aspects: onset, intensification, peak, weakening, and a summary/conclusion. It introduces additional relevant information (city impacts, methodology). However, compared to the golden report, it **slightly condenses/merges** the multi-day evolution (e.g., the golden has separate day-by-day narrative bullets; the system narrative combines some intervals and uses more general descriptors). The figure in the system report appears to condense all days into a single multi-panel plot, as in the golden, though the precise arrangement and information detail per panel are less explicit in the absence of distinct titles above each subplot as in the golden.
+- **Deduction:** Some loss of detail in explicit day-by-day reporting, and less granular breakdown of event progression.
+
+#### **4. Visual/Figure Quality (Score: 7/10)**
+- **Justification:**  
+  The system’s figure, based on the provided screenshot:
+  - **Strengths:** Uses the same color scale and covers all dates, with city markers and clear legends. Colorbar, main cities, and regional focus are present and informative.
+  - **Weaknesses:**  
+    - Axis labels and grid lines are less clear than in the golden report.
+    - The golden report uses explicit per-panel titles (e.g., “2023-09-05”), which greatly aid readability and interpretation; the system report uses “Great Bay Area 2023: 09/x” but less spatial clarity for city labeling.
+    - In the system image, some map boundaries and details (city points, coastlines) appear less distinct, and visual overlap or crowding is slightly increased, especially near the colorbar.
+    - Arrangement of panels and the prominence of the colorbar is similar, but the golden report is slightly cleaner, especially regarding panel legends and clarity.
+- **Deduction:** Lower score for minor visual clutter, less distinct per-panel labeling, and slightly less readable figure compared to the golden.
+
+---
+
+### **Average Score**
+
+\[
+\text{Average} = \frac{9 + 9 + 8 + 7}{4} = 8.25
+\]
+
+---
+
+## **Summary Table**
+
+| Criterion               | Score | Justification                                                                |
+|-------------------------|-------|-----------------------------------------------------------------------------|
+| Readability             |   9   | Clear, structured, but slightly denser and more technical than golden.       |
+| Scientific Rigor        |   9   | Accurate processes/methods, some extra context; minor interpretive gaps.     |
+| Completeness            |   8   | Covers all event phases; slight loss of explicit day-by-day breakdown.       |
+| Visual/Figure Quality   |   7   | Same color scale; panel title clarity/labels less crisp; minor visual issues.|
+| **Overall Average**     | 8.25  | Strong scientific/reporting quality; minor detail/visual gaps from golden.   |

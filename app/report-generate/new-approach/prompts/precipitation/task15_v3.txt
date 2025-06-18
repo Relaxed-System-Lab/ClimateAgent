@@ -1,0 +1,46 @@
+Produce a daily precipitation analysis and summary report for the selected extreme precipitation event (Yangtze Flood, July 1-6, 1998), using ERA5 reanalysis data for the event region and period. Your objective is to characterize the evolution, intensity, and spatial pattern of the event through quantitative analysis and clear visualization.
+
+---
+
+Key Requirements
+
+Data Source and Input
+- Use ERA5 reanalysis data (variable: `tp`, total precipitation, units: meters).
+- Download hourly data for each day of the event window (July 1-6, 1998) for a latitude/longitude box covering the Yangtze region.
+- Use the Copernicus Climate Data Store (CDS) API or web interface for data access.
+- All processing and outputs should use the native ERA5 grid.
+
+Precipitation Analysis
+- Aggregate hourly `tp` to daily totals (sum over 24 hours, convert to mm by multiplying by 1000).
+- For each day, identify and describe:
+    - Areas exceeding 25, 50, 100, and 250 mm.
+    - The spatial extent and movement of rainfall maxima (“cores”).
+    - Notable shifts in location or intensity as the event evolves.
+- Quantitatively describe the onset, intensification, peak, and weakening phases.
+
+Visualization
+- Create a multi-panel map (one per day) showing daily total precipitation.
+- Use a stepped color scale: 0, 1, 10, 25, 50, 100, 250 mm (white, pale green, green, sky blue, royal blue, hot pink, dark red).
+- Annotate each panel with the date.
+- Optionally, mark major cities with accurate coordinates.
+- Include a labeled colorbar (“Total Precipitation (mm)”).
+- Use PlateCarree projection (or similar), and overlay coastlines, borders, and province boundaries.
+- Add latitude/longitude gridlines and labels.
+- If using Python, use `cartopy` for mapping (install if needed).
+
+Visual Quality
+- If maps are pixelated, upsample for visualization only (not for analysis).
+- Use `contourf` for smooth contours.
+- Adjust figure size and DPI for clarity.
+
+Troubleshooting
+- Check units and aggregation if results seem off.
+- Adjust subplot layout and figure size for readability.
+- Double-check daily aggregation and time selection if maxima seem incorrect.
+
+Summary Report
+- Write a concise (250–400 words) summary describing:
+    - The event’s evolution (onset, intensification, peak, weakening).
+    - Main spatial and temporal changes.
+    - Any relevant context (e.g., flooding locations).
+    - Data source, event dates, region, and methodology.

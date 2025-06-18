@@ -1,0 +1,60 @@
+### Evaluation of System Report against Golden Report
+
+---
+
+#### 1. **Readability (Score: 8/10)**
+
+**Justification:**  
+The system report is well-written, with a formal scientific tone and organized into logical sections (summary, maps, data/methods, context). Sentences are complex but generally readable for a technical audience. The golden report is somewhat simpler and more direct, presenting daily evolution in a clear, bullet-point format that is easy to follow.  
+*Minor deduction:* The system report’s dense language and fewer direct references to specific geographic locations (e.g., Zhouqu) make it a little harder to match to the concrete event details unless the reader is familiar with the region.
+
+---
+
+#### 2. **Scientific Rigor (Score: 9/10)**
+
+**Justification:**  
+The system report demonstrates a strong grasp of scientific explanations and methods: it discusses orographic enhancement, convective systems, threshold analysis, and even relates hydrometeorological risks to societal impacts. The methodology is described with precision, including threshold values, aggregation methods, period, and software tools.  
+The golden report provides accurate descriptions and connects the rainfall with the debris flow disaster but omits technical details (e.g., methodology, data processing).  
+*Minor deduction:* The system report doesn't specifically mention the Zhouqu debris flow disaster (central to the event’s significance) as directly as the golden report does.
+
+---
+
+#### 3. **Completeness (Score: 8/10)**
+
+**Justification:**  
+The system report covers all major aspects: chronology of the event, spatial and temporal changes, data/methodology, context, and relevance. The summary touches all phases (onset/intensification/peak/decay) and mentions impacts like flooding and landslides.  
+However, the golden report provides specific day-by-day rainfall values, references to exact towns (especially Zhouqu and its disaster), and discusses individual maps in text, which the system report only partially does—its summary is more generalized and syntheses are less tied to the exact map panels for each day.  
+*Deduction for missing: greater locality/detail (“Zhouqu,” reference to the debris flow disaster), and omitting figure-by-figure commentary.*
+
+---
+
+#### 4. **Visual/Figure Quality (Score: 7/10)**
+
+**Justification:**  
+- **Golden Report:**  
+  - Figures are generally clear; multi-panel maps for each day, axes/labels easy to read, colorbars well-placed (do not overlap content), towns and locations clearly indicated. Two zoom levels (province-wide, then focus on Zhouqu) aid interpretation.
+  - Legends and annotation quality are strong.
+- **System Report:**  
+  - Only states "multi-panel maps" included, but the image (attachment not visible in markdown text) appears to be a summary 4-panel daily precipitation map, similar to the golden. However, the description is less specific about map features (e.g., whether towns/locations are labeled) and the colorbar placement. Slightly less focus on the key (Zhouqu) region, and less map annotation (from the markdown description).
+  - The provided legend statement is clear, but overall presentation seems less detailed than the golden report.
+
+---
+
+#### **Overall Average Score**
+
+**Average:** (8 + 9 + 8 + 7) / 4 = **8.0**
+
+---
+
+### **Summary Table**
+
+| Criterion             | Score (0-10) | Justification                                                                                      |
+|-----------------------|--------------|----------------------------------------------------------------------------------------------------|
+| Readability           | 8            | Clear and well-organized, but slightly denser/less accessible than golden version                  |
+| Scientific Rigor      | 9            | Thorough, correct methodology; omits direct reference to Zhouqu disaster                           |
+| Completeness          | 8            | Covers major aspects, but slightly less specific on locations/timeline than golden                 |
+| Visual/Figure Quality | 7            | Maps likely clear and multi-panel, but slightly less annotated/focused than golden report          |
+
+---
+
+**Overall Average Score: 8.0 / 10**

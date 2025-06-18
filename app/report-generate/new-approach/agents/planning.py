@@ -36,6 +36,11 @@ class PlanningAgent(BaseAgent):
             openai.api_key = os.getenv("OPENAI_API_KEY")
             self.client = openai
 
+    def resolve_user_data_path(self, relative_path):
+        base_dir = os.path.join(os.path.dirname(__file__), "..", "experiments")
+        user_data_dir = os.path.join(base_dir, "user_provided_data")
+        return os.path.abspath(os.path.join(user_data_dir, os.path.normpath(relative_path)))
+
     def generate_plan(self, task: str) -> List[Dict]:
         """
         Use LLM to decompose the task into subtasks, assigning each to the appropriate agent.
@@ -51,6 +56,9 @@ You are a planning agent for a modular climate forecasting/reporting system. The
 - programming_agent: processes, analyzes, and computes on climate data (but does not download data). It can also generate intermediate plots/graphs as part of data analysis, but does not generate the final report.
 - visualization_agent: generates the final report in Markdown format, including all requested plots, visualizations, and human-friendly interpretation. The final report generation should always be handled by the visualization_agent.
 
+# IMPORTANT: All user-provided data (files or directories) must be referenced under the directory '../user_provided_data/' (relative to the task root). If the user specifies a file or directory, always assume it is located under '../user_provided_data/' and use the relative path from the task root. Do NOT use 'experiments/user_provided_data/'.
+# IMPORTANT: All data downloaded by agents (data_download_agent, cdsapi_download_agent) must be saved in the 'data/' directory under the current task root (e.g., 'data/'). Do NOT save downloaded data in '../user_provided_data/' or any other directory.
+
 Important note: 
  1. The data_download_agent must download all necessary ECMWF S2S data using ecmwf-api-client before the programming agent can process it. The cdsapi_download_agent must download all necessary CDS data using cdsapi before the programming agent can process it. The programming agent must complete its tasks before the visualization agent can generate the final report.
  2. In a single subtask, the data_download_agent and cdsapi_download_agent can only download data from a **SINGLE** model version / initialization date. 
@@ -64,6 +72,11 @@ Available datasets for data_download_agent:
  - Sub-seasonal to seasonal (S2S) prediction (forecasting 2-60 days ahead)
 
 Note. For seasonal dataset (forecasting 60+ days ahead), prioritize the datasets for cdsapi_download_agent.
+
+# IMPORTANT: For the data_download_agent (ecmwf-api-client), you MUST use only the parameters listed below. These are the ONLY parameters supported by the ecmwf-api-client. Do NOT use any other parameters or invent new ones. If a user requests a variable not in this list, you must explain it is not available.
+
+Available parameters (with codes):
+{AVAILABLE_PARAMS_TEXT}
 
 Guidelines for Writing Detailed, Agent-friendly Plans:
  1. Start With the Big Picture
@@ -88,9 +101,6 @@ Guidelines for Writing Detailed, Agent-friendly Plans:
  9. Offer Troubleshooting Guidance
   - Anticipate where confusion might arise and clarify (“If you see blank maps, check your data masks and file paths”).
   
-Available parameters (with codes):
-{AVAILABLE_PARAMS_TEXT}
-
 # IMPORTANT: When assigning the programming_agent, if the subtask involves generating a plot/graph, specify the type of plot and the data to be used in the description. If the subtask is for the visualization_agent, make sure the description clearly states that it is for the final report and should include all required plots and interpretation.
 
 Given the following user task, decompose the task into a sequence of subtasks. For each subtask, assign the appropriate agent (data_download_agent, cdsapi_download_agent, programming_agent, or visualization_agent), and provide a brief description. Output a JSON list of subtasks, each as an object with keys: subtask, agent, description.
@@ -121,14 +131,18 @@ Output format:
         match = re.search(r'\[.*\]', content, re.DOTALL)
         if match:
             try:
-                return json.loads(match.group(0))
+                plan = json.loads(match.group(0))
             except Exception as e:
                 print(f"[PlanningAgent] JSON decode error (matched block): {e}\nContent: {match.group(0)}")
-        try:
-            return json.loads(content)
-        except Exception as e:
-            print(f"[PlanningAgent] JSON decode error (full content): {e}\nContent: {content}")
-            return []
+                plan = []
+        else:
+            plan = []
+        # After generating plan, normalize any input_path fields
+        for subtask in plan:
+            if "input_path" in subtask:
+                orig_path = subtask["input_path"]
+                subtask["input_path"] = self.resolve_user_data_path(orig_path)
+        return plan
 
     def run(self, task):
         try:

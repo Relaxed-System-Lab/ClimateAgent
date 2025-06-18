@@ -1,0 +1,41 @@
+Produce an AR (Atmospheric River) frequency forecast map for the week of March 31–April 6, 2022, using the IAP-CAS S2S forecast database for the East Asia region (20°N–45°N, 110°E–150°E), with forecasts initialized on March 24, 2022. Vertically integrated IVT threshold data (1000, 925, 850, 700, 500, 300, 200 hPa) is provided in `experiments/user_provided_data/predicted_IVT_thres/*.nc`.
+
+**Key Requirements:**
+
+- **Strictly follow the AR detection methodology of Zhu et al. (2021, GRL, doi:10.1029/2020GL089477):**
+    - Use a spatially and seasonally adaptive IVT threshold (specifically, the 85th percentile of local IVT climatology).
+    - For each forecast day, create a binary mask where IVT exceeds this threshold.
+    - Identify contiguous regions of exceedance using connected-component labeling (e.g., `skimage.measure.label` or similar).
+    - For each contiguous region, apply all geometric criteria:
+        - Minimum length: **≥1500 km**
+        - Maximum width: **≤1000 km**
+        - Length/width ratio: **≥2**
+    - Only regions passing all geometric criteria are considered ARs.
+    - **Do not use trajectory-based, ad-hoc, or subjective filtering.** The detection must be objective and reproducible.
+
+- **AR Frequency Calculation:**
+    - For each grid cell, count the number of days during the week it is inside a detected AR region (after geometric filtering).
+    - Express the result as “AR days per week” at each grid cell.
+
+- **Visualization:**
+    - Produce a map showing the spatial distribution of AR frequency (days/week) for this period.
+    - Use a sequential single-hue color scale (very light blue for low values to dark blue for high values), with legend labeled “AR days/week”, minimum value 0.1, maximum 3.3, and step size 0.4.
+    - Clearly annotate the map with the forecast initialization date and the valid period.
+
+- **Summary Report:**
+    - Write a concise summary describing the main spatial patterns, including AR frequency levels over the Japanese archipelago, Korean Peninsula, Eastern China coastal region, northwestern Pacific Ocean, and southern regions near 25°N.
+    - Explicitly state the data source, initialization date, and forecast period.
+
+**Important Notes:**
+
+- **Do not simply count grid points where IVT exceeds the threshold.**  
+  You must first identify ARs as contiguous regions that pass all geometric criteria, then count AR days per week at each grid cell.
+- **Do not use custom or trajectory-based AR detection algorithms.**  
+  Your implementation must match the Zhu et al. (2021) method for objectivity and reproducibility.
+- If you use an AR detection package, ensure it implements the Zhu et al. (2021) criteria exactly.
+
+**Deliverables:**
+1. The AR frequency map (as described above).
+2. A brief written summary of the main spatial patterns and methodology, including data source and forecast dates.
+
+For reference, see: [Zhu et al. (2021) GRL](https://agupubs.onlinelibrary.wiley.com/doi/epdf/10.1029/2020GL089477)

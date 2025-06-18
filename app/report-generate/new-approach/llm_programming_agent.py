@@ -62,7 +62,7 @@ class LLMProgrammingAgent:
         with open(self.context_path, 'w', encoding='utf-8') as f:
             json.dump(context, f, indent=2, ensure_ascii=False)
 
-    def run(self, main_task, subtask, debug_mode=False, error_message=None):
+    def run(self, main_task, subtask, subtask_idx, debug_mode=False, error_message=None):
         try:
             context = self.load_context()
             # Update context with new subtask if needed
@@ -82,10 +82,10 @@ class LLMProgrammingAgent:
             # Prepare LLM prompt
             prompt = self._build_prompt(main_task, subtask, previous_codes, dir_tree, readme_summary, debug_mode, error_message)
             # If debugging, handle old code renaming
-            code_file = os.path.join(self.code_dir, f"{subtask}.py")
+            code_file = os.path.join(self.code_dir, f"subtask_{subtask_idx}_{self._short_hash(subtask)}.py")
             if debug_mode and os.path.exists(code_file):
                 timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-                old_code_file = os.path.join(self.code_dir, f"{subtask}_old_{timestamp}.py")
+                old_code_file = os.path.join(self.code_dir, f"subtask_{subtask_idx}_{self._short_hash(subtask)}_old_{timestamp}.py")
                 shutil.move(code_file, old_code_file)
             # Call LLM
             response = openai.chat.completions.create(
@@ -104,21 +104,32 @@ class LLMProgrammingAgent:
             self._update_code_readme(subtask, code)
             # Log summary of changes if debug
             summary = self._summarize_change(debug_mode, error_message)
-            self.log(subtask, summary)
+            self.log(f"subtask_{subtask_idx}_{self._short_hash(subtask)}", summary)
             # Save context
             self.save_context(context)
             return {"status": "ok", "code_path": code_file, "summary": summary}
         except Exception as e:
             tb = traceback.format_exc()
-            self.log(subtask, f"ERROR: {str(e)}\n{tb}")
+            self.log(f"subtask_{subtask_idx}_{self._short_hash(subtask)}", f"ERROR: {str(e)}\n{tb}")
             return {"status": "error", "error": str(e), "traceback": tb}
 
     def _build_prompt(self, main_task, subtask, previous_codes, dir_tree, readme_summary, debug_mode, error_message):
+        # Load context for injection
+        context = self.load_context()
+        context_summary = json.dumps(context, indent=2)[:1500]  # Truncate if too long
         system_prompt = (
             "You are an expert Python programmer and agent developer. "
-            "You are programming for predicting and forecasting atmospheric phenomena in climatology. "
-            "Downloads from ECMWF datasets are already handled by the data download agent in the 'data_download_agent' directory. "
-            "Do not write code to download climate data. If there are insufficient data, return an error message. "
+            f"You are working on a climate report generation task. The orchestrating agent has created a root folder for this task at: {self.output_dir}\n"
+            "Use the following subfolders:\n"
+            "  - code/: for all generated scripts and notebooks\n"
+            "  - code_output/: for all outputs produced by code (figures, CSVs, logs, etc.)\n"
+            "  - data/: for all downloaded datasets (e.g., ECMWF files)\n"
+            "Do not write files outside these folders. Always use relative paths from the task root.\n"
+            "Before starting, review the current context below (from context.json), which contains:\n"
+            "  - Previous subtasks and their outputs\n"
+            "  - File locations and summaries\n"
+            "  - Any errors or user feedback\n"
+            "After your subtask completes, update context.json with new outputs, file paths, and errors.\n"
             "General Requirements for the Code:\n"
             "- The code must be modular, well-structured, and include clear, descriptive comments explaining each step and function.\n"
             "- Follow Python best practices for readability, maintainability, and efficiency.\n"
@@ -130,6 +141,9 @@ class LLMProgrammingAgent:
         )
         prompt = f"""
 {system_prompt}
+
+Current context (from context.json):
+{context_summary}
 
 Main task:
 {main_task}

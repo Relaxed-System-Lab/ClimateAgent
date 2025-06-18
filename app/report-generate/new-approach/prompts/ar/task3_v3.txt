@@ -1,0 +1,47 @@
+Produce the AR (atmospheric river) frequency forecast map for the week of December 12–18, 2022, using the IAP-CAS (origin) S2S database for the East Asia region (covering approximately 20°N–45°N latitude and 110°E–150°E longitude). Note that vertically integrated (1000, 925, 850, 700, 500, 300, 200 hPa) IVT threshold data is provided under experiments/user_provided_data/predicted_IVT_thres/*.nc.
+
+**Key Requirements:**
+
+- **Data Source and Input:**
+    - Use the raw model output or detection results that include detailed AR pathway or mask information for each forecast day and step, not just precomputed frequency fields.
+    - Ensure your workflow starts from the AR detection outputs (e.g., daily AR pathway NetCDF files), so that AR frequency is derived directly from the identified AR regions and their properties.
+    - The IVT threshold data must be applied as described, and all spatial/temporal subsetting should match the specified region and period.
+    - All computations and outputs should use the native grid resolution of the IVT data, which is 1.5° latitude × 1.5° longitude. Avoid downsampling or using coarser grids, as this can lead to pixelated or blocky results.
+
+- **Computation of AR Frequency:**
+    - For each forecast day, identify ARs as contiguous regions that exceed the adaptive IVT threshold and satisfy all geometric criteria (minimum length, maximum width, length/width ratio) according to Zhu et al. (2021).
+    - **When applying geometric criteria (length, width, length/width ratio), always compute these in physical units (kilometers), not in grid or pixel units. Use the latitude and longitude of each grid cell and geodesic distance calculations to determine AR object dimensions.**
+    - For each detected AR, extract its main axis (trajectory) using a method that follows the backbone of the AR region (not just endpoints or convex hulls), and compute relevant AR properties.
+    - Accumulate, for each grid cell, the number of days during the week it is inside a detected AR region (after all filtering and trajectory extraction).
+    - The AR frequency map must be computed from these daily AR pathway/mask results, not from any pre-aggregated or externally provided frequency field.
+    - Ensure that all computations and outputs preserve the spatial detail of the original 1.5° × 1.5° grid.
+    - **Before visualization, verify that ARs are being detected on multiple days by inspecting the intermediate AR masks. If no ARs are detected, review your thresholding and geometric filtering logic, and confirm that your calculations are in kilometers.**
+
+- **Visualization Features:**
+    - Produce a map showing the spatial distribution of AR frequency (days/week) for this period, based on your computed results.
+    - Use a sequential single-hue color scale (very light blue for low values to dark blue for high values), with legend labeled “AR days/week”, minimum value 0.1, maximum 3.3, and step size 0.4.
+    - Clearly annotate the map with the forecast initialization date and the valid period.
+    - Optionally, overlay the extracted AR trajectories on the map for illustration.
+    - The final map should be smooth and visually clear, without large blocky or pixelated regions.
+    - Consider providing additional categorical or probability maps (e.g., showing areas with 0, 1–2, or 3+ AR days/week) if useful for interpretation.
+
+- **Summary Report:**
+    - Write a concise summary describing the main spatial patterns, including AR frequency levels over the Japanese archipelago, Korean Peninsula, Eastern China coastal region, northwestern Pacific Ocean, and southern regions near 25°N.
+    - Explicitly state the data source, initialization date, and forecast period.
+    - Briefly describe the AR trajectory and property extraction approach.
+
+**Important Notes:**
+
+- **Do not simply count grid points where IVT exceeds the threshold.**  
+  You must first identify ARs as contiguous regions that pass all geometric criteria, extract their main axes and properties, then count AR days per week at each grid cell.
+- **Do not use custom or subjective AR detection algorithms.**  
+  Your implementation must match the Zhu et al. (2021) method for objectivity and reproducibility.
+- If you use an AR detection package, ensure it implements the Zhu et al. (2021) criteria exactly, including trajectory and property extraction.
+- Check that your AR frequency map is not blocky or pixelated. If it is, review your grid resolution and plotting steps to ensure you are using the full detail of the 1.5° × 1.5° grid.
+- **If your AR frequency map is blank or nearly blank, inspect your intermediate AR masks and region properties. Confirm that ARs are being detected and that your geometric filtering is not too strict or being applied in pixel units.**
+
+**Deliverables:**
+1. The AR frequency map (as described above).
+2. A brief written summary of the main spatial patterns and methodology, including data source, forecast dates, and a note on AR trajectory/property extraction.
+
+For reference, see: [Zhu et al. (2021) GRL](https://agupubs.onlinelibrary.wiley.com/doi/epdf/10.1029/2020GL089477)

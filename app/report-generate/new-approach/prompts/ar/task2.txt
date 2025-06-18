@@ -1,0 +1,5 @@
+Produce the AR (atmospheric river) frequency map for the week of March 24–30, 2022, using ERA5 reanalysis data for the West America region. Note that IVT threshold data is provided under experiments/user_provided_data/predicted_IVT_thres/*.nc.
+
+Your deliverables should include:
+(1) a map showing the spatial distribution of AR frequency (in days per week) for this period, matching the color scale and format of the attached sample figure, and
+(2) a brief summary describing the main spatial patterns, such as AR frequency levels in Northern, Central, and Southern California, as well as any offshore high-activity areas. Clearly state the reanalysis data used, and indicate the validity dates on your map.

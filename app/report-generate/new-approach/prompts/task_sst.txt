@@ -1,0 +1,7 @@
+Write a report on the mean biases in the 1-month lead S3 seasonal mean sea surface temperature (SST) forecasts for ECMWF with 11 ensemble members.
+In this report, you need to create a two-panel figure:
+ (a) Show the SST bias for December–February (DJF) forecasts initialized on 1st November, 2024.
+ (b) Display the SST bias for June–August (JJA) forecasts initialized on 1st May, 2025
+
+The color scale should represent the magnitude of bias, with appropriate color gradients to depict positive and negative biases.
+Include geographical boundaries and labels for clarity. Provide a brief legend explaining the color scale.

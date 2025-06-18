@@ -1,0 +1,47 @@
+Here is a detailed comparison and evaluation of the **System Report** against the **Golden Report** on the specified criteria:
+
+---
+
+### 1. Readability (Score: 8/10)
+**Justification:**  
+The system report is clearly structured, with well-defined phases ("onset," "intensification," "peak," "weakening") and concise explanations under each. It uses bullet points for key metrics, and its summary is accessible. However, compared to the golden report, which provides clear day-by-day analysis with embedded color/legend cues directly tied to the figure, the system report is slightly more condensed and less specific about geographic details on each day. The language in the system report is more technical and less descriptive regarding rainfall intensity in specific regions.
+
+---
+
+### 2. Scientific Rigor (Score: 8/10)
+**Justification:**  
+The system report demonstrates good scientific rigor: it describes data source (ERA5), methodology (thresholds, centroid analysis), and interprets rainfall evolution. It includes the rationale for metrics (area above thresholds, centroid movement) and links these to impacts (flooding). However, the golden report references actual color-coded precipitation ranges and relates them explicitly to the maps, allowing for direct map-text cross-referencing. The system report is a step more quantitative (mentions area in km²), but is less explicit in matching precise map features and numbers to text explanations.
+
+---
+
+### 3. Completeness (Score: 7/10)
+**Justification:**  
+The system report covers all phases of the event and provides a summary of metrics and impacts. However, it omits detailed daily rain intensity breakdowns for each day and region as found in the golden report, and does not cross-reference colored features on the maps with textual analysis (e.g., “blue shading,” “localized spot in the north,” etc.). The golden report’s text is closely aligned with what is observed in each figure; the system report is slightly more abstracted and less granular.
+
+---
+
+### 4. Visual/Figure Quality (Score: 6/10)
+**Justification:**  
+Without the actual system report image for direct comparison, but based on the description, it appears to contain a daily total precipitation map that outlines the relevant event days. The golden report, however, has clear, well-labeled maps with a unified colorbar for precipitation thresholds, labeled cities, and distinct daily panels, all of which are referenced precisely in the text. The maps in the golden report are wide, detailed, and the colorbar is clearly placed without overlap. In contrast, the system report’s description lacks explicit comments on legend placement and spatial/temporal map clarity, and may not match the cohesiveness and detailed referencing of the golden report.
+
+---
+
+### Overall Average Score:  
+**(8 + 8 + 7 + 6) / 4 = 7.25**
+
+---
+
+## Summary Table
+
+| Criterion          | Score | Justification Summary                                                                            |
+|--------------------|-------|-------------------------------------------------------------------------------------------------|
+| Readability        |   8   | Clear structure, concise, slight lack of day-region specificity vs. golden report                |
+| Scientific Rigor   |   8   | Good data/methods, quantitative, less explicit reference to map regions and intensity            |
+| Completeness       |   7   | All phases & summary covered, less granular day-by-day spatial detail and explicit map tiebacks  |
+| Visual Quality     |   6   | Probably clear, but less reference to color/legend use and direct figure clarity vs. golden      |
+
+---
+
+## Final Assessment
+
+The system report is concise, scientifically sound, and reasonably readable. However, it is less directly tied to the day-by-day, location-specific map features present in the detailed golden report, and its figure quality/clarity may lag behind the exemplary standards shown in the golden report. **Average Score: 7.25/10**.

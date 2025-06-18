@@ -1,0 +1,70 @@
+Here is a detailed evaluation of the **System Report** compared to the **Golden Report** across the four required criteria:
+
+---
+
+## 1. Readability (Score: 8/10)
+
+**Justification:**
+- The system report is generally clear, with a logical section breakdown (Event Summary, Onset, Intensification & Peak, Weakening).
+- The language is somewhat technical but mostly accessible.
+- The organization into phases is effective and roughly mirrors the time-anchored structure of the reference.
+- However, the text is somewhat more compact and less explicit about each day's precipitation changes than the golden report. It lacks the clear, bullet-style daily breakdown and region-specific rainfall descriptions present in the golden report.
+- The golden report provides slightly clearer separation of days and their specific characteristics.
+
+---
+
+## 2. Scientific Rigor (Score: 8/10)
+
+**Justification:**
+- The system report correctly describes the ERA5 data usage, methodology (daily aggregation), and spatial area, which is scientifically appropriate.
+- Key meteorological phases (onset, peak, weakening) and quantitative precipitation thresholds are identified.
+- The explanation of shifting rainbands, rainfall maxima, and flood relevance is accurate.
+- However, it sometimes over-generalizes (e.g., "broad rain shield developed") and contains less specific information about isolated daily features (e.g., the exact weakening dates, decrease in rainfall area/intensity day-by-day).
+- The golden report's daily interpretation of precipitation patterns is more granular and explicit.
+
+---
+
+## 3. Completeness (Score: 7/10)
+
+**Justification:**
+- The system report covers main aspects: overview, time evolution, extremes, spatial progression, and phase description.
+- It omits some details found in the golden report: e.g., precise daily quantitative ranges (e.g., "<10 mm/day"), more explicit daily pattern description (spatial extents, specific weakening on July 4, 5, and 6).
+- The golden report's stepwise, date-indexed analysis is somewhat more granular, ensuring every day is distinctly addressed.
+- Region and city names/landmarks are mentioned in the system report, but less frequently and less geographically pinpointed.
+
+---
+
+## 4. Visual/Figure Quality (Score: 7/10)
+
+**Justification:**
+- **System Report**: (Assuming "yangtze_precip_maps.png" is the same as the second image uploaded—six small panels with days and a vertical colorbar)
+  - **POSITIVES:** The six-panel format parallels the golden report. Color scale, days, and general structure are preserved.
+  - **NEGATIVES:** Axes are less clearly labeled (smaller font, no city markers for reference points), titles are less descriptive (e.g., "Yangtze Flood 1998: 07/3" vs. "1998-07-03" for clarity). The colorbar is upright, and appears somewhat cramped relative to the panels. No overarching super-title with event name and date range.
+- **Golden Report**: Figure has:
+  - Clearer geographic context with major cities labeled, clearer and larger axis labels, an overall title summarizing the event, and more consistent labeling of each day.
+  - Better-integrated colorbar adjacent to subplots, less visual crowding, and a clearer legend.
+
+---
+
+**AVERAGE SCORE:**  
+\[
+\text{Average} = \frac{8 + 8 + 7 + 7}{4} = 7.5
+\]
+
+---
+
+## **Summary Table**
+
+| Criterion              | Score (0–10) | Justification Summary                                                                             |
+|------------------------|--------------|---------------------------------------------------------------------------------------------------|
+| Readability            | 8            | Clear and logical, closely mirrors phases/days, slightly less explicit on daily breakdown         |
+| Scientific Rigor       | 8            | Correct data/methods/phases, minor over-generalization, fewer daily-specific details              |
+| Completeness           | 7            | Covers main event/thresholds, lacks some daily details and explicit time-step breakdown           |
+| Visual/Figure Quality  | 7            | Structure matches, but less clear axes/cities/titles, more cramped, less geographic context       |
+| **Overall Average**    | **7.5**      |                                                                                                   |
+
+---
+
+### **Conclusion**
+
+The system report demonstrates clear structure and sound scientific methods, capturing the overarching event evolution and most key metrics. However, it is slightly less explicit and granular than the golden report, especially in daily detail and visual clarity/context. With moderate improvements in per-day description and figure labeling, it could closely match the golden standard.

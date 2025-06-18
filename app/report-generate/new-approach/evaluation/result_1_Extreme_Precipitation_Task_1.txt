@@ -1,0 +1,66 @@
+Below is an evaluation of the **system report** compared to the **golden (reference) report**, addressing each of the four criteria (0–10), with explanations and final average score.
+
+---
+
+### 1. Readability (Score: **9/10**)
+
+**Justification:**  
+- The system report is **very well structured**, with clear sectioning (overview, onset/intensification, peak/weakening, patterns, context), concise scientific language, and logical progression.  
+- Compared to the golden report, which uses bullet points and stepwise event progression, the system report is slightly more formal and narrative but remains highly readable.
+- **Minor markdown artifacts** (e.g., line breaks in the middle of lines) slightly hinder flow compared to the extremely straightforward structure in the golden report.
+
+---
+
+### 2. Scientific Rigor (Score: **9/10**)
+
+**Justification:**  
+- The system report provides thorough scientific interpretation: event phases, spatial-temporal patterns, use of ERA5 data, threshold analyses, and even context/impact (e.g., “centroid tracking,” “moisture influx,” “quasi-stationary circulation”).  
+- All key meteorological details from the golden report (e.g., timeline of rainfall intensification, spatial shifts, rainfall magnitudes, focus on Zhengzhou) are correctly addressed, with some added technical detail.
+- Minor deduction: the golden report gives **slightly more precise day-by-day quantitative ranges** (e.g., "<25 mm/day," "10–25 mm/day") that make reference to the specific colors/contours in the plots, which the system report could emulate more closely (i.e., less general in the threshold discussion).
+
+---
+
+### 3. Completeness (Score: **8/10**)
+
+**Justification:**  
+- All major event phases are covered, and the report discusses spatial shifts, intensity maxima, and weakening. The system report uniquely adds a brief methodological description (data source/aggregation).
+- **However, some specific elements from the golden report are either less explicit or missing**:
+    - The system report compresses the onset (July 17–18) and intensification (July 19) into a shorter section, under-describing the very light rainfall and precise evolution on July 18/19.
+    - There is less direct mention of exact daily rainfall color segments as referenced in the map legends (e.g., “pink/dark red = >250 mm,” “blue = 25–50 mm”).
+    - The system report mentions the eastward/northeastward migration well but is less explicit about the “northward shift” of the heavy core on July 21.
+    - Detailed correspondence to the colorbar/legends and day-by-day patterns are more direct in the golden report.
+- System report adds a context/impact section, which is valuable, but does not fully compensate for minor loss in fine detail.
+
+---
+
+### 4. Visual/Figure Quality (Score: **7/10**)
+
+**Justification:**  
+- **Figures in the system report** (inferred from description, as actual `daily_precip_maps.png` is not shown here) are clearly arranged in a six-panel map, comparable with the golden report (which contains two versions of a 6-panel map).  
+- **Legend/Colorbar Placement:**
+    - The golden report’s images have a **highly visible, non-overlapping vertical colorbar** with threshold values and clear labeling ("Total Precipitation (mm)"). The date labels are unobstructed, and the city of Zhengzhou is annotated (also with an arrow in one map).
+    - The system report only states "Six-Panel Daily Precipitation Map," and without the actual image, full fidelity cannot be confirmed, but if it follows standard practice, its layout is likely comparable.
+    - **Possible limitations:** In the golden report, one map's colorbar (first image) slightly overlaps part of the center, but it is still readable and does not obstruct key areas. The golden report's (b) map date labels (a-f) are clear and informative.
+    - **Deduction justified** because the system report does NOT indicate the dates (a-f) per panel or annotate Zhengzhou as clearly as in the golden, and the colorbar placement/clarity is not specified.
+    - If the system image does not include Zhengzhou annotation or clear panel labeling, it is less user-friendly.
+
+---
+
+## Average Score
+
+- **Readability:** 9
+- **Scientific Rigor:** 9
+- **Completeness:** 8
+- **Visual/Figure Quality:** 7
+
+**Overall Average:**  
+\[
+\frac{9 + 9 + 8 + 7}{4} = \frac{33}{4} = 8.25
+\]
+
+---
+
+## **Summary Table**
+
+| Criterion               | Score (0–10) | Justification                                                                                  |
+|-------------------------|--------------|-----------------------------------------------------------------------------------------------

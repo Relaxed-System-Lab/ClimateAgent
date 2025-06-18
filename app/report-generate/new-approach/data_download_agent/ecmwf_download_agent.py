@@ -27,6 +27,9 @@ extract_ecmwf_metadata = importlib.util.module_from_spec(spec)
 sys.modules["extract_ecmwf_metadata"] = extract_ecmwf_metadata
 spec.loader.exec_module(extract_ecmwf_metadata)
 
+# Add missing import for extract_parameters_from_task
+from data_download_agent.ecmwf_download_agent import extract_parameters_from_task
+
 class ECMWFDownloadAgent:
     def __init__(self, output_dir="./ecmwf_downloads", log_file="agent.log"):
         self.output_dir = output_dir
@@ -108,27 +111,29 @@ Task description:
             param_info = eval(content)
         return param_info
 
-    def _extract_metadata(self, param_info, task_description=None) -> dict:
+    def _extract_metadata(self, param_info, task_description=None, parallel=True) -> dict:
         """
         For each param dict, call extract_ecmwf_metadata.py functions and save metadata JSONs.
+        Parallelized for I/O-bound operations (Selenium, file I/O).
+        Set parallel=False to debug sequentially.
         """
+        import concurrent.futures
         if not isinstance(param_info, list):
             param_info = [param_info]
-        meta_jsons = []
-        for i, info in enumerate(param_info):
-            param = info["parameter"]
-            origin = info["origin"]
-            type_ = info["type"]
-            mode = info["mode"]
-            # Instead of using info["level_type"], infer level_type from param code
-            level_type = extract_ecmwf_metadata.get_param_type(param)
-            date = info["date"]
-            meta_path = os.path.join(self.output_dir, f"meta_{origin}_{param}_{type_}_{mode}.json")
+        meta_jsons = [None] * len(param_info)
+        errors = [None] * len(param_info)
+
+        def process_one(i, info):
             try:
+                param = info["parameter"]
+                origin = info["origin"]
+                type_ = info["type"]
+                mode = info["mode"]
+                level_type = extract_ecmwf_metadata.get_param_type(param)
+                date = info["date"]
+                meta_path = os.path.join(self.output_dir, f"meta_{origin}_{param}_{type_}_{mode}.json")
                 if mode == "reforecasts":
-                    # Step 1: Get available model version dates
                     if level_type == "pressure_level":
-                        # For pressure level, need to get available levels first
                         levels = extract_ecmwf_metadata.extract_available_levels_for_param(origin, param, type_, mode=mode)
                         level = levels[0] if levels else None
                         model_version_dates = extract_ecmwf_metadata.extract_model_version_dates(origin, param, type_, level=level)
@@ -137,8 +142,6 @@ Task description:
                         model_version_dates = extract_ecmwf_metadata.extract_model_version_dates(origin, param, type_)
                     if not model_version_dates:
                         raise RuntimeError(f"No model version dates found for param {param} (level: {level})")
-
-                    # Step 2: Use LLM to select the best model version date
                     llm_prompt = f"""
 Given the following ECMWF S2S reforecast download task and the available model version dates, select the best model version date to use for this download. Return only the date string (YYYY-MM-DD or YYYYMMDD), no explanation.
 
@@ -153,13 +156,10 @@ Available model version dates:
                         messages=[{"role": "user", "content": llm_prompt}]
                     )
                     selected_model_version_date = response.choices[0].message.content.strip().split("\n")[0]
-                    # Validate selection
                     if selected_model_version_date not in model_version_dates:
                         selected_model_version_date = model_version_dates[0]
-                    # Step 3: Extract hindcast dates using the selected model version date
                     meta = extract_ecmwf_metadata.extract_reforecast_metadata_for_model_version(
                         origin, param, type_, model_version_date=selected_model_version_date, level=level, outpath=meta_path)
-                    # Save hindcast dates as a separate JSON file if present
                     hindcast_dates = meta.get("hindcast_dates") or meta.get("hdate")
                     if hindcast_dates:
                         hindcast_path = os.path.join(self.output_dir, f"hindcast_dates_{origin}_{param}_{type_}_{mode}.json")
@@ -167,19 +167,40 @@ Available model version dates:
                             json.dump(hindcast_dates, f, indent=2)
                         self.log(f"Saved hindcast dates to {hindcast_path}")
                 else:
-                    # For surface or pressure_level variables, identify available levels and use one for metadata extraction
                     if level_type == "pressure_level":
                         levels = extract_ecmwf_metadata.extract_available_levels_for_param(origin, param, type_, mode=mode)
                         level = levels[0] if levels else None
                         meta = extract_ecmwf_metadata.extract_realtime_metadata_for_model_version(
                             origin, param, type_, level=level, outpath=meta_path)
                     else:
-                        # For surface, do not check or use levels; just extract metadata
                         meta = extract_ecmwf_metadata.extract_realtime_metadata_for_model_version(
                             origin, param, type_, level=None, outpath=meta_path)
-                meta_jsons.append(meta_path)
+                return (i, meta_path, None)
             except Exception as e:
-                raise RuntimeError(f"Metadata extraction failed for {info}: {e}")
+                return (i, None, f"Metadata extraction failed for {info}: {e}")
+
+        if parallel:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+                futures = [executor.submit(process_one, i, info) for i, info in enumerate(param_info)]
+                for fut in concurrent.futures.as_completed(futures):
+                    i, meta_path, err = fut.result()
+                    if err:
+                        errors[i] = err
+                    else:
+                        meta_jsons[i] = meta_path
+        else:
+            for i, info in enumerate(param_info):
+                i, meta_path, err = process_one(i, info)
+                if err:
+                    errors[i] = err
+                else:
+                    meta_jsons[i] = meta_path
+
+        for err in errors:
+            if err:
+                self.log(f"ERROR: {err}")
+        if any(errors):
+            raise RuntimeError("One or more metadata extraction tasks failed. See log for details.")
         return meta_jsons
 
     def _generate_code_with_llm(self, task_description, param_info, meta_jsons):
@@ -217,14 +238,14 @@ Special Instructions for Data Downloading:
 - Only include the required fields below in the API call (do not add any others, especially 'area'):
     - class: s2
     - dataset: s2s
-    - date: <date range for real-time/model init date for hindcast> (If error occurs, try with different date within the target period; For sub-seasonal forecasts are typically initialized 2 weeks before the target period.)
+    - date: <date range for real-time/model init date for hindcast> (Multiple dates can be chosen for real-time, but for hindcast, use a single date that matches the model version date)
     - expver: prod
     - levelist: <level range> (only for pl, omit for sfc)
     - levtype: <sfc/pl> (if requesting both, call API separately for each)
     - model: glob
     - origin: <origin> (e.g. anso, ecmf, kwbc)
     - param: <parameter> (if requesting multiple parameters, call API separately for each)
-    - step: <step range> (use '/'-separated list)
+    - step: <step range> (use '/'-separated list, refer to below instructions for details)
     - stream: <enfo/enfh> (enfo: realtime, enfh: hindcast)
     - time: '00:00:00'
     - type: <cf/pf> (cf: control, pf: perturbed)
@@ -235,16 +256,20 @@ Special Instructions for Data Downloading:
 - Do not include any other fields.
 
 Guideline for Setting 'date' and 'hdate' Fields in Requests:
- 1. date field
-  - Purpose: Specifies the initialization date of your real-time (current) forecast.
-  - How to Set: Set date to the date when you wish to issue the actual forecast.
- 2. hdate field
-  - Purpose: Refers to initialization dates of hindcast (reforecast) runs, which are past dates used to build a model climatology and for calibration/verification.
-  - How to Set: Set hdate to a list of dates in previous years that match the time of year and structure of your real-time forecast. 
-  - hdate must have the same day/month as your date, but for prior years
- 3. Critical Rule
-  - Never set date and hdate to the same value in a request.
-  - Using the same value defeats the purpose of hindcast calibration, model climatology, and forecast verification.
+1. Real-Time Forecast Setting
+  - Goal: Retrieve the real-time forecast initialized on a specific date, using the operational model version available on that date.
+  - How to Set Parameters:
+    A. `date` field: Real-time forecast start date (model initialization date)
+    B. `hdate` field: Do not include in the request (leave it out)
+    C. You may specify the date range in the `date` field.
+2. Hindcast (Reforecast) Setting
+  - Goal: Retrieve hindcast (reforecast) data for a set of past years, typically for statistical skill assessment or calibration.
+  - How to Set Parameters:	
+    A. `date` field: Model version date (the "reference" version to use for all requested forecasts, real-time and hindcast). e.g. "2025-06-19"
+    B. `hdate` field: Hindcast initialization dates (historical dates, often the same calendar day as `date` but in past years) e.g. "2024-06-19/2023-06-19/2022-06-19"
+    C. You cannot set multiple dates in the `date` field for hindcast requests. It must be a single date.
+    D. For `date` field, not all model version dates are available. You must select a date from the available dates listed in the metadata (Hint. Refer to `selected_model_version_date` field from `meta_{{origin}}_{{param}}_{{type_}}_{{mode}}.json` files).
+    E. Never set date and hdate to the same value in a request.
 
 For Download Tasks, add this information in comments before the code:
 - Dataset: <Dataset name, Model name, S2S sets, Statistical Process>
@@ -374,7 +399,7 @@ def get_metadata_for_param(param_code, origin='ecmf', type_='cf'):
     meta['param_code'] = param_code
     meta['origin'] = origin
     meta['type'] = type_
-    if param_type == 'pressure_level':
+    if param_type and param_type[1] == 'pressure_level':
         levels = extract_ecmwf_metadata.extract_available_levels_for_param(origin, param_code, type_, mode='reforecasts')
         meta['levels'] = levels
         if levels:
@@ -391,49 +416,6 @@ def get_metadata_for_param(param_code, origin='ecmf', type_='cf'):
                 origin, param_code, type_, model_versions[0])
     return meta
 
-def extract_parameters_from_task(task, param_dict):
-    """
-    Use LLM to extract all relevant ECMWF parameter codes, names, and types from the task text.
-    Returns a list of dicts: [{code, name, type}]
-    """
-    system_prompt = (
-        "You are an expert in ECMWF S2S data. "
-        "Given a user task and a dictionary of available parameters, extract all relevant parameter codes, names, and types mentioned in the task. "
-        "Output as a JSON list of objects with keys: code, name, type. "
-        "If a parameter is mentioned by name, map it to the correct code and type using the dictionary. "
-        "If multiple parameters are mentioned, include them all. "
-        "If none are found, return an empty list."
-    )
-    user_prompt = f"""
-Task: {task}
-
-Available parameters:
-{json.dumps(param_dict, indent=2)}
-"""
-    client = get_openai_client()
-    response = client.chat.completions.create(
-        model="gpt-4.1",
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt}
-        ]
-    )
-    # Extract JSON from the response
-    import ast
-    import re
-    content = response.choices[0].message.content
-    # Try to extract the first JSON list in the response
-    match = re.search(r'\[.*\]', content, re.DOTALL)
-    if match:
-        try:
-            return json.loads(match.group(0))
-        except Exception:
-            try:
-                return ast.literal_eval(match.group(0))
-            except Exception:
-                return []
-    return []
-
 def get_metadata_for_params(param_list, origin='ecmf', type_='cf'):
     """
     For each parameter in param_list, gather metadata using extract_ecmwf_metadata.py.
@@ -449,7 +431,7 @@ def get_metadata_for_params(param_list, origin='ecmf', type_='cf'):
         meta['param_name'] = param['name']
         meta['origin'] = origin
         meta['type'] = type_
-        if param_type == 'pressure_level':
+        if param_type and param_type[1] == 'pressure_level':
             levels = extract_ecmwf_metadata.extract_available_levels_for_param(origin, code, type_, mode='reforecasts')
             meta['levels'] = levels
             if levels:

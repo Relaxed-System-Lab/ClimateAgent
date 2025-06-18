@@ -14,47 +14,51 @@ ORIGINS = {
     'rums': 'HMCR', 'anso': 'IAP-CAS', 'isac': 'ISAC-CNR', 'rjtd': 'JMA', 'rksl': 'KMA', 'kwbc': 'NCEP', 'egrr': 'UKMO'
 }
 PARAMS = {
-    'pressure_level': {
-        156: 'Geopotential height',
-        133: 'Specific humidity',
-        130: 'Temperature',
-        131: 'U component of wind',
-        132: 'V component of wind',
-        135: 'Vertical velocity',
-    },
-    'surface': {
-        165: '10 metre U wind component',
-        166: '10 metre V wind component',
-        228143: 'Convective precipitation',
-        172: 'Land-sea mask',
-        121: 'Maximum temperature at 2 metres in the last 6 hours',
-        151: 'Mean sea level pressure',
-        122: 'Minimum temperature at 2 metres in the last 6 hours',
-        228002: 'Orography',
-        228144: 'Snowfall water equivalent',
-        43: 'Soil type',
-        175: 'Surface long-wave (thermal) radiation downwards',
-        177: 'Surface net long-wave (thermal) radiation',
-        176: 'Surface net short-wave (solar) radiation',
-        134: 'Surface pressure',
-        174008: 'Surface runoff',
-        169: 'Surface short-wave (solar) radiation downwards',
-        180: 'Time-integrated eastward turbulent surface stress',
-        181: 'Time-integrated northward turbulent surface stress',
-        147: 'Time-integrated surface latent heat net flux',
-        146: 'Time-integrated surface sensible heat net flux',
-        179: 'Top net long-wave (thermal) radiation',
-        228228: 'Total Precipitation',
-        228205: 'Water runoff and drainage',
+    'instantaneous_and_accumulated': {
+        'pressure_level': {
+            156: 'Geopotential height',
+            133: 'Specific humidity',
+            130: 'Temperature',
+            131: 'U component of wind',
+            132: 'V component of wind',
+            135: 'Vertical velocity',
+        },
+        'surface': {
+            165: '10 metre U wind component',
+            166: '10 metre V wind component',
+            228143: 'Convective precipitation',
+            172: 'Land-sea mask',
+            121: 'Maximum temperature at 2 metres in the last 6 hours',
+            151: 'Mean sea level pressure',
+            122: 'Minimum temperature at 2 metres in the last 6 hours',
+            228002: 'Orography',
+            228144: 'Snowfall water equivalent',
+            43: 'Soil type',
+            175: 'Surface long-wave (thermal) radiation downwards',
+            177: 'Surface net long-wave (thermal) radiation',
+            176: 'Surface net short-wave (solar) radiation',
+            134: 'Surface pressure',
+            174008: 'Surface runoff',
+            169: 'Surface short-wave (solar) radiation downwards',
+            180: 'Time-integrated eastward turbulent surface stress',
+            181: 'Time-integrated northward turbulent surface stress',
+            147: 'Time-integrated surface latent heat net flux',
+            146: 'Time-integrated surface sensible heat net flux',
+            179: 'Top net long-wave (thermal) radiation',
+            228228: 'Total Precipitation',
+            228205: 'Water runoff and drainage',
+        },
     },
     'daily_averaged': {
-        168: '2 metre dewpoint temperature',
-        167: '2 metre temperature',
-        31: 'Sea ice area fraction',
-        34: 'Sea surface temperature',
-        235: 'Skin temperature',
-        228164: 'Total Cloud Cover',
-    },
+        'surface': {
+            168: '2 metre dewpoint temperature',
+            167: '2 metre temperature',
+            31: 'Sea ice area fraction',
+            34: 'Sea surface temperature',
+            235: 'Skin temperature',
+            228164: 'Total Cloud Cover',
+        }
+    }
 }
 
 REALTIME_URL = "https://apps.ecmwf.int/datasets/data/s2s-realtime-instantaneous-accum-{origin}/levtype={levtype}/type={type}/?param={param}"
@@ -213,7 +217,8 @@ def extract_available_levels_for_param(origin_code, param_code, type_, mode='ref
     Accepts an optional Selenium driver for reuse.
     """
     param_type = get_param_type(param_code)
-    if param_type != 'pressure_level':
+    # param_type is now a tuple (main_group, sub_group)
+    if not param_type or param_type[1] != 'pressure_level':
         raise ValueError(f"Parameter {param_code} is not a pressure level parameter.")
     if mode not in ['real_time', 'reforecasts']:
         raise ValueError(f"Invalid mode: {mode}. Must be 'real_time' or 'reforecasts'.")
@@ -278,15 +283,28 @@ def wait_for_element(driver, by, value, timeout=10):
     )
 
 # --- Centralized pressure-level param list ---
-PL_PARAM_CODES = set(PARAMS['pressure_level'].keys())
+def _all_param_code_type_pairs():
+    """
+    Helper to yield (param_code, type_group, sub_group) for all params in PARAMS.
+    """
+    for main_group, subdict in PARAMS.items():
+        for sub_group, params in subdict.items():
+            for code in params:
+                yield code, main_group, sub_group
+
+PL_PARAM_CODES = set(
+    code for code, main_group, sub_group in _all_param_code_type_pairs() if sub_group == 'pressure_level'
+)
 
 def get_param_type(param_code):
     """
-    Return the parameter type group ('pressure_level', 'surface', 'daily_averaged') for a given param_code, or None if not found.
+    Return the parameter type group for a given param_code, or None if not found.
+    Returns a tuple: (main_group, sub_group) or None.
     """
-    for group, params in PARAMS.items():
-        if int(param_code) in params:
-            return group
+    for main_group, subdict in PARAMS.items():
+        for sub_group, params in subdict.items():
+            if int(param_code) in params:
+                return (main_group, sub_group)
     return None
 
 def validate_param_and_level(param_code, level=None):
@@ -296,11 +314,12 @@ def validate_param_and_level(param_code, level=None):
     """
     param_type = get_param_type(param_code)
     if param_type is None:
-        raise ValueError(f"Unknown parameter code: {param_code}")
-    if param_type == 'pressure_level' and level is None:
-        raise ValueError(f"Pressure level parameter {param_code} requires a level.")
-    if param_type != 'pressure_level' and level is not None:
-        raise ValueError(f"Parameter {param_code} is not a pressure level parameter, but level was provided.")
+        raise ValueError(f"Parameter code {param_code} not found in PARAMS.")
+    main_group, sub_group = param_type
+    if sub_group == 'pressure_level' and level is None:
+        raise ValueError(f"Level must be provided for pressure level parameter {param_code}.")
+    if sub_group != 'pressure_level' and level is not None:
+        raise ValueError(f"Level should not be provided for non-pressure-level parameter {param_code}.")
 
 def extract_model_version_dates(origin_code, param_code, type_, level=None):
     """
@@ -309,9 +328,15 @@ def extract_model_version_dates(origin_code, param_code, type_, level=None):
     Returns a list of model version dates (strings in YYYY-MM-DD format).
     Raises ValueError for invalid param/level combinations.
     """
+    # Ensure origin_code is a string (not a list)
+    if isinstance(origin_code, list):
+        if len(origin_code) > 0:
+            origin_code = origin_code[0]
+        else:
+            raise ValueError("origin_code is an empty list!")
     validate_param_and_level(param_code, level)
     param_type = get_param_type(param_code)
-    is_pl = int(param_code) in PL_PARAM_CODES
+    is_pl = param_type and param_type[1] == 'pressure_level'
     levtype = 'pl' if is_pl else 'sfc'
     url = REFORECAST_URL.format(origin=origin_code, levtype=levtype, type=type_, param=param_code)
     if is_pl and level is not None:
@@ -323,18 +348,27 @@ def extract_model_version_dates(origin_code, param_code, type_, level=None):
     driver = webdriver.Chrome(options=chrome_options)
     try:
         driver.get(url)
-        time.sleep(2)
-        select_elem = None
-        for name in ['model_date', 'model_version_date']:
-            try:
-                select_elem = driver.find_element(By.NAME, name)
-                break
-            except Exception:
-                continue
+        # Use explicit wait instead of sleep
+        try:
+            select_elem = None
+            for name in ['model_date', 'model_version_date']:
+                try:
+                    select_elem = WebDriverWait(driver, 10).until(
+                        EC.presence_of_element_located((By.NAME, name))
+                    )
+                    break
+                except Exception:
+                    continue
+        except Exception as e:
+            print(f"[extract_model_version_dates] Could not find model version date select element for URL: {url}\nError: {e}")
+            return []
         if not select_elem:
+            print(f"[extract_model_version_dates] No select element found for model version dates at URL: {url}")
             return []
         options = select_elem.find_elements(By.TAG_NAME, 'option')
         model_dates = [opt.get_attribute('value') for opt in options if opt.get_attribute('value')]
+        if not model_dates:
+            print(f"[extract_model_version_dates] No model version dates found for param {param_code} at URL: {url}")
         return model_dates
     finally:
         driver.quit()
@@ -346,9 +380,9 @@ def extract_reforecast_metadata_for_model_version(origin_code, param_code, type_
     """
     validate_param_and_level(param_code, level)
     param_type = get_param_type(param_code)
-    is_pl = int(param_code) in PL_PARAM_CODES
+    is_pl = param_type and param_type[1] == 'pressure_level'
     # Choose URL based on param_type
-    if param_type == 'daily_averaged':
+    if param_type and param_type[0] == 'daily_averaged':
         levtype = 'sfc'
         url = DAILY_AVG_REFORECAST_URL.format(origin=origin_code, type=type_, param=param_code)
     else:
@@ -374,7 +408,7 @@ def extract_reforecast_metadata_for_model_version(origin_code, param_code, type_
         if not select_elem:
             return {}
         driver.execute_script("arguments[0].value = arguments[1]; arguments[0].dispatchEvent(new Event('change'));", select_elem, model_version_date)
-        time.sleep(2)
+        time.sleep(3)
         options = extract_options_from_selenium(driver)
         if options:
             options.pop('levelist-param', None)
@@ -392,9 +426,9 @@ def extract_realtime_metadata_for_model_version(origin_code, param_code, type_, 
     """
     validate_param_and_level(param_code, level)
     param_type = get_param_type(param_code)
-    is_pl = int(param_code) in PL_PARAM_CODES
+    is_pl = param_type and param_type[1] == 'pressure_level'
     # Choose URL based on param_type
-    if param_type == 'daily_averaged':
+    if param_type and param_type[0] == 'daily_averaged':
         levtype = 'sfc'
         url = DAILY_AVG_REALTIME_URL.format(origin=origin_code, type=type_, param=param_code)
     else:

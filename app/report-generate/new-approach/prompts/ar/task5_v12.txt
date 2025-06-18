@@ -1,0 +1,71 @@
+Produce an AR (Atmospheric River) frequency forecast map for the week of March 31–April 6, 2022, using the IAP-CAS S2S database for the West America region (20°N–50°N, 100°W–140°W), with forecasts initialized on March 24, 2022. Note that vertically integrated (1000, 925, 850, 700, 500, 300, 200 hPa) IVT threshold data is provided under experiments/user_provided_data/predicted_IVT_thres/*.nc.
+
+---
+
+## Implementation Guidance and Expectations
+
+### Programming Language and Libraries
+- Required libraries:
+  - `xarray` and `netCDF4` for NetCDF data handling
+  - `scipy.ndimage` or `skimage.measure` for connected region labeling and geometric property extraction
+  - `geopy` or `pyproj` for geodesic distance calculations
+- Use only open-source packages.
+
+### Directory and File Structure
+- Use NetCDF format for all intermediate and final data products.
+
+### Workflow Steps
+1. **Read IVT and Threshold Data**
+   - Load daily IVT fields and corresponding adaptive threshold fields for each forecast day and step.
+   - Use the native 1.5° × 1.5° grid throughout.
+2. **AR Detection**
+   - For each day, create a binary mask where IVT exceeds the threshold. Use a dual-threshold method for AR detection:
+      - First, create a binary mask where IVT exceeds the provided adaptive threshold at each grid point (from the threshold NetCDF files).
+      - Next, for each contiguous region in this mask, require that the region contains at least one grid point where IVT exceeds a higher, fixed threshold (e.g., 500 kg m⁻¹ s⁻¹). Only regions meeting both criteria proceed to geometric filtering.
+   - Identify contiguous regions (connected components) in this mask.
+   - For each region, compute:
+     - The main axis (longest geodesic path within the region, ideally following the path of maximum IVT).
+     - The main axis for each AR region should be extracted by tracing the path of maximum IVT within the region. This involves starting from one end of the AR region and, at each step, moving to the adjacent grid point within the region that has the highest IVT value, until the other end is reached. This path represents the core trajectory of the AR and should be used for subsequent geometric calculations (length, width, etc.).
+     - The maximum width perpendicular to the main axis.
+     - The length-to-width ratio.
+   - Only regions that satisfy all geometric criteria (length ≥ 2000 km, width ≤ 1000 km, ratio ≥ 2) are considered ARs.
+   - For each valid AR, extract and store:
+     - The AR mask (grid cells belonging to the AR).
+     - The main axis trajectory (as a sequence of grid points or coordinates).
+3. **AR Frequency Calculation**
+   - For the target week, sum the number of days each grid cell is inside a detected AR region (after all filtering and trajectory extraction) to produce the AR frequency map.
+   - The frequency map must be computed from these daily AR pathway/mask results, not from any pre-aggregated or externally provided frequency field.
+4. **Visualization**
+   - Plot the AR frequency map using a sequential single-hue blue color scale (very light blue to dark blue), with legend labeled “AR days/week”, minimum value 0.1, maximum 3.3, and step size 0.4.
+   - Annotate the map with the forecast initialization date and valid period.
+   - Optionally, overlay the extracted AR trajectories.
+   - Save the figure as a PNG file in the output directory.
+5. **Summary Report**
+   - Write a concise summary describing the main spatial patterns, including AR frequency levels over the Northern, Central, Southern California and any offshore high-activity areas.
+   - Explicitly state the data source, initialization date, and forecast period.
+   - Briefly describe the AR trajectory and property extraction approach.
+
+### Coding Style and Documentation
+- Write clear, modular, and well-documented code.
+- Use functions for each major step (e.g., AR detection, geometric filtering, trajectory extraction, plotting).
+- Include comments explaining key steps and logic.
+- Provide a README or docstring at the top of each script describing its purpose and usage.
+
+### Performance
+- If possible, use parallel processing (e.g., `concurrent.futures.ThreadPoolExecutor` or `ProcessPoolExecutor`) to speed up daily AR detection and frequency calculation.
+
+### Reproducibility
+- Ensure all calculations (especially distances) are performed in kilometers using geodesic formulas, not grid units.
+- Use only the provided data and do not use any precomputed AR frequency fields.
+
+---
+
+## Deliverables
+1. The AR frequency map (PNG).
+2. The summary report (as a text or markdown file).
+3. All scripts used for the workflow.
+
+---
+
+**Note:**
+If you are unsure about any step (e.g., how to extract the main axis of an AR region or compute geodesic distances), write your code in a way that is as transparent and reproducible as possible, and document your approach and any assumptions made.

@@ -1,0 +1,62 @@
+[
+    {
+        "task_name": "Extreme Precipitation Task 1", 
+        "task_family": "Extreme Precipitation", 
+        "system_generated_answer": "experiments/task_EP_1_v1/code_output/final_report.md",
+        "golden_answer": "experiments_reference/task_EP_1/report.md"
+    },
+    {
+        "task_name": "Extreme Precipitation Task 2", 
+        "task_family": "Extreme Precipitation", 
+        "system_generated_answer": "experiments/task_EP_2_final/code_output/final_report.md",
+        "golden_answer": "experiments_reference/task_EP_2/report.md"
+    },
+    {
+        "task_name": "Extreme Precipitation Task 3", 
+        "task_family": "Extreme Precipitation", 
+        "system_generated_answer": "experiments/task_EP_3_final/code_output/final_report.md",
+        "golden_answer": "experiments_reference/task_EP_3/report.md"
+    },
+    {
+        "task_name": "Extreme Precipitation Task 4", 
+        "task_family": "Extreme Precipitation", 
+        "system_generated_answer": "experiments/task_EP_4_v1/code_output/final_report.md",
+        "golden_answer": "experiments_reference/task_EP_4/report.md"
+    },
+    {
+        "task_name": "Extreme Precipitation Task 5", 
+        "task_family": "Extreme Precipitation", 
+        "system_generated_answer": "experiments/task_EP_5_final/code_output/final_report.md",
+        "golden_answer": "experiments_reference/task_EP_5/report.md"
+    },
+    {
+        "task_name": "Extreme Precipitation Task 6", 
+        "task_family": "Extreme Precipitation", 
+        "system_generated_answer": "experiments/task_EP_6_final/code_output/final_report.md",
+        "golden_answer": "experiments_reference/task_EP_6/report.md"
+    },
+    {
+        "task_name": "Extreme Precipitation Task 7", 
+        "task_family": "Extreme Precipitation", 
+        "system_generated_answer": "experiments/task_EP_7_final/code_output/final_report.md",
+        "golden_answer": "experiments_reference/task_EP_7/report.md"
+    },
+    {
+        "task_name": "Extreme Precipitation Task 8", 
+        "task_family": "Extreme Precipitation", 
+        "system_generated_answer": "experiments/task_EP_8_v1/code_output/final_report.md",
+        "golden_answer": "experiments_reference/task_EP_8/report.md"
+    },
+    {
+        "task_name": "Extreme Precipitation Task 9", 
+        "task_family": "Extreme Precipitation", 
+        "system_generated_answer": "experiments/task_EP_9_v1/code_output/final_report.md",
+        "golden_answer": "experiments_reference/task_EP_9/report.md"
+    },
+    {
+        "task_name": "Extreme Precipitation Task 10", 
+        "task_family": "Extreme Precipitation", 
+        "system_generated_answer": "experiments/task_EP_10_final/code_output/final_report.md",
+        "golden_answer": "experiments_reference/task_EP_10/report.md"
+    }
+]

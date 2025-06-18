@@ -10,3 +10,4 @@ netCDF4
 imageio
 dotenv
 openai
+selenium

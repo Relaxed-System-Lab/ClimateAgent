@@ -1,0 +1,50 @@
+### 1. Readability
+
+**Score: 9/10**  
+**Justification:**  
+The system report is clear, logically structured, and easy to follow. It introduces the context, describes the methodology, and presents a coherent day-by-day progression of the event. The text is more detailed and technical than the golden report, providing spatial and temporal evolution, which aids understanding for a scientific reader. However, it may be overly technical for a broader audience, whereas the golden report is simpler and a bit more focused on the main event day. Small deduction for density/complexity.
+
+---
+
+### 2. Scientific Rigor
+
+**Score: 10/10**  
+**Justification:**  
+The system report demonstrates a high level of scientific rigor: clearly stating data sources (ERA5), detailing aggregation/processing, specifying spatial and temporal methods, and interpreting spatial evolution quantitatively and qualitatively. Compared to the golden report, which is descriptive and qualitative, the system report goes further with explicit size/area/centroid estimates and process-based explanations, matching or exceeding the golden standard in this area.
+
+---
+
+### 3. Completeness
+
+**Score: 9/10**  
+**Justification:**  
+The system report covers all key aspects in the golden report: the peak day, the spatial location of extreme rainfall, peripheral rainfall, and general evolution. It adds extra value by discussing onset, intensification, and decline, and providing explicit quantitative statistics. However, since the golden report focuses on the spatial detail and maximum core on July 26 with some specifics about color shading, one could argue the system report is a bit less focused on the specific day and its spatial pattern, though this information is present. Minor deduction for not having the same level of emphasis on the spatial offset (east/northeast of city) on the peak day.
+
+---
+
+### 4. Visual/Figure Quality
+
+**Score: 8/10**  
+**Justification:**  
+Without the actual system report image for side-by-side comparison (since only the golden report’s images are shown here), but based on the legend/description, the system report claims clear maps with color levels matching the golden report’s thresholds and the use of Cartopy. The golden report’s figures are more explicitly annotated, with separate maps for each day, clear colorbars, and city outlines. Unless the system image has similar clarity (multi-panel, labeled, non-overlapping colorbars), it might be a bit less effective. Deducting for possible ambiguity in figure annotation and multi-day clarity if only a single figure is used. (If the actual image matches the golden in clarity/layout, then the score could be 9–10).
+
+---
+
+## **Overall Average Score: (9 + 10 + 9 + 8) / 4 = 9.0**
+
+---
+
+### **Summary Table**
+
+| Criterion           | Score (0–10) | Justification                                                                                          |
+|---------------------|--------------|--------------------------------------------------------------------------------------------------------|
+| Readability         | 9            | Clear, detailed, slightly technical; well-structured.                                                  |
+| Scientific Rigor    | 10           | Methodologically strong, quantitative, exceeds golden in some respects.                                |
+| Completeness        | 9            | Covers all golden points, adds value; slightly less focused emphasis on 26 July spatial detail.        |
+| Visual Quality      | 8            | Presumed good, but likely slightly less clear than golden’s annotated multi-panel figures.              |
+
+---
+
+### **Overall Average Score:** 9.0
+
+If you would like a more detailed evaluation based on the actual (system) figure(s), please upload those images and I can further refine the Visual Quality score.

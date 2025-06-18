@@ -1,0 +1,65 @@
+**Evaluation of System Report Against Golden Report**
+
+---
+
+### 1. Readability (Score: 8/10)
+
+**Justification:**  
+The system report is written in a clear, structured, and accessible way, with labeled sections and a logical flow (event timeline, spatial evolution, interpretation). It uses both technical and non-technical descriptions, aiding comprehension for multiple audiences. However, compared to the golden report, the narrative is somewhat more complex and wordy; the golden report uses concise bullet points and day-by-day breakdowns, which some readers may find easier to quickly digest.
+
+---
+
+### 2. Scientific Rigor (Score: 7/10)
+
+**Justification:**  
+The system report demonstrates good rigor, describing methods, thresholds, and spatial/temporal precipitation evolution. It references specific cities and impacts, and attempts to characterize the dynamics. However, the system report:
+- Frequently overstates rainfall amounts and intensities (e.g., claims of 250 mm cores near Guangzhou), which do not appear in the reference maps.  
+- Misaligns the timeline: the golden report clearly peaks the event on June 19 in the north, while the system says June 18 in central Guangdong/Pearl River Delta.
+- Sometimes omits quantitative details for each day that are present in the golden (exact rain amounts, area coverage).
+There are no clear methodological errors, but these discrepancies reduce its rigor.
+
+---
+
+### 3. Completeness (Score: 6/10)
+
+**Justification:**  
+- The system report covers the overall structure, but misses several aspects present in the golden report:
+    - It does not provide specific, day-by-day descriptions of rainfall magnitude and coverage as systematically as the golden report.
+    - The threshold values described in the system text (25, 50, 100, 250 mm) do not map onto the figure contouring or the actual scale used in the golden report, which uses <10, 10–25, 25–50, 50–100, >100 mm.
+    - The golden report identifies key spatial shifts (north/south, city references), which the system sometimes overgeneralizes.
+    - The system report does not mention that some days had "little or no rain" or emphasize the episodic nature as clearly as the golden does.
+    - Impact detail is present in the system but not in the golden—this is a positive but not a substitute for missing technical narrative.
+- Overall, the system omits some granular detail, but broadly covers the event.
+
+---
+
+### 4. Visual/Figure Quality (Score: 6/10)
+
+**Justification:**  
+- The system report shows an example of a 2×3 map panel, but the provided image ("precipitation_event_maps.png") is not directly shown. 
+- Compared to the golden report's figure:
+    - The golden figure is clearer, with city labels (Guangzhou, Shenzhen, Hong Kong, Macau) and a color bar placed on the right (well-integrated).
+    - The system's described figure method matches, but details are not visible for full evaluation (city overlays, threshold color continuity, clarity).
+    - In the golden report, the figures are annotated and axes are clearly labeled. The colorbar clearly indicates precipitation scales.
+    - The system’s approach (if executed as described) is good, but because only a placeholder is shown, and the description of color scales/thresholds does not match the golden, clarity and comparability are diminished.
+- Without a complete system image for direct visual assessment, but based on description, a moderate score is fair.
+
+---
+
+### **Average Score:**  
+**(8 + 7 + 6 + 6) / 4 = 6.75**
+
+---
+
+## **Summary Table**
+
+| Criterion            | Score (0-10) | Justification (Summary)                                                                                |
+|----------------------|--------------|--------------------------------------------------------------------------------------------------------|
+| Readability          | 8            | Clear, well-structured, though more complex than the golden report's concise format.                   |
+| Scientific Rigor     | 7            | Generally correct, but some mismatches in timing, amounts, and spatial focus.                          |
+| Completeness         | 6            | Covers main points, but lacks daily quantitative granularity and some specifics from golden report.    |
+| Visual/Figure Quality| 6            | Described approach is good, but image and thresholds not directly comparable to golden report figure.  |
+| **Average**          | **6.75**     |                                                                                                        |
+
+
+**Overall, the system report is clear and broadly correct, but less precise in both quantitative description and visual/threshold detail compared to the golden report.**

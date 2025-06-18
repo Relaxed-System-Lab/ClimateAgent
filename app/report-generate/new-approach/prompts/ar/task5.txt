@@ -1,0 +1,23 @@
+Produce the AR (atmospheric river) frequency forecast map for the week of March 31–April 6, 2022, using the IAP-CAS (origin) S2S database for the West America region (covering approximately 20°N–50°N latitude and 100°W–140°W longitude), with forecasts initialized on March 24, 2022. Note that vertically integrated (1000, 925, 850, 700, 500, 300, 200 hPa) IVT threshold data is provided under experiments/user_provided_data/predicted_IVT_thres/*.nc.
+
+Important:
+
+1. **You must use a physically-based AR detection algorithm that follows established scientific criteria.**
+This means you should not simply apply an IVT threshold at each grid point. Instead, for each time step, you must:
+ - Identify contiguous regions where IVT exceeds the provided threshold.
+ - For each region, check that it meets all of the following AR criteria:
+  a. Minimum length: The region must be at least 1500 km long in the main axis direction.
+  b. Maximum width: The region must be no wider than 1000 km at its widest point.
+  c. Shape/orientation: The region should be elongated (length/width ratio ≥ 2) and oriented roughly west-east.
+  d. Continuity: The region must be continuous (connected) and not fragmented.
+ - Only regions meeting all these criteria should be classified as ARs.
+2. Count AR frequency: For each grid point, count the number of days during the week when it is covered by a detected AR region.
+
+Your deliverables should include: 
+(1) a map showing the spatial distribution of AR frequency (in days per week) for this period. The map should use a clear color scale (Sequential single-hue ranging from very light blue (almost white) for low values to dark blue for high values) with the legend labeled “AR days/week,” a minimum value of 0.1, a maximum value of 3.3, and a step size of 0.4.
+(2) a brief summary describing the main spatial patterns, such as AR frequency levels in Northern, Central, and Southern California, as well as any offshore high-activity areas. Clearly state the reanalysis data used, and indicate the initialization and validity dates on your map.
+
+Note:
+ - Do not simply count grid points where IVT exceeds the threshold.
+ - You must implement or use an AR detection algorithm that applies the above physical and geometric criteria, as used in peer-reviewed AR detection studies (e.g., Guan & Waliser 2015, Shields et al. 2018).
+ - If you are unsure how to implement these criteria, consult published AR detection algorithms or ask for clarification.

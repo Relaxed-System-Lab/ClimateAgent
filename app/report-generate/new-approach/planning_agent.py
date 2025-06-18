@@ -18,10 +18,12 @@ def format_available_params(params_dict):
     Format the available parameters for inclusion in the LLM prompt.
     """
     lines = []
-    for group, params in params_dict.items():
-        lines.append(f"- {group}:")
-        for code, name in params.items():
-            lines.append(f"    {code}: {name}")
+    for main_group, subdict in params_dict.items():
+        lines.append(f"- {main_group}:")
+        for sub_group, params in subdict.items():
+            lines.append(f"    {sub_group}:")
+            for code, name in params.items():
+                lines.append(f"        {code}: {name}")
     return "\n".join(lines)
 
 AVAILABLE_PARAMS_TEXT = format_available_params(PARAMS)
