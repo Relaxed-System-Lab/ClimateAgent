@@ -1,0 +1,189 @@
+## Task Description (v50_7_3_relaxed): Reference-Code-Style Atmospheric River (AR) Detection & Weekly Frequency Map
+
+This task description is a relaxed version designed to strictly follow the algorithms and practices of the provided reference scripts (`generate_IVT.py`, `predict_AR.py`, `visualize_AR_region.py`). The goal is to reproduce the original workflow for a new date, region, and forecast week.
+
+DO NOT: add extra validation steps not present in the reference code; introduce new filters (like early rejection or tropics/directionality); change the core trajectory mechanics.
+
+---
+### 0. Configuration (`config.py`)
+```
+INIT_DATE = '2022-03-24'
+FORECAST_STEPS = 21                 # steps 0..20
+STEP_HOURS = 24
+PRESSURE_LEVELS_HPA = [1000,925,850,700,500,300,200]
+G = 9.80665
+# West America subset for weekly map
+DOMAIN = {'lat_min':20.0,'lat_max':50.0,'lon_min':-140.0,'lon_max':-100.0}
+# Threshold directory (contains IVT_dual_thres_1999-2018_mon-03_step-SS.nc)
+from pathlib import Path
+THRESH_DIR = Path('../../../../experiments/user_provided_data/predicted_IVT_thres')
+RAW_MET_DIR = Path('data_raw')
+IVT_DIR = Path('outputs_ar_freq/ivt')
+# NOTE: Pathway / trajectory outputs MUST use date hierarchy YYYY/MM/DD like legacy style
+PATHWAY_ROOT = Path('outputs_ar_freq/ar_pathways')
+TRAJ_ROOT = Path('outputs_ar_freq/ar_traj')
+PARA_ROOT = Path('outputs_ar_freq/ar_parameters')
+FREQ_DIR = Path('outputs_ar_freq')
+DEBUG_DIR = Path('outputs_ar_freq/debug')
+METADATA_FILE = FREQ_DIR / 'run_metadata.json'
+# Detection constants from reference code
+LEN_THRES = 10
+MAX_GROWTH_ITERS = 10000
+N_PATH_MAX = 200
+LAT_BAND_LIMIT = 80        # Only |lat| <= 80 considered for anomaly seeding/growth
+NN_RATIO_LIST = [0.3,0.1,0.2,0.4,0.5]
+SENTINEL_SUPPRESS = -999
+COMPRESSION = {'zlib':True,'complevel':4}
+```
+All directories should be created if they are missing.
+
+---
+### 1. IVT Computation (Single Multi-Step File)
+This part follows the logic of `generate_IVT.py`.
+Workflow (script: `compute_ivt.py`):
+1. Load multi-level q,u,v once for the `INIT_DATE` from the source GRIB file.
+2. For each step index s (0..20) compute:
+```
+flux_u = q*u/G
+flux_v = q*v/G
+IVT_u(step,lat,lon) = trapz(flux_u, p_Pa, axis=pressure_axis)
+IVT_v(step,lat,lon) = trapz(flux_v, p_Pa, axis=pressure_axis)
+IVT   (step,lat,lon) = sqrt(IVT_u^2 + IVT_v^2)
+```
+3. Output a single NetCDF file: `ivt_{INIT_DATE}.nc` with dimensions (step, lat, lon) and variables IVT, IVT_u, IVT_v.
+4. Record relevant metadata like grid spacing and pressure ordering in the file attributes.
+
+---
+### 2. Threshold Loading (Per Step)
+For each step s (0..20), construct the threshold filename:
+`IVT_dual_thres_1999-2018_mon-03_step-{s+1:02d}.nc` (variable `IVT_dual_thres`).
+Load the threshold data. It is assumed that the threshold grid is compatible with the IVT grid and will be handled correctly after longitude rotation. No strict coordinate pre-validation is required.
+
+---
+### 3. Detection (All 21 Steps) – `detect_ar_pathways.py`
+This section follows the core logic of `predict_AR.py`. The pipeline is repeated for each of the 21 forecast steps.
+
+#### 3.1 Extract & Rotate
+For each step `s`, select the corresponding slice from the IVT file (IVT, IVT_u, IVT_v). Apply a half-swap rotation to convert longitude from 0..360 to −180..180. Apply the same permutation to the threshold data.
+```
+def rotate_halfswap(field):
+    n = field.shape[1] # longitude dimension
+    return np.concatenate([field[:, n//2:], field[:, :n//2]], axis=1)
+
+# Apply to IVT, IVT_u, IVT_v, and the threshold.
+# The longitude coordinate array must also be transformed:
+lon_rot = np.concatenate([lon_original[n//2:], lon_original[:n//2]]) - 180.0
+```
+Use these rotated arrays for all subsequent operations.
+
+#### 3.2 Build Anomaly With Hemisphere & Latitude Band Mask
+```
+ivt_minus = IVT_rot - THR_rot
+ivt_minus[lat < 0] = SENTINEL_SUPPRESS     # NH seeding only, as in reference code
+ivt_minus[np.abs(lat) > LAT_BAND_LIMIT] = SENTINEL_SUPPRESS  # Enforce ±80° band
+```
+If `np.nanmax(ivt_minus) < 0`, there are no pathways for this step, but empty output files should still be created.
+
+#### 3.3 Path Extraction Loop
+Initialize `path_list = []` and `metric_list = []`.
+Loop as long as a valid seed point is found:
+1. Find the seed location: `seed = argmax(ivt_minus)`. If `ivt_minus[seed] < 0`, break the loop.
+2. Grow a path from the seed using an 8-neighbor expansion. The expansion should wrap around longitudinally.
+3. Apply a size filter: if the number of cells in the grown path is less than `LEN_THRES`, suppress these cells in `ivt_minus` and continue the loop to find the next seed.
+4. If the path passes the size filter, it is considered an accepted pathway.
+```
+ivt_minus[path] = SENTINEL_SUPPRESS
+path_list.append(path)
+```
+5. Stop the loop when no more valid seeds are found or `len(path_list) == N_PATH_MAX`.
+
+#### 3.4 Trajectory Generation & Metrics (For Accepted Paths)
+After a pathway has been accepted, generate its trajectories and compute metrics. This is NOT an early-rejection step. The process for each accepted path is as follows:
+
+1.  **Generate Trajectories:** For each ratio in `NN_RATIO_LIST`, generate a full trajectory by combining a 'forward' and a 'backward' track.
+    *   The `tracking` function is called for both directions, starting from the grid point with the maximum IVT intensity within the path.
+    *   The backward trajectory is reversed and concatenated with the forward trajectory.
+
+2.  **Core Trajectory Mechanics:** The `tracking` function implements an iterative process to extend the trajectory step-by-step (for up to 500 steps):
+    a.  **Find Nearest Neighbors:** The `find_nearest_neighbors` function identifies a set of the closest grid points from the AR pathway to the current trajectory head. The number of points is determined by `NNratio`.
+    b.  **Calculate Mean Direction:** A weighted-average direction vector is computed from the `IVT_u` and `IVT_v` components of the nearest neighbors.
+    c.  **Determine New Centroid:** The coordinates of the neighbors are rotated relative to the current trajectory head (`shift`). A new centroid is calculated as a weighted average of these rotated points, considering both their distance and IVT intensity. This new centroid is then rotated back to the original grid (`shift_back`).
+    d.  **Advance 100km:** The `move100km` function calculates the next point to search from by advancing ~100km from the new centroid along the mean direction, using a bisection search to find the correct distance. This new point becomes the center for the next iteration's neighbor search.
+
+3.  **Compute Metrics:** After generating a full trajectory for a given ratio, compute its geometric properties:
+    *   **Length:** Total geodesic distance along the trajectory points.
+    *   **Width:** A measure of the cross-sectional spread of the path.
+    *   **LWratio:** The ratio of Length to Width.
+    *   **Turning Angle:** A measure of the trajectory's curvature.
+
+4.  **Store Metrics:** Store all computed metrics for each ratio in a dictionary for the accepted path.
+```
+metrics_dict = {'Length_0p3_km': ..., 'Width_0p3_km': ..., ...} # etc. for all ratios
+metric_list.append(metrics_dict)
+```
+
+#### 3.5 Per-Step Outputs (Always create, even if empty)
+Follow the directory hierarchy: `PATHWAY_ROOT/YYYY/MM/DD/` derived from `INIT_DATE`.
+1.  **Pathway NetCDF:** `AR_pathway_global_{INIT_DATE}_step{ss}.nc`
+2.  **Trajectory NetCDF:** `AR_traj_global_{INIT_DATE}_step{ss}.nc`
+3.  **Parameter Pickle:** `AR_Para_total_global_{INIT_DATE}_step{ss}.pkl`
+
+#### 3.6 Diagnostics CSV (Append for Analysis)
+For analysis purposes, append key metrics for the largest path in each step to a CSV file: `FREQ_DIR/detection_diagnostics.csv`.
+Header: `step,valid_time,n_paths,largest_path_cells,total_cells_all_paths,max_ivt_anomaly,Length0p3_km,Width0p3_km,...` (for all ratios).
+
+---
+### 4. Weekly Aggregation & Visualization (`visualize_frequency.py`)
+This part follows the logic of `visualize_AR_region.py`, which combines aggregation and plotting.
+1. Check that all 21 pathway NetCDF files for the `INIT_DATE` exist.
+2. Initialize a `weekly_ar_count[lat, lon]` integer array to zeros, using the rotated grid dimensions.
+3. For each day in the **second forecast week (steps s=7..13)**:
+    a. Load the corresponding pathway file (`AR_pathway_global_{INIT_DATE}_step{s+1:02d}.nc`).
+    b. The `AR_pathway` variable has a dimension for keys/paths (`AR_key`). For each grid cell, count how many AR pathways are present on that day. This is equivalent to summing the boolean presence (`~np.isnan(pathway)`) across the `AR_key` dimension.
+    c. Add this daily count to the `weekly_ar_count` array.
+4. The final `weekly_ar_count` array will contain the total number of AR pathway occurrences over the 7-day period. This is the "AR days / week" metric.
+5. Convert the rotated longitude back to a 0..360 range for plotting. Ensure the data is re-indexed correctly if the longitude array is sorted.
+6. Subset the `weekly_ar_count` data to the **West America** domain defined in the config.
+7. Save the aggregated data as `ar_freq_{INIT_DATE}_week2.nc`.
+
+#### Plotting
+Produce a smooth frequency map (`image.png`) that visually matches the target plot.
+
+A) **Data preparation:**
+- Use the subsetted `lat`, `lon_360`, and `weekly_ar_count` data for the West America domain.
+- Apply `add_cyclic_point` to the data and longitude coordinate if necessary to ensure seamless plotting.
+- Create a meshgrid from the cyclic longitude and latitude arrays (`np.meshgrid`).
+
+B) **Plotting with Cartopy:**
+- Create a plot with `figsize=(12, 6)` and `subplot_kw={'projection': ccrs.PlateCarree()}`.
+- Use `ax.contourf` to draw the data.
+- **Colormap:** Use a sequential colormap that approximates the target image (e.g., `plt.cm.get_cmap('jet', 8)` or a similar multi-hue map from blue to red).
+- **Levels & Ticks:** The colorbar should range from a minimum of 0.1 to a maximum of 3.3. A step of 0.4 is recommended. The levels for the contour plot should match these ticks.
+- Add geographic features: `ax.add_feature(cfeature.LAND, edgecolor='black')` and `ax.coastlines()`.
+- Set the map extent to the West America domain: `ax.set_extent([-140,-100,20,50], crs=ccrs.PlateCarree())`.
+
+C) **Formatting:**
+- Set longitude and latitude ticks appropriately for the domain. Use helper functions to format labels with degree symbols (°W, °N).
+- Add a vertical colorbar with the label "AR days / week".
+- Add a main title "AR frequency" using `plt.suptitle`.
+- Add subtitles for the initialization date (left-aligned) and validity period (right-aligned) using `ax.set_title`.
+
+
+---
+### 5. Report Generation (`report.md`)
+After generating the `image.png`, create a `report.md` file to summarize the findings.
+
+Your report must include:
+1.  **The generated map image (`image.png`).**
+2.  **An introductory sentence** that clearly states:
+    *   What the map shows (AR frequency forecast).
+    *   The validity period (week of March 31 - April 6, 2022).
+    *   The data source (IAP-CAS S2S database).
+    *   The geographical region (West America).
+3.  **A bulleted list describing the main spatial patterns.** The analysis should be structured similarly to the provided `report.md` example, focusing on these key areas:
+    *   Northern California region
+    *   Central California region
+    *   Southern California region
+    *   Offshore regions (noting any corridors or hotspots)
+    
+    For each area, describe the observed AR frequency (e.g., "0.9-1.3 days/week") and provide a qualitative interpretation (e.g., "indicating moderate level AR activity").

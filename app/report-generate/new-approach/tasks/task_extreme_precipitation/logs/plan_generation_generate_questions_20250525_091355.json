@@ -1,7 +1,0 @@
-{
-  "timestamp": "2025-05-25T09:13:55.093876",
-  "stage": "plan_generation",
-  "interaction_type": "generate_questions",
-  "prompt": "\nTask: Forecast the probability of extreme precipitation events (e.g., rainfall above the 95th percentile) for week 28 (July 8\u201314, 2024) in the Western Ghats region of India.\n             \nBased on the given task, write a couple of questions to refresh and contextualize the large language model. Refer to the following example for your reference.\n**************************\nExample\n             \nTask: Generate a scientific summary report comparing ridging forecasts for Weeks 1-2 (10-24 Mar) over California using outputs from NCEP and ECMWF subseasonal models.\n             \nQuestions: Do you know about the ridging forecasts in climatology? What kind of raw data are required for generating the forecast?",
-  "response": "Task: Forecast the probability of extreme precipitation events (e.g., rainfall above the 95th percentile) for week 28 (July 8\u201314, 2024) in the Western Ghats region of India.\n\nQuestions:\n\n1. Are you familiar with statistical and dynamical methods for forecasting extreme precipitation events, specifically for the Indian monsoon season in the Western Ghats?\n2. What types of inputs and climate model outputs (e.g., ECMWF, NCEP, IMD models) are typically used to compute probabilistic forecasts of rainfall events above the 95th percentile on a subseasonal (week 3-4) timescale?"
-}

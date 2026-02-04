@@ -1,1 +1,0 @@
-Forecast the probability of extreme precipitation events (e.g., rainfall above the 95th percentile) for week 28 (July 8–14, 2024) in the Western Ghats region of India.

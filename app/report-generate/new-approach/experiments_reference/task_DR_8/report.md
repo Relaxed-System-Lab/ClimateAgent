@@ -1,0 +1,3 @@
+![alt text](image.png)
+
+- This map shows drought categories across the United States as of November 1, 2024, based on SPI (Standardized Precipitation Index) climatology from 1995 to 2024. Severe to extreme drought conditions (D3-D4) are concentrated in southern Texas and parts of the Southwest. Moderate drought (D1-D2) is scattered across the central U.S., portions of the Southeast, and small areas in the Northeast. Much of the Midwest and Pacific Northwest show minimal or no drought conditions.

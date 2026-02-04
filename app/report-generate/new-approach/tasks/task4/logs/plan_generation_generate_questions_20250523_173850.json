@@ -1,7 +1,0 @@
-{
-  "timestamp": "2025-05-23T17:38:50.130386",
-  "stage": "plan_generation",
-  "interaction_type": "generate_questions",
-  "prompt": "\nTask: What is the chance of more than 20 mm rain in week 1 of July, 2024 over South Korea regions?\n             \nBased on the given task, write a couple of questions to refresh and contextualize the large language model. Refer to the following example for your reference.\n**************************\nExample\n             \nTask: Generate a scientific summary report comparing ridging forecasts for Weeks 1-2 (10-24 Mar) over California using outputs from NCEP and ECMWF subseasonal models.\n             \nQuestions: Do you know about the ridging forecasts in climatology? What kind of raw data are required for generating the forecast?",
-  "response": "Task: What is the chance of more than 20 mm rain in week 1 of July, 2024 over South Korea regions?\n\nContextualization Questions:\n\n1. Are you familiar with the climatological rainfall patterns over South Korea during the first week of July, specifically regarding the East Asian monsoon season?\n2. What are the main probabilistic rainfall forecast products (e.g., ECMWF, NCEP, JMA) typically used for assessing precipitation chances at weekly-to-subseasonal timescales in this region?\n3. What historical data or model reforecast data would be useful for establishing the likelihood of exceeding a 20 mm weekly rainfall threshold in early July over South Korean regions?"
-}

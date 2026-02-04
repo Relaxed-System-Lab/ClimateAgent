@@ -1,1 +1,0 @@
-Produce a figure which shows maps of mean sea surface temperature (SST) forecast bias (model minus reference) in period May 1-31 (2010-2024), using ECMWF hindcasts and reference data. The maps must use a diverging color scale with contour intervals of 0.4°C and global SST data.

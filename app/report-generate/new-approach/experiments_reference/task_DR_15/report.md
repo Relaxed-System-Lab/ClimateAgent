@@ -1,0 +1,3 @@
+![alt text](image.png)
+
+- This map shows drought categories across the United States as of April 1, 2024, based on SPI (Standardized Precipitation Index) climatology from 1970 to 2001. Severe to extreme drought conditions (D3-D4) are minimal, with small concentrations in the northern Rockies and parts of the Southwest, such as Colorado and New Mexico. Moderate drought (D1-D2) is scattered across the western U.S., the central plains, and parts of the Northeast, particularly in Maine. Much of the Midwest and the Southeast shows minimal or no drought conditions, indicating generally favorable moisture levels in these regions.

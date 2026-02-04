@@ -1,7 +1,0 @@
-{
-  "timestamp": "2025-05-24T00:00:32.310872",
-  "stage": "plan_generation",
-  "interaction_type": "generate_questions",
-  "prompt": "\nTask: Predict the likely start or end of the rainy season in Hong Kong in 2025.\n             \nBased on the given task, write a couple of questions to refresh and contextualize the large language model. Refer to the following example for your reference.\n**************************\nExample\n             \nTask: Generate a scientific summary report comparing ridging forecasts for Weeks 1-2 (10-24 Mar) over California using outputs from NCEP and ECMWF subseasonal models.\n             \nQuestions: Do you know about the ridging forecasts in climatology? What kind of raw data are required for generating the forecast?",
-  "response": "Task: Predict the likely start or end of the rainy season in Hong Kong in 2025.\n\nQuestions:\n- Are you familiar with the climatology of Hong Kong, specifically the characteristics and historical timing of its rainy season (including onset and withdrawal dates)?\n- What meteorological indicators (such as monsoon patterns, ENSO status, or rainfall thresholds) are typically used to define the start and end of the rainy season in Hong Kong?"
-}

@@ -1,6 +1,0 @@
-Heatwave Probability Report: Hong Kong, Week 2 March 2025
--------------------------------------------------------
-Heatwave threshold (historical 90th percentile): 4.90 °C
-Number of forecast ensemble members: 1
-Number exceeding threshold: 0
-Estimated probability of heatwave (Tmax > 4.90 °C): 0.000

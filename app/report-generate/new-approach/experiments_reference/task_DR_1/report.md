@@ -1,0 +1,3 @@
+![alt text](image.png)
+
+- This map shows drought categories across the United States as of June 1, 2025, based on SPI (Standardized Precipitation Index) climatology from 1995 to 2024. Severe to extreme drought conditions (D3-D4) are concentrated in the northwestern region and parts of the upper Midwest. Moderate drought (D1-D2) is observed in scattered areas across the central and eastern states, while much of the southeastern and central U.S. shows minimal or no drought.

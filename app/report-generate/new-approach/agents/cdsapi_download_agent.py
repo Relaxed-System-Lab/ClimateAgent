@@ -194,7 +194,7 @@ Available datasets:\n{dataset_list_str}\n\nTask description:\n{task_description}
             logs.append(f"Extracted metadata for dataset: {dataset_name}")
 
             self.log("Step 3: Generating multiple download code samples with LLM (with metadata)...")
-            code_samples = self._generate_code_with_llm(task_description, metadata=metadata, n_samples=8)
+            code_samples = self._generate_code_with_llm(task_description, metadata=metadata, n_samples=4)
             code_files = []
             validation_results = []
             valid_code_samples = []

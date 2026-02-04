@@ -55,7 +55,7 @@ class OrchestratingAgent(BaseAgent):
             f.write(code)
         self.log(f"Running script: {script_path}")
         try:
-            result = subprocess.run(["python", script_path], capture_output=True, text=True, cwd=cwd, timeout=600)
+            result = subprocess.run(["python", script_path], capture_output=True, text=True, cwd=cwd, timeout=6000)
             self.log(f"Script stdout:\n{result.stdout}")
             if result.stderr:
                 self.log(f"Script stderr:\n{result.stderr}")
@@ -242,7 +242,13 @@ class OrchestratingAgent(BaseAgent):
                 self._save_context(context, task_dir)
                 # Run code if code is present (for non-download agents)
                 if role not in ("data_download_agent", "cdsapi_download_agent") and result.get("code"):
-                    ret, out, err = self._run_python(result["code"], cwd=task_dir)
+                    script_result = self._run_python(result["code"], cwd=task_dir)
+                    if script_result is None:
+                        self.log(f"Script execution returned None; cannot process outputs.")
+                        context["results"][str(idx)] = "Script execution returned None; cannot process outputs."
+                        self._save_context(context, task_dir)
+                        break
+                    ret, out, err = script_result
                     if ret == 0:
                         context["results"][str(idx)] = out
                         self.log(f"Subtask {idx+1} succeeded.")

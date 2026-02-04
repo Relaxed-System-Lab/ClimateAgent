@@ -1,0 +1,141 @@
+## Task Description (HW): Reference-Plot-Style Humid Heat Event Detection & Visualization (Southeastern China) - Version 2
+
+This task description is designed to reproduce a specific humid heat event plot and report for Southeastern China, following the core logic described below.
+
+DO NOT: add extra validation steps not present in the reference code; introduce new filters; change the core event detection mechanics.
+
+---
+### Data Provided
+- The file `data_01_onlytw_59.mat` will be provided at `../../../../experiments/user_provided_data/data_01_onlytw_59.mat`.
+- **Description:** This file contains a 4D numpy array (`data_01`) with shape `(44, 153, 101, 69)` representing `(year, day, lat, lon)`. Each entry is 1 if a humid heat event is detected at that grid cell on that day, and 0 otherwise. The data covers 44 years (starting from 1979), 153 days per year (May 1 to September 30), and a spatial grid over Southeastern China.
+
+---
+### 1. Data Loading
+- Load the event data from `../../../../experiments/user_provided_data/data_01_onlytw_59.mat` using `scipy.io.loadmat`.
+- Extract the `data_01` array from the loaded data.
+- Convert all nonzero entries to 1 using `np.where(labeled_hw > 0, 1, 0)` to create a binary mask.
+
+---
+### 2. Date-to-Index Conversion
+You need to implement a function to convert calendar dates to array indices:
+
+**Year Index Conversion:**
+- 1979 corresponds to index 0
+- 1980 corresponds to index 1
+- Formula: `year_index = year - 1979`
+
+**Day Index Conversion (May 1 = Day 0):**
+- May has 31 days (indices 0-30)
+- June has 30 days (indices 31-60)
+- July has 31 days (indices 61-91)
+- August has 31 days (indices 92-122)
+- September has 30 days (indices 123-152)
+
+Example function:
+```python
+def get_day_index(month, day):
+    days_in_month = {5: 31, 6: 30, 7: 31, 8: 31, 9: 30}
+    if month < 5 or month > 9:
+        raise ValueError("Month must be between May (5) and September (9)")
+    days_before = sum([days_in_month[m] for m in range(5, month)])
+    return days_before + (day - 1)
+```
+
+---
+### 3. Geographic Setup
+**Coordinate System:**
+- Latitude range: 17°N to 42°N
+- Longitude range: 108°E to 125°E
+- Grid resolution: 0.25° × 0.25°
+- Latitude array: `np.arange(42, 16.75, -0.25)` (101 points, decreasing)
+- Longitude array: `np.arange(108, 125.25, 0.25)` (69 points, increasing)
+
+**Basemap Configuration:**
+```python
+m = Basemap(llcrnrlat=17, urcrnrlat=42, llcrnrlon=108, urcrnrlon=125)
+```
+
+---
+### 4. Plotting Specifications
+**Figure Setup:**
+- Figure size: `figsize=(7, 9)`
+- DPI: `dpi=150`
+- Save DPI: `dpi=200`
+
+**Color Scheme:**
+- Background (no event): Blue `#1f3b6f`
+- Event areas: Red `#a51c30`
+- Use `ListedColormap` and `BoundaryNorm` with levels `[0, 0.5, 1]`
+
+**Map Features:**
+- Coastlines: black, linewidth=1
+- States: gray, linewidth=0.7
+- Countries: black, linewidth=1.2
+- Parallels: every 10°, labels on left, gray dashed lines
+- Meridians: every 5°, labels on bottom, gray dashed lines
+
+**Event Visualization:**
+- Use `pcolormesh` with `shading='auto'`
+- Add white contour lines at level 0.5 with linewidth=2 to outline events
+- Remove color bar
+
+**Title and Saving:**
+- Title: Date in `YYYY-MM-DD` format (e.g., `1997-08-23`)
+- Title formatting: fontsize=16, fontweight='bold', pad=20
+- Save as: `event_{year}_{day_index+1:03d}.png` with `bbox_inches='tight'`
+
+---
+### 5. Complete Implementation Structure
+
+```python
+import numpy as np
+import scipy.io as scio
+from mpl_toolkits.basemap import Basemap
+import matplotlib.pyplot as plt
+import datetime
+
+def load_event_data(filepath='../../../../experiments/user_provided_data/data_01_onlytw_59.mat'):
+    # Load and process data
+    
+def get_day_index(month, day):
+    # Convert month/day to day index
+    
+def select(year_index, day_index, array):
+    # Create the plot
+    
+def plot_event_for_date(labeled_hw, year, month, day):
+    # Main plotting function that combines everything
+    
+def main():
+    # Load data and plot for August 23, 1997
+```
+
+---
+### 6. Target Date
+For this task, generate the plot for **August 23, 1997**.
+- Year index: 18 (1997 - 1979)
+- Day index: 114 (calculated using get_day_index(8, 23))
+
+---
+### 7. Error Handling
+Include basic validation:
+- Check if year index is within data bounds (0-43)
+- Check if day index is within data bounds (0-152)
+- Print informative messages about whether events were found
+
+---
+### 8. Report Generation (`report.md`)
+After generating the PNG file, create a `report.md` file:
+
+```markdown
+![alt text](event_1997_115.png)
+
+The figure illustrates the spatial distribution of humid heat across Southeastern China on August 23, 1997. The red-shaded area highlights the affected region.
+```
+
+---
+### Notes
+- Use `plt.close()` after saving to free memory
+- The coordinate arrays should be created using `np.meshgrid(lon, lat)`
+- Transform coordinates using `X, Y = m(Lon, Lat)` before plotting
+- Use `plt.tight_layout()` before saving for better formatting

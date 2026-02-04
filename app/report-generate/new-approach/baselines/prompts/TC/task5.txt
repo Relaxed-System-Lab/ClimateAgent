@@ -1,0 +1,205 @@
+## Task Description: Tropical Cyclone Track and Field Analysis using IBTrACS and ERA5
+
+### Objective
+
+Develop a **Python-based workflow** to analyze and visualize a tropical cyclone (TC). You will compare the observed historical track of a specific TC from the IBTrACS dataset with a simulated track derived from ERA5 reanalysis data. The final output will be a meteorological map and a summary report in Markdown format.
+
+For this exercise, focus on **Tropical Cyclone 2022254N24143**, identified by the Storm ID (SID): **`2022254N24143`**.
+
+---
+
+### Implementation Guidance and Expectations
+
+#### Programming Language and Libraries
+- Use **Python** for all scripts.
+- Required open-source libraries:
+    - `pandas` (tabular data)
+    - `xarray` (NetCDF data)
+    - `cdsapi` (ERA5 download)
+    - `matplotlib`, `cartopy` (visualization)
+    - `numpy` (numerical ops)
+- You must use the external command-line tool **TempestExtremes** for cyclone detection. Install it and call it from Python using `subprocess`.
+
+#### Configuration and Reusability
+- **Define key parameters as configuration variables** at the top of each script (e.g., `SID = '2022254N24143'`). Do not hardcode values like the SID deep inside functions.
+- **Construct filenames dynamically** using these configuration variables (e.g., `output_csv = f'ibtracs_{SID}_processed.csv'`).
+
+#### Directory and File Structure
+- Organize your work in a project directory (e.g., `tc_analysis/`).
+- Use subdirectories for data (e.g., `data/`) and outputs (e.g., `plots/` or `code_output/`).
+- **Construct file paths robustly.** Assume scripts are run from the project root. Avoid fragile relative paths like `../`. A reliable method is to build absolute paths from the script's location (e.g., `BASE_DIR = pathlib.Path(__file__).resolve().parent`).
+- Use the following **exact filenames**, generated using your configuration variables:
+    - Downloaded ERA5 data: `era5_data_{SID}.nc`
+    - TempestExtremes candidates: `candidates_{SID}.txt`
+    - TempestExtremes tracks: `tracks_{SID}.txt`
+    - Final visualization: `meteorological_fields_{SID}_{YYYYMMDD_HHMM}.png`
+    - Final report: `report_{SID}.md`
+    - Processed IBTrACS: `ibtracs_{SID}_processed.csv`
+    - ERA5 download parameters: `era5_download_params.json`
+    - Simulated longest track: `simulated_longest_track_{SID}.csv`
+    - Central pressure: `central_pressure_{SID}.txt`
+
+#### Robustness and Best Practices
+- **Document** your code with comments and docstrings for each key function.
+- **Write modular functions** for each distinct task (e.g., `read_ibtracs`, `download_era5`, `detect_tc_tracks`, `plot_fields`).
+- **Treat all critical errors as fatal.** This includes file I/O failures, API errors, or failed external commands. Print a clear error message to `stderr` and exit with a non-zero status code (e.g., `sys.exit(1)`).
+- **Verify outputs after creation.** The function that creates a file should be responsible for verifying it was created successfully and is not empty. If the check fails, it should raise a fatal error.
+- **Update shared files non-destructively.** When writing to a shared file like `README.md`, always check if the content already exists before appending. Do not overwrite the file, as this will erase contributions from other scripts.
+
+---
+
+### Workflow Steps
+
+#### 1. Read and Process Observed TC Data (IBTrACS)
+- Load the IBTrACS data file from the project's `user_provided_data` directory: `../../../../experiments/user_provided_data/tropical_cyclone/ibtracs.last3years.list.v04r01.csv`.
+- Filter for records with the configured `SID` and `NATURE` == 'TS'.
+- Convert `ISO_TIME` to datetime objects.
+- Drop points with missing `LAT` or `LON`.
+- Add a column `LON_ALIGNED` with all longitudes in [0, 360].
+- **Save** as `ibtracs_{SID}_processed.csv` in your output directory.
+- **Verify** that the output file exists and contains data before finishing the script.
+
+#### 2. Determine Download Parameters for ERA5 Data
+- Read `ibtracs_{SID}_processed.csv`.
+- **Temporal Range:**  
+  - Find the minimum and maximum `datetime` in the track.
+  - Extend by **1 day before the start and 1 day after the end**.
+  - **Output both `start_date` and `end_date`** in ISO format (`YYYY-MM-DD`).
+- **Spatial Range:**  
+  - Find min/max latitude and min/max aligned longitude.
+  - Extend by **5 degrees** on all sides.
+  - Output as `[North, West, South, East]` (float, degrees).
+- **Save** parameters as a JSON file named `era5_download_params.json`.
+- **Verify** that the JSON file exists and contains all required keys.
+
+#### 3. Download ERA5 Reanalysis Data
+- Use `cdsapi` to download ERA5 data on single levels. To match the reference analysis, you must download **3-hourly data**.
+- The required variables are: `mean_sea_level_pressure`, `10m_u_component_of_wind`, `10m_v_component_of_wind`.
+- The required time steps are: `['00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '18:00', '21:00']`.
+- Use the `start_date`, `end_date`, and `area` from your JSON.
+- If the range spans multiple months, download each month separately and **merge** them into a single file.
+- > **IMPORTANT:** Do **NOT** modify the units in the downloaded NetCDF file. The `mean_sea_level_pressure` variable should remain in its original unit of **Pascals (Pa)**. You will perform the conversion to hectoPascals (hPa) on-the-fly in later steps where needed.
+- **Save** the final, merged data as `era5_data_{SID}.nc`.
+- **Verify** that the NetCDF file exists and is not empty.
+
+#### 4. Determine Detection Parameters (Dynamic Logic)
+
+- Read the processed IBTrACS file (`ibtracs_{SID}_processed.csv`).
+- Find the minimum sea level pressure (MSLP) from the following columns, using whichever is available:  
+  `WMO_PRES`, `USA_PRES`, `TOKYO_PRES`, `CMA_PRES`.
+- Use the lowest valid value among these columns as `min_pressure`.
+- Set detection thresholds dynamically based on `min_pressure`:
+    - If `min_pressure` is missing or greater than 990 hPa:  
+      - `mslp_threshold_hpa = 1000`  
+      - `closed_contour_threshold = 1`  
+      - `mintime = "12h"`  
+      - `search_range = 4`
+    - If `min_pressure` >= 980 hPa:  
+      - `mslp_threshold_hpa = 990`  
+      - `closed_contour_threshold = 2`  
+      - `mintime = "9h"`  
+      - `search_range = 6`
+    - If `min_pressure` >= 970 hPa:  
+      - `mslp_threshold_hpa = 980`  
+      - `closed_contour_threshold = 3`  
+      - `mintime = "6h"`  
+      - `search_range = 8`
+    - Else:  
+      - `mslp_threshold_hpa = 950`  
+      - `closed_contour_threshold = 4`  
+      - `mintime = "3h"`  
+      - `search_range = 10`
+- Adjust thresholds based on average latitude of the track:
+    - If average latitude < 10°:  
+      - Decrease `closed_contour_threshold` by 2  
+      - Increase `mslp_threshold_hpa` by 5
+    - If average latitude > 30°:  
+      - Increase `closed_contour_threshold` by 2  
+      - Decrease `mslp_threshold_hpa` by 5
+- Use these dynamically determined parameters for TempestExtremes detection.
+
+#### 5. Detect TC Track in ERA5 Data using TempestExtremes
+- Use TempestExtremes to detect and stitch cyclone tracks, using the parameters you just determined.
+- **`DetectNodes` Command:**
+    - The `mslp_threshold_hpa` parameter (in hPa) should be passed directly to the command. `TempestExtremes` will handle the unit scaling internally because the `--outputcmd` flag is used.
+    - Use the following named arguments:
+      `--in_data <input_file> --latname latitude --lonname longitude --searchbymin msl --closedcontourcmd "msl,{mslp_threshold_hpa},{closed_contour_threshold},0" --outputcmd "msl,min,0" --regional --out <candidates_file>`
+    - Log the full command and its output, and verify the candidates file is created and not empty.
+
+#### 6. Stitch Cyclone Candidates into Tracks
+
+- After running `DetectNodes`, use TempestExtremes `StitchNodes` to stitch cyclone candidates into tracks.
+- Construct the command using the dynamically determined parameters:
+    - `--in <candidates_file>`: Input file from DetectNodes.
+    - `--range <search_range>`: Use the value from detection parameters.
+    - `--mintime <mintime>`: Use the value from detection parameters.
+    - `--out <tracks_file>`: Output file for stitched tracks.
+- Example command:
+    StitchNodes --in candidates_{SID}.txt --range {search_range} --mintime {mintime} --out tracks_{SID}.txt
+- Run this command using Python's `subprocess` and verify that `tracks_{SID}.txt` is created and not empty.
+
+#### 7. Process and Select the Simulated Track
+- Read `tracks_{SID}.txt` as a space-delimited file with columns: `i, j, lon, lat, time, slp`.
+- If multiple tracks, select the **longest** (most rows).
+- Parse `time` as datetime.
+- The `slp` column from TempestExtremes is in **Pascals**. Convert it to **hPa** by dividing by 100.0.
+- **Save** the selected track (with pressure in hPa) as `simulated_longest_track_{SID}.csv`.
+- **Verify** that the CSV exists and contains data.
+
+#### 8. Visualize Meteorological Fields
+- To create the plot, follow these steps precisely:
+    1.  Load the `era5_data_{SID}.nc` file using xarray.
+    2.  Read your `simulated_longest_track_{SID}.csv` file.
+    3.  **Use the first row (time index 0) of the simulated track for plotting.**  
+        Get the `datetime` and coordinates (`lat`, `lon`) from the first row.
+    4.  Select the corresponding data slice from the ERA5 dataset using this exact datetime (e.g., `ds.sel(time=your_datetime, method='nearest')`).
+    5.  Create a Cartopy PlateCarree map centered on the cyclone's coordinates, with an extent of +/- 5 degrees.
+
+- **Visualization Details (Match Reference Style):**
+    - **IMPORTANT:** Before setting the map extent, always check the bounds of your ERA5 data.  
+      If the requested extent (center ±5°) exceeds the available data, clip the extent to the ERA5 data bounds to avoid cropped or blank regions in the plot.
+      Example:
+        ```
+        lon_min = max(center_lon-5, float(ds['longitude'].min()))
+        lon_max = min(center_lon+5, float(ds['longitude'].max()))
+        lat_min = max(center_lat-5, float(ds['latitude'].min()))
+        lat_max = min(center_lat+5, float(ds['latitude'].max()))
+        ax.set_extent([lon_min, lon_max, lat_min, lat_max], crs=ccrs.PlateCarree())
+        ```
+    - Plot **filled contours** of mean sea level pressure (`mean_sea_level_pressure`), converted to hPa (divide by 100.0), using the `'coolwarm'` colormap.
+    - Overlay **line contours** of mean sea level pressure in hPa, with contour intervals of 2 hPa, colored black (`colors='k'`). Label the contours with a readable font size (e.g., `fontsize=10`).
+    - Plot wind vectors (`u10`, `v10`) thinned by a factor of 3 (i.e., plot every third grid point) using `ax.quiver`. Add a `quiverkey` for scale.
+    - Add coastlines with `linewidth=0.8`.
+    - Add borders with `linestyle=':'` and `alpha=0.5`.
+    - Add gridlines with `draw_labels=True`, `linestyle='--'`, and `alpha=0.5`.
+    - Set figure size to `(12, 8)`.
+    - Title: `"Tropical Cyclone Meteorological Fields\nSID: {SID}, Time: YYYY-MM-DD HH:MM:SS"` with font size 14 and bold.
+    - **Do not add a colorbar** unless specifically instructed.
+    - Set the map extent to ±5 degrees from the cyclone center in both latitude and longitude, **but always clipped to the available ERA5 data bounds**.
+    - **Do not use `tight_layout()`** unless you observe overlapping elements.
+    - Save the figure as `meteorological_fields_{SID}_{YYYYMMDD_HHMM}.png`.
+    - **Verify** that the PNG file exists and is not empty.
+
+#### 9. Generate Summary Report
+- Read the PNG image and the central pressure value (from the first row of the simulated track, which is now in hPa).
+- Save the central pressure value as `central_pressure_{SID}.txt`.
+- Create a Markdown file `report_{SID}.md` at the project root, using this template:
+    ```markdown
+    ![Meteorological Fields for SID {SID}](path/to/your/image.png)
+
+    - This chart shows a low-pressure system, with a central pressure of approximately [Central Pressure] hPa, accompanied by a distinct counterclockwise rotating wind field. Such a cyclone may bring strong winds and heavy rainfall, requiring close monitoring of its path and intensity changes to prevent potential impacts on coastal areas or maritime activities.
+    ```
+- Replace `[Central Pressure]` with the extracted value, and update the image path.
+- **Verify** that the Markdown file exists and contains the image and summary.
+
+---
+
+### Final Checklist
+- After each step, **verify that the expected output file exists and is not empty** before proceeding.
+- If any required file is missing or empty, **print a clear error and stop**.
+- All parameter files (JSON, CSV) must use the **exact key names and formats** specified above.
+- All scripts must be able to run in sequence, with each step producing the required output for the next.
+
+---
+
+**By following these instructions exactly, you will ensure that the workflow is robust, reproducible, and produces the required image and report without missing files or parameters.**

@@ -1,0 +1,3 @@
+![alt text](image.png)
+
+- This chart compares the observed (IBTrACS) and simulated (ERA5) tracks of a tropical cyclone from September 3 to 16, 2022. The cyclone starts southeast of Taiwan, with the initial segment only observed (orange circles). It then moves northwest, turns north, and passes near the eastern coast of China before reaching the Korean Peninsula. The observed and simulated (blue triangles) tracks align closely after the initial phase, with minor deviations.

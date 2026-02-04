@@ -1,0 +1,136 @@
+## Task Description (v52): Reference-Plot-Style Atmospheric River (AR) Detection & Weekly Frequency Map (US West Coast)
+
+This task is to create a Python-based workflow that identifies Atmospheric Rivers (ARs) from ERA5 reanalysis data, calculates their weekly frequency over a specific period, and generates a summary map and report for the US West Coast. The workflow should be implemented as a series of modular, executable Python scripts, guided by a central configuration file.
+
+The final output will consist of several data files, a final frequency map (`image.png`), and a markdown report (`report.md`) summarizing the findings. The implementation should precisely follow the methods, parameters, and file structures detailed below, which are derived from a reference implementation.
+
+---
+### 0. Project Setup and Configuration
+
+Create a main script (`setup_config_and_dirs.py`) that establishes the necessary directory structure and generates a configuration file (`code_output/config.py`).
+
+**Directory Structure:**
+The script should create the following directories if they do not exist. All paths are relative to the task's root output directory.
+- `code_output/`
+- `code_output/outputs_ar_freq/`
+- `code_output/outputs_ar_freq/ivt/`
+- `code_output/outputs_ar_freq/ar_pathways/`
+- `code_output/outputs_ar_freq/ar_traj/`
+- `code_output/outputs_ar_freq/ar_parameters/`
+- `code_output/outputs_ar_freq/debug/`
+- `data/era5_raw/`
+
+**Configuration File (`code_output/config.py`):**
+This file will store all key parameters for the workflow. It should be a Python file containing the following constants:
+
+```python
+# code_output/config.py
+from pathlib import Path
+
+DATE_RANGE = ('2022-12-19', '2022-12-25')  # Inclusive
+PRESSURE_LEVELS_HPA = [1000, 925, 850, 700, 500, 300, 200]
+G = 9.80665
+# US West Coast subset for weekly map
+DOMAIN = {'lat_min': 23.0, 'lat_max': 50.0, 'lon_min': -140.0, 'lon_max': -105.0}
+# Path to user-provided threshold data
+THRESH_DIR = Path('../../../../experiments/user_provided_data/observed_IVT_thres')
+# Paths for data I/O
+RAW_MET_DIR = Path('data/era5_raw')
+IVT_DIR = Path('code_output/outputs_ar_freq/ivt')
+PATHWAY_ROOT = Path('code_output/outputs_ar_freq/ar_pathways')
+TRAJ_ROOT = Path('code_output/outputs_ar_freq/ar_traj')
+PARA_ROOT = Path('code_output/outputs_ar_freq/ar_parameters')
+FREQ_DIR = Path('code_output/outputs_ar_freq')
+DEBUG_DIR = Path('code_output/outputs_ar_freq/debug')
+METADATA_FILE = FREQ_DIR / 'run_metadata.json'
+# Detection constants
+LEN_THRES = 10
+MAX_GROWTH_ITERS = 10000
+N_PATH_MAX = 200
+LAT_BAND_LIMIT = 80
+NN_RATIO_LIST = [0.3, 0.1, 0.2, 0.4, 0.5]
+SENTINEL_SUPPRESS = -999
+COMPRESSION = {'zlib': True, 'complevel': 4}
+```
+
+---
+### 1. Data Acquisition (`download_script.py`)
+
+Create a script to download the required ERA5 data using the `cdsapi`.
+
+- **Dataset**: `reanalysis-era5-pressure-levels`
+- **Parameters**:
+    - `product_type`: `reanalysis`
+    - `variable`: `specific_humidity`, `u_component_of_wind`, `v_component_of_wind`
+    - `year`: `2022`
+    - `month`: `12`
+    - `day`: `19` through `25`
+    - `time`: `00:00`
+    - `pressure_level`: `1000`, `925`, `850`, `700`, `500`, `300`, `200`
+    - `format`: `grib`
+- **Output File**: Save the downloaded data to `data/era5_raw/era5_pl_uvq_20221219-20221225_0000.grib`.
+- **Documentation**: Create a `README.md` in the `data/era5_raw` directory describing the downloaded file.
+
+---
+### 2. IVT Computation (Daily) (`compute_ivt.py`)
+
+This script processes the raw GRIB data to compute daily Integrated Vapor Transport (IVT).
+
+**Workflow for each day in `DATE_RANGE`:**
+1.  **Load Data**: Read the specific humidity (`q`), u-wind (`u`), and v-wind (`v`) data for the specific day and time (`00:00 UTC`) from the GRIB file (`RAW_GRIB_FILE`). Use `cfgrib` with `indexpath=''` for in-memory indexing.
+2.  **Regrid**: Interpolate the data from its native ~0.25° grid to a regular 1.5° x 1.5° global grid. The target grid should have longitudes from 0 to 358.5 and latitudes from -90 to 90.
+3.  **Compute IVT**: Calculate IVT using the formula:
+    `IVT = (1 / G) * sqrt( (∫ q*u dp)^2 + (∫ q*v dp)^2 )`
+    where the integral is a trapezoidal integration over the pressure levels (in Pascals).
+4.  **Save Output**: Save the resulting 2D IVT field to a NetCDF file in the `IVT_DIR`. The filename must follow the format `ivt_YYYY-MM-DD.nc` and use the specified `COMPRESSION` settings.
+
+---
+### 3. AR Pathway Detection (Daily) (`detect_ar_pathways.py`)
+
+This script identifies AR pathways from the daily IVT fields.
+
+**Workflow for each day in `DATE_RANGE`:**
+1.  **Load IVT**: Open the daily IVT file (`ivt_YYYY-MM-DD.nc`).
+2.  **Load Threshold**:
+    - Determine the month (e.g., '12' for December).
+    - Load the corresponding monthly threshold file from `THRESH_DIR` (e.g., `IVT_dual_thres_1999-2018_12.nc`).
+    - Regrid the threshold data to match the 1.5° IVT grid using nearest-neighbor interpolation.
+3.  **Coordinate Transform**: Apply a "half-swap" rotation to both the IVT and threshold fields to convert longitude from a 0-360 range to a -180-180 range, ensuring the longitudes are sorted.
+4.  **Compute Anomaly**: Calculate the anomaly field `A = IVT - IVT_dual_thres`.
+5.  **Extract Pathways**:
+    - **Seeding**: Identify local maxima in the anomaly field where `lat <= LAT_BAND_LIMIT`.
+    - **Growth**: For each seed, perform a staged Breadth-First Search (BFS) to grow a path. The growth threshold is determined by `seed_value * ratio` for each `ratio` in `NN_RATIO_LIST`. The growth is constrained by `MAX_GROWTH_ITERS`. Mark visited cells with `SENTINEL_SUPPRESS`.
+    - **Filtering**: Keep up to `N_PATH_MAX` paths that are longer than `LEN_THRES`.
+6.  **Generate Trajectories & Parameters**: For each valid path, calculate its trajectory (ordered points) and associated parameters (e.g., length, intensity).
+7.  **Save Outputs**: Save the daily results into date-structured subdirectories (`YYYY/MM/DD/`) within `PATHWAY_ROOT`, `TRAJ_ROOT`, and `PARA_ROOT`.
+
+---
+### 4. Weekly Frequency Aggregation and Visualization (`visualize_frequency.py`)
+
+This script aggregates the daily results into a weekly frequency map.
+
+1.  **Aggregate Presence**:
+    - Initialize a 2D numpy array of zeros on the 1.5° grid.
+    - For each day in `DATE_RANGE`, load the corresponding pathway file (`pathways_YYYY-MM-DD.nc`).
+    - Add the binary presence field (`pathway_presence`) to the accumulator array.
+2.  **Subset Domain**: Subset the aggregated frequency data to the US West Coast `DOMAIN`.
+3.  **Save Frequency Data**: Save the subsetted weekly frequency data as a NetCDF file: `code_output/outputs_ar_freq/ar_freq_2022-12-19_2022-12-25.nc`.
+4.  **Generate Plot**:
+    - Create a plot (`image.png` in `code_output/`) of the subsetted frequency data using `matplotlib` and `cartopy`.
+    - Use `cartopy.util.add_cyclic_point` before plotting.
+    - **Projection**: `ccrs.PlateCarree()`
+    - **Extent**: `[-140, -105, 23, 50]`
+    - **Features**: Add land and coastlines.
+    - **Colormap and Levels**: Use `matplotlib.colors.ListedColormap` and contour levels to match the reference plot:
+      - Colors: `['#E6E6FA', '#ADDAFF', '#0000FF', '#32CD32', '#FFD700', '#FF4500', '#FF0000']`
+      - Levels: `[0.1, 0.5, 0.9, 1.3, 1.7, 2.1, 2.5, 2.9, 3.3]`
+      - Set color for values below the first level to white (`#FFFFFF`).
+    - **Labels**: Add a title, date subtitle, and a colorbar labeled "AR days / week".
+
+---
+### 5. Final Report Generation (`final_report.py`)
+
+Create a final script that generates the summary markdown report.
+
+1.  **Create `code_output/report.md`**: This file should contain the generated `image.png` and the exact reference text provided in the original prompt, including the detailed bullet points.
+2.  **Update READMEs**: Update the `README.md` files in the output directories to document the generated files (`report.md`, `image.png`, etc.).

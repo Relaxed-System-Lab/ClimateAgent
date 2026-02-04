@@ -1,0 +1,5 @@
+![alt text](image.png)
+
+The top panel shows SST values for the week of June 4, 2025, across the Pacific Ocean. Warm waters (red shades) dominate the western Pacific and extend eastward along the equator. However, SSTs in the east-central Pacific are near to slightly below average, as indicated by lighter shades of orange and yellow. In contrast, the far eastern Pacific, near the coast of South America, exhibits warmer SSTs (deeper red hues), reflecting strengthening above-average conditions in that region.
+
+The bottom panel displays SST anomalies, emphasizing deviations from the climatological norm. Negative anomalies (blue shades) are confined to the east-central Pacific, consistent with near-to-below average SSTs in this area. Positive anomalies (yellow to red shades) are prominent in the far eastern Pacific, where anomalies strengthen to values near or above +1°C. This spatial pattern confirms that SSTs in the east-central Pacific remain subdued, while warmer-than-average conditions intensify in the far eastern Pacific.

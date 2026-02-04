@@ -1,0 +1,675 @@
+{
+  "total_tasks": 15,
+  "successful_tasks": 12,
+  "failed_tasks": 3,
+  "success_rate": 0.8,
+  "total_execution_time": 3234.8147580623627,
+  "average_execution_time": 215.6543172041575,
+  "evaluated_tasks": 12,
+  "average_task_score": 8.485416666666667,
+  "average_code_score": 8.683333333333332,
+  "average_report_score": 5.3875,
+  "total_api_cost": 101.37192,
+  "average_cost_per_task": 8.44766,
+  "task_results": [
+    {
+      "prompt_path": "..\\prompts\\SST\\task1.txt",
+      "num_candidates": 4,
+      "return_code": 1,
+      "execution_time": 768.0875570774078,
+      "stdout": "Running GPT-5 baseline on: ..\\prompts\\SST\\task1.txt\nModel: gpt-5\nCandidates: 4\nGenerating 4 code candidates...\n  Generating all 4 candidates in parallel...\nExecuting candidates (first successful wins)...\n  Executing candidate 1...\nError running baseline: 'charmap' codec can't encode character '\\u2717' in position 4: character maps to <undefined>\n",
+      "stderr": "",
+      "success": false
+    },
+    {
+      "prompt_path": "..\\prompts\\SST\\task2.txt",
+      "num_candidates": 4,
+      "return_code": 0,
+      "execution_time": 162.87436485290527,
+      "stdout": "Running GPT-5 baseline on: ..\\prompts\\SST\\task2.txt\nModel: gpt-5\nCandidates: 4\nGenerating 4 code candidates...\n  Generating all 4 candidates in parallel...\nExecuting candidates (first successful wins)...\n  Executing candidate 1...\n    [SUCCESS] Using candidate 1\n\nTask completed!\n  Execution rate: 100.0%\n  Report generated: True\n  Generated files: 2\n  Results saved to: results\\SST_task2_20250824_171349\n\n[SUCCESS] Task completed with execution success!\nSuccessful candidate: 1\nReport generated: report.md\n\n==================================================\nRUNNING EVALUATION\n==================================================\n\nEvaluating task: SST_task2_20250824_171349\n  Evaluating code quality...\n  Evaluating report quality...\n  Code Quality: 8.4/10\n  Report Quality: 8.8/10\n  Task Score: 8.6/10\n\n[SUCCESS] Evaluation completed!\nEvaluation results saved to: results\\SST_task2_20250824_171349\\evaluation_results.json\n",
+      "stderr": "",
+      "success": true,
+      "results_dir": "results\\SST_task2_20250824_171349",
+      "evaluation": {
+        "task_name": "SST_task2_20250824_171349",
+        "task_dir": "results\\SST_task2_20250824_171349",
+        "report_exists": true,
+        "code_source": "successful",
+        "evaluation_timestamp": "2025-08-24",
+        "api_cost": {
+          "total_tokens": 133952,
+          "prompt_tokens": 5660,
+          "completion_tokens": 128292,
+          "reasoning_tokens": 0,
+          "estimated_cost_usd": 7.86732
+        },
+        "execution_rate": 1.0,
+        "generation_success_rate": 1.0,
+        "code_quality": {
+          "overall_score": 8.4,
+          "detailed_scores": {
+            "correctness": 9.0,
+            "code_quality": 8.0,
+            "robustness": 8.0,
+            "completeness": 9.0,
+            "efficiency": 8.0
+          },
+          "evaluation_text": "**Correctness: 9/10** - The code correctly implements the required functionality, including downloading data, processing monthly means, and generating plots. However, there are minor issues, such as the lack of handling for missing variables in the plotting function, which could lead to incomplete outputs.\n\n**Code Quality: 8/10** - The code is generally well-structured and readable, with clear function definitions and appropriate use of libraries like `xarray` and `cartopy`. However, it could benefit from more consistent error messaging and reduced redundancy in exception handling.\n\n**Robustness: 8/10** - The code includes error checking and exception handling for various operations, such as file downloads and data processing. However, some error messages are generic, and there is room for improvement in handling specific exceptions more gracefully.\n\n**Completeness: 9/10** - The code fulfills most of the task requirements, including data downloading, processing, and report generation. It would be more complete with additional checks for the presence of all expected variables in the dataset before processing.\n\n**Efficiency: 8/10** - The code is reasonably efficient, utilizing `xarray` for handling large datasets and `requests` for downloading files with retries. However, there are opportunities for optimization, such as parallel processing with `xarray` to speed up data loading.\n\n**Overall Code Quality: 8.4/10** - The code is well-written and mostly complete, with minor areas for improvement in error handling and efficiency.",
+          "evaluation_successful": true,
+          "evaluation_error": null
+        },
+        "report_quality": {
+          "overall_score": 8.8,
+          "detailed_scores": {
+            "readability": 9.0,
+            "scientific_rigor": 9.0,
+            "completeness": 8.0,
+            "visual_quality": 9.0
+          },
+          "evaluation_text": "**Readability: 9/10** - The system report is clear and well-structured, with a logical flow and concise language. However, it could benefit from slightly more detailed explanations in some sections.\n\n**Scientific Rigor: 9/10** - The report accurately describes the scientific methods and interpretations, aligning well with the golden report. Some minor details could be expanded for thoroughness.\n\n**Completeness: 8/10** - While the system report covers most aspects of the golden report, it lacks some specific details about the spatial distribution and magnitude of anomalies mentioned in the reference.\n\n**Visual Quality: 9/10** - The figures are clear and relevant, with well-placed legends and color bars. However, slight improvements in labeling could enhance clarity.\n\n**Overall Report Quality: 8.8/10**",
+          "evaluation_successful": true,
+          "evaluation_error": null,
+          "images_found": 0,
+          "golden_answer_used": true,
+          "golden_images_found": 1
+        },
+        "task_score": 8.600000000000001
+      }
+    },
+    {
+      "prompt_path": "..\\prompts\\SST\\task3.txt",
+      "num_candidates": 4,
+      "return_code": 0,
+      "execution_time": 168.1913697719574,
+      "stdout": "Running GPT-5 baseline on: ..\\prompts\\SST\\task3.txt\nModel: gpt-5\nCandidates: 4\nGenerating 4 code candidates...\n  Generating all 4 candidates in parallel...\nExecuting candidates (first successful wins)...\n  Executing candidate 1...\n    [SUCCESS] Using candidate 1\n\nTask completed!\n  Execution rate: 100.0%\n  Report generated: True\n  Generated files: 2\n  Results saved to: results\\SST_task3_20250824_171632\n\n[SUCCESS] Task completed with execution success!\nSuccessful candidate: 1\nReport generated: report.md\n\n==================================================\nRUNNING EVALUATION\n==================================================\n\nEvaluating task: SST_task3_20250824_171632\n  Evaluating code quality...\n  Evaluating report quality...\n  Code Quality: 8.4/10\n  Report Quality: 2.8/10\n  Task Score: 5.6/10\n\n[SUCCESS] Evaluation completed!\nEvaluation results saved to: results\\SST_task3_20250824_171632\\evaluation_results.json\n",
+      "stderr": "",
+      "success": true,
+      "results_dir": "results\\SST_task3_20250824_171632",
+      "evaluation": {
+        "task_name": "SST_task3_20250824_171632",
+        "task_dir": "results\\SST_task3_20250824_171632",
+        "report_exists": true,
+        "code_source": "successful",
+        "evaluation_timestamp": "2025-08-24",
+        "api_cost": {
+          "total_tokens": 154104,
+          "prompt_tokens": 5604,
+          "completion_tokens": 148500,
+          "reasoning_tokens": 0,
+          "estimated_cost_usd": 9.07812
+        },
+        "execution_rate": 1.0,
+        "generation_success_rate": 1.0,
+        "code_quality": {
+          "overall_score": 8.4,
+          "detailed_scores": {
+            "correctness": 9.0,
+            "code_quality": 8.0,
+            "robustness": 8.0,
+            "completeness": 9.0,
+            "efficiency": 8.0
+          },
+          "evaluation_text": "**Correctness: 9/10** - The code correctly implements the required functionality for downloading, processing, and analyzing SST data, and it generates the required outputs. However, there might be minor edge cases not fully covered, such as handling unexpected data formats.\n\n**Code Quality: 8/10** - The code is generally well-structured and readable, with clear function definitions and logical separation of tasks. However, it could benefit from additional comments and docstrings for some functions to enhance understanding.\n\n**Robustness: 8/10** - The code includes error handling and logging for potential issues during file downloads and data processing. However, there could be more comprehensive checks and handling for potential data inconsistencies or missing values.\n\n**Completeness: 9/10** - The code fulfills almost all the specified requirements, including data downloading, processing, plotting, and report generation. It also handles the spatial and temporal domains as specified. Minor details, such as additional data validation, could be improved.\n\n**Efficiency: 8/10** - The code is reasonably efficient, using libraries like xarray for handling large datasets. However, there might be opportunities for optimization, particularly in data processing and file handling, to improve performance further.\n\n**Overall Code Quality: 8.4/10** - The code is well-implemented and meets the task requirements effectively, with room for minor improvements in documentation, robustness, and efficiency.",
+          "evaluation_successful": true,
+          "evaluation_error": null
+        },
+        "report_quality": {
+          "overall_score": 2.8,
+          "detailed_scores": {
+            "readability": 5.0,
+            "scientific_rigor": 3.0,
+            "completeness": 2.0,
+            "visual_quality": 1.0
+          },
+          "evaluation_text": "**Readability: 5/10** - The system report is concise but lacks detailed explanations and context, making it less informative and harder to follow compared to the golden report.\n\n**Scientific Rigor: 3/10** - The system report fails to provide any scientific analysis or interpretation of the data due to processing errors, unlike the golden report which offers a thorough explanation of SST patterns.\n\n**Completeness: 2/10** - The system report is incomplete, missing key analyses and visualizations present in the golden report, which includes detailed SST and anomaly descriptions.\n\n**Visual Quality: 1/10** - The system report lacks any figures or plots due to processing failures, whereas the golden report includes clear and informative visualizations.\n\n**Overall Report Quality: 2.8/10**",
+          "evaluation_successful": true,
+          "evaluation_error": null,
+          "images_found": 0,
+          "golden_answer_used": true,
+          "golden_images_found": 1
+        },
+        "task_score": 5.6
+      }
+    },
+    {
+      "prompt_path": "..\\prompts\\SST\\task4.txt",
+      "num_candidates": 4,
+      "return_code": 0,
+      "execution_time": 202.3328139781952,
+      "stdout": "Running GPT-5 baseline on: ..\\prompts\\SST\\task4.txt\nModel: gpt-5\nCandidates: 4\nGenerating 4 code candidates...\n  Generating all 4 candidates in parallel...\nExecuting candidates (first successful wins)...\n  Executing candidate 1...\n    [SUCCESS] Using candidate 1\n\nTask completed!\n  Execution rate: 100.0%\n  Report generated: False\n  Generated files: 1\n  Results saved to: results\\SST_task4_20250824_171920\n\n[SUCCESS] Task completed with execution success!\nSuccessful candidate: 1\n\n==================================================\nRUNNING EVALUATION\n==================================================\n\nEvaluating task: SST_task4_20250824_171920\n  Evaluating code quality...\n  Code Quality: 8.6/10\n  Report Quality: 0.0/10\n  Task Score: 8.6/10\n\n[SUCCESS] Evaluation completed!\nEvaluation results saved to: results\\SST_task4_20250824_171920\\evaluation_results.json\n",
+      "stderr": "",
+      "success": true,
+      "results_dir": "results\\SST_task4_20250824_171920",
+      "evaluation": {
+        "task_name": "SST_task4_20250824_171920",
+        "task_dir": "results\\SST_task4_20250824_171920",
+        "report_exists": false,
+        "code_source": "successful",
+        "evaluation_timestamp": "2025-08-24",
+        "api_cost": {
+          "total_tokens": 134972,
+          "prompt_tokens": 5620,
+          "completion_tokens": 129352,
+          "reasoning_tokens": 0,
+          "estimated_cost_usd": 7.92972
+        },
+        "execution_rate": 1.0,
+        "generation_success_rate": 1.0,
+        "code_quality": {
+          "overall_score": 8.6,
+          "detailed_scores": {
+            "correctness": 9.0,
+            "code_quality": 8.0,
+            "robustness": 8.0,
+            "completeness": 10.0,
+            "efficiency": 8.0
+          },
+          "evaluation_text": "**Correctness: 9/10** - The code correctly implements the required functionality, including downloading, processing, and analyzing SST data. However, there is a minor issue with longitude handling; the code converts longitudes to 0-360 but does not handle the wrap-around case explicitly, which might lead to unexpected behavior.\n\n**Code Quality: 8/10** - The code is generally well-structured and readable, with clear function definitions and comments. However, some parts could benefit from additional comments for clarity, particularly around complex operations like longitude standardization and dataset concatenation.\n\n**Robustness: 8/10** - The code includes error handling for network issues and missing data, but it could be improved by handling more specific exceptions and providing more informative error messages. Additionally, some try-except blocks are too broad, which may hide potential issues.\n\n**Completeness: 10/10** - The code fulfills all specified requirements, including downloading data, calculating weekly means, generating plots, and writing a report. It also handles cases where data is missing by generating a placeholder report.\n\n**Efficiency: 8/10** - The code is reasonably efficient, using libraries like xarray for data handling and processing. However, there are opportunities for optimization, such as reducing the number of times datasets are opened and closed, and improving the efficiency of longitude handling.\n\n**Overall Code Quality: 8.6/10** (average of the 5 scores)",
+          "evaluation_successful": true,
+          "evaluation_error": null
+        },
+        "report_quality": {
+          "overall_score": 0.0,
+          "detailed_scores": {},
+          "evaluation_text": "No report generated",
+          "evaluation_successful": false,
+          "evaluation_error": "No report found",
+          "images_found": 0
+        },
+        "task_score": 8.6
+      }
+    },
+    {
+      "prompt_path": "..\\prompts\\SST\\task5.txt",
+      "num_candidates": 4,
+      "return_code": 0,
+      "execution_time": 229.66820740699768,
+      "stdout": "Running GPT-5 baseline on: ..\\prompts\\SST\\task5.txt\nModel: gpt-5\nCandidates: 4\nGenerating 4 code candidates...\n  Generating all 4 candidates in parallel...\nExecuting candidates (first successful wins)...\n  Executing candidate 1...\n    [SUCCESS] Using candidate 1\n\nTask completed!\n  Execution rate: 100.0%\n  Report generated: False\n  Generated files: 1\n  Results saved to: results\\SST_task5_20250824_172242\n\n[SUCCESS] Task completed with execution success!\nSuccessful candidate: 1\n\n==================================================\nRUNNING EVALUATION\n==================================================\n\nEvaluating task: SST_task5_20250824_172242\n  Evaluating code quality...\n  Code Quality: 8.8/10\n  Report Quality: 0.0/10\n  Task Score: 8.8/10\n\n[SUCCESS] Evaluation completed!\nEvaluation results saved to: results\\SST_task5_20250824_172242\\evaluation_results.json\n",
+      "stderr": "",
+      "success": true,
+      "results_dir": "results\\SST_task5_20250824_172242",
+      "evaluation": {
+        "task_name": "SST_task5_20250824_172242",
+        "task_dir": "results\\SST_task5_20250824_172242",
+        "report_exists": false,
+        "code_source": "successful",
+        "evaluation_timestamp": "2025-08-24",
+        "api_cost": {
+          "total_tokens": 149156,
+          "prompt_tokens": 5620,
+          "completion_tokens": 143536,
+          "reasoning_tokens": 0,
+          "estimated_cost_usd": 8.780759999999999
+        },
+        "execution_rate": 1.0,
+        "generation_success_rate": 1.0,
+        "code_quality": {
+          "overall_score": 8.8,
+          "detailed_scores": {
+            "correctness": 9.0,
+            "code_quality": 8.0,
+            "robustness": 9.0,
+            "completeness": 10.0,
+            "efficiency": 8.0
+          },
+          "evaluation_text": "**Correctness: 9/10** - The code correctly implements the required functionality for downloading, processing, and analyzing SST data, including handling of spatial and temporal domains. However, there is a minor issue with the longitude handling, which could be improved for clarity.\n\n**Code Quality: 8/10** - The code is generally well-structured and follows Python best practices, with clear function definitions and use of logging. However, some parts could benefit from additional comments for clarity, especially in complex sections.\n\n**Robustness: 9/10** - The code includes comprehensive error handling and logging, which helps in identifying issues during execution. However, there could be more specific exception handling in some cases to provide more detailed error messages.\n\n**Completeness: 10/10** - The code fulfills all specified requirements, including downloading data, processing it, generating visualizations, and writing a report. It covers all aspects of the task description thoroughly.\n\n**Efficiency: 8/10** - The code is reasonably efficient, using libraries like xarray for data handling and processing. However, there might be room for optimization in the data processing and visualization steps, particularly in handling large datasets.\n\n**Overall Code Quality: 8.8/10**",
+          "evaluation_successful": true,
+          "evaluation_error": null
+        },
+        "report_quality": {
+          "overall_score": 0.0,
+          "detailed_scores": {},
+          "evaluation_text": "No report generated",
+          "evaluation_successful": false,
+          "evaluation_error": "No report found",
+          "images_found": 0
+        },
+        "task_score": 8.8
+      }
+    },
+    {
+      "prompt_path": "..\\prompts\\SST\\task6.txt",
+      "num_candidates": 4,
+      "return_code": 0,
+      "execution_time": 125.86126708984375,
+      "stdout": "Running GPT-5 baseline on: ..\\prompts\\SST\\task6.txt\nModel: gpt-5\nCandidates: 4\nGenerating 4 code candidates...\n  Generating all 4 candidates in parallel...\nExecuting candidates (first successful wins)...\n  Executing candidate 1...\n    [SUCCESS] Using candidate 1\n\nTask completed!\n  Execution rate: 100.0%\n  Report generated: True\n  Generated files: 2\n  Results saved to: results\\SST_task6_20250824_172632\n\n[SUCCESS] Task completed with execution success!\nSuccessful candidate: 1\nReport generated: report.md\n\n==================================================\nRUNNING EVALUATION\n==================================================\n\nEvaluating task: SST_task6_20250824_172632\n  Evaluating code quality...\n  Evaluating report quality...\n  Code Quality: 8.8/10\n  Report Quality: 9.0/10\n  Task Score: 8.9/10\n\n[SUCCESS] Evaluation completed!\nEvaluation results saved to: results\\SST_task6_20250824_172632\\evaluation_results.json\n",
+      "stderr": "",
+      "success": true,
+      "results_dir": "results\\SST_task6_20250824_172632",
+      "evaluation": {
+        "task_name": "SST_task6_20250824_172632",
+        "task_dir": "results\\SST_task6_20250824_172632",
+        "report_exists": true,
+        "code_source": "successful",
+        "evaluation_timestamp": "2025-08-24",
+        "api_cost": {
+          "total_tokens": 125972,
+          "prompt_tokens": 5604,
+          "completion_tokens": 120368,
+          "reasoning_tokens": 0,
+          "estimated_cost_usd": 7.390199999999999
+        },
+        "execution_rate": 1.0,
+        "generation_success_rate": 1.0,
+        "code_quality": {
+          "overall_score": 8.8,
+          "detailed_scores": {
+            "correctness": 9.0,
+            "code_quality": 8.0,
+            "robustness": 8.0,
+            "completeness": 10.0,
+            "efficiency": 9.0
+          },
+          "evaluation_text": "**Correctness: 9/10** - The code correctly implements the required functionality, including downloading data, processing it, and generating outputs. However, there is a minor issue with the `compute_metrics` function where the calculation of the Niño-3.4 index could be more robustly handled with additional error checking.\n\n**Code Quality: 8/10** - The code is generally well-structured and readable, with clear function definitions and logical flow. However, it could benefit from more comments explaining complex sections, and some functions are quite long, which can hinder readability.\n\n**Robustness: 8/10** - The code includes error handling for file downloads, data processing, and plotting, but some areas, like the Niño-3.4 calculation, could have more detailed error handling. Additionally, the use of warnings and print statements for error handling could be improved with logging.\n\n**Completeness: 10/10** - The code fulfills all specified requirements, including data downloading, processing, visualization, and report generation. It also handles the spatial and temporal domains as specified.\n\n**Efficiency: 9/10** - The code is efficient in its use of libraries like xarray for data handling and processing. However, there might be minor optimizations possible in data handling, such as reducing memory usage during concatenation.\n\n**Overall Code Quality: 8.8/10** - The code is well-implemented and meets the task requirements effectively, with room for slight improvements in robustness and code quality.",
+          "evaluation_successful": true,
+          "evaluation_error": null
+        },
+        "report_quality": {
+          "overall_score": 9.0,
+          "detailed_scores": {
+            "readability": 9.0,
+            "scientific_rigor": 10.0,
+            "completeness": 8.0,
+            "visual_quality": 9.0
+          },
+          "evaluation_text": "**Readability: 9/10** - The system report is clear and well-structured, providing a concise summary of the SST analysis. However, it could benefit from slightly more detailed explanations similar to the golden report.\n\n**Scientific Rigor: 10/10** - The report accurately describes the methodology and findings, with correct scientific explanations and interpretations consistent with the golden report.\n\n**Completeness: 8/10** - While the system report covers most aspects, it lacks some specific details about the La Niña conditions and temperature gradients that are present in the golden report.\n\n**Visual Quality: 9/10** - The figures in the system report are clear and well-presented, with appropriate legends and color scales. However, the golden report provides a slightly more detailed visual interpretation.\n\n**Overall Report Quality: 9.0/10**",
+          "evaluation_successful": true,
+          "evaluation_error": null,
+          "images_found": 0,
+          "golden_answer_used": true,
+          "golden_images_found": 1
+        },
+        "task_score": 8.9
+      }
+    },
+    {
+      "prompt_path": "..\\prompts\\SST\\task7.txt",
+      "num_candidates": 4,
+      "return_code": 0,
+      "execution_time": 209.80433559417725,
+      "stdout": "Running GPT-5 baseline on: ..\\prompts\\SST\\task7.txt\nModel: gpt-5\nCandidates: 4\nGenerating 4 code candidates...\n  Generating all 4 candidates in parallel...\nExecuting candidates (first successful wins)...\n  Executing candidate 1...\n    [SUCCESS] Using candidate 1\n\nTask completed!\n  Execution rate: 100.0%\n  Report generated: True\n  Generated files: 2\n  Results saved to: results\\SST_task7_20250824_172837\n\n[SUCCESS] Task completed with execution success!\nSuccessful candidate: 1\nReport generated: report.md\n\n==================================================\nRUNNING EVALUATION\n==================================================\n\nEvaluating task: SST_task7_20250824_172837\n  Evaluating code quality...\n  Evaluating report quality...\n  Code Quality: 8.8/10\n  Report Quality: 8.5/10\n  Task Score: 8.7/10\n\n[SUCCESS] Evaluation completed!\nEvaluation results saved to: results\\SST_task7_20250824_172837\\evaluation_results.json\n",
+      "stderr": "",
+      "success": true,
+      "results_dir": "results\\SST_task7_20250824_172837",
+      "evaluation": {
+        "task_name": "SST_task7_20250824_172837",
+        "task_dir": "results\\SST_task7_20250824_172837",
+        "report_exists": true,
+        "code_source": "successful",
+        "evaluation_timestamp": "2025-08-24",
+        "api_cost": {
+          "total_tokens": 151428,
+          "prompt_tokens": 5620,
+          "completion_tokens": 145808,
+          "reasoning_tokens": 0,
+          "estimated_cost_usd": 8.917079999999999
+        },
+        "execution_rate": 1.0,
+        "generation_success_rate": 1.0,
+        "code_quality": {
+          "overall_score": 8.8,
+          "detailed_scores": {
+            "correctness": 9.0,
+            "code_quality": 8.0,
+            "robustness": 9.0,
+            "completeness": 10.0,
+            "efficiency": 8.0
+          },
+          "evaluation_text": "**Correctness: 9/10** - The code correctly implements the required functionality for downloading, processing, and analyzing SST data. It handles the spatial and temporal domains as specified, but there could be more explicit checks for data integrity after downloading.\n\n**Code Quality: 8/10** - The code is well-structured and follows Python best practices, such as using functions to encapsulate logic and leveraging libraries like `xarray` and `matplotlib`. However, some parts could benefit from additional comments for clarity, especially in complex sections.\n\n**Robustness: 9/10** - The code includes comprehensive error handling, with warnings and exceptions managed effectively. It attempts to clean up incomplete downloads and provides informative messages, though it could improve by logging errors to a file for better traceability.\n\n**Completeness: 10/10** - The code fulfills all specified requirements, including downloading data, processing it, generating plots, and writing a report. It adheres closely to the task description and covers all necessary aspects of the analysis.\n\n**Efficiency: 8/10** - The code is reasonably efficient, using `xarray` for data handling and `requests` for downloading. However, there might be room for optimization in data processing and file handling, such as parallelizing downloads or using more efficient data structures.\n\n**Overall Code Quality: 8.8/10**",
+          "evaluation_successful": true,
+          "evaluation_error": null
+        },
+        "report_quality": {
+          "overall_score": 8.5,
+          "detailed_scores": {
+            "readability": 9.0,
+            "scientific_rigor": 9.0,
+            "completeness": 8.0,
+            "visual_quality": 8.0
+          },
+          "evaluation_text": "**Readability: 9/10** - The system report is clear and well-structured, with a logical flow of information. However, it could benefit from slightly more concise language in some sections.\n\n**Scientific Rigor: 9/10** - The report provides accurate scientific explanations and interpretations, consistent with the golden report. The methods and results are well-detailed, though slightly more context on the implications of findings could enhance rigor.\n\n**Completeness: 8/10** - The system report covers most aspects of the golden report but lacks some descriptive details about the spatial distribution of anomalies and their implications, which are present in the golden report.\n\n**Visual Quality: 8/10** - The figures are clear and relevant, with well-placed legends and color bars. However, the color scale for anomalies could be more aligned with the golden report to enhance visual consistency.\n\n**Overall Report Quality: 8.5/10**",
+          "evaluation_successful": true,
+          "evaluation_error": null,
+          "images_found": 0,
+          "golden_answer_used": true,
+          "golden_images_found": 1
+        },
+        "task_score": 8.65
+      }
+    },
+    {
+      "prompt_path": "..\\prompts\\SST\\task8.txt",
+      "num_candidates": 4,
+      "return_code": 0,
+      "execution_time": 224.8343141078949,
+      "stdout": "Running GPT-5 baseline on: ..\\prompts\\SST\\task8.txt\nModel: gpt-5\nCandidates: 4\nGenerating 4 code candidates...\n  Generating all 4 candidates in parallel...\nExecuting candidates (first successful wins)...\n  Executing candidate 1...\n    [SUCCESS] Using candidate 1\n\nTask completed!\n  Execution rate: 100.0%\n  Report generated: True\n  Generated files: 2\n  Results saved to: results\\SST_task8_20250824_173207\n\n[SUCCESS] Task completed with execution success!\nSuccessful candidate: 1\nReport generated: report.md\n\n==================================================\nRUNNING EVALUATION\n==================================================\n\nEvaluating task: SST_task8_20250824_173207\n  Evaluating code quality...\n  Evaluating report quality...\n  Code Quality: 8.6/10\n  Report Quality: 8.5/10\n  Task Score: 8.6/10\n\n[SUCCESS] Evaluation completed!\nEvaluation results saved to: results\\SST_task8_20250824_173207\\evaluation_results.json\n",
+      "stderr": "",
+      "success": true,
+      "results_dir": "results\\SST_task8_20250824_173207",
+      "evaluation": {
+        "task_name": "SST_task8_20250824_173207",
+        "task_dir": "results\\SST_task8_20250824_173207",
+        "report_exists": true,
+        "code_source": "successful",
+        "evaluation_timestamp": "2025-08-24",
+        "api_cost": {
+          "total_tokens": 160372,
+          "prompt_tokens": 5620,
+          "completion_tokens": 154752,
+          "reasoning_tokens": 0,
+          "estimated_cost_usd": 9.45372
+        },
+        "execution_rate": 1.0,
+        "generation_success_rate": 1.0,
+        "code_quality": {
+          "overall_score": 8.6,
+          "detailed_scores": {
+            "correctness": 9.0,
+            "code_quality": 8.0,
+            "robustness": 8.0,
+            "completeness": 10.0,
+            "efficiency": 8.0
+          },
+          "evaluation_text": "**Correctness: 9/10** - The code correctly implements the required functionality, including downloading, processing, and analyzing SST data. There are no major logical errors, but minor improvements could be made in handling edge cases.\n\n**Code Quality: 8/10** - The code is generally well-structured and readable, with clear function definitions and comments. However, some parts could benefit from further refactoring to reduce complexity, such as the error handling in the `download_file` function.\n\n**Robustness: 8/10** - The code includes appropriate error checking and warnings, particularly in downloading and processing data. However, it could be improved by adding more specific exception handling and logging instead of using warnings for all errors.\n\n**Completeness: 10/10** - The code fulfills all specified requirements, including data downloading, processing, plotting, and report generation. It handles cases where data is missing by generating placeholder reports.\n\n**Efficiency: 8/10** - The code is reasonably efficient, using xarray for data processing and handling large datasets. However, the download process could be optimized by using asynchronous requests to improve performance.\n\n**Overall Code Quality: 8.6/10**",
+          "evaluation_successful": true,
+          "evaluation_error": null
+        },
+        "report_quality": {
+          "overall_score": 8.5,
+          "detailed_scores": {
+            "readability": 8.0,
+            "scientific_rigor": 9.0,
+            "completeness": 8.0,
+            "visual_quality": 9.0
+          },
+          "evaluation_text": "**Readability: 8/10** - The system report is clear and well-structured, with a logical flow. However, it could benefit from more concise language and a clearer summary of key findings.\n\n**Scientific Rigor: 9/10** - The report accurately describes the methodology and findings, with correct use of scientific terms and interpretations. It provides a thorough analysis of SST and anomalies.\n\n**Completeness: 8/10** - The report covers most aspects of the golden report, including data sources, methodology, and key findings. However, it lacks a detailed discussion on ENSO-neutral conditions.\n\n**Visual Quality: 9/10** - The figures are clear and well-presented, with appropriate use of color and contours. Legends and colorbars are well-placed, enhancing interpretability.\n\n**Overall Report Quality: 8.5/10**",
+          "evaluation_successful": true,
+          "evaluation_error": null,
+          "images_found": 0,
+          "golden_answer_used": true,
+          "golden_images_found": 1
+        },
+        "task_score": 8.55
+      }
+    },
+    {
+      "prompt_path": "..\\prompts\\SST\\task9.txt",
+      "num_candidates": 4,
+      "return_code": 0,
+      "execution_time": 161.92985653877258,
+      "stdout": "Running GPT-5 baseline on: ..\\prompts\\SST\\task9.txt\nModel: gpt-5\nCandidates: 4\nGenerating 4 code candidates...\n  Generating all 4 candidates in parallel...\nExecuting candidates (first successful wins)...\n  Executing candidate 1...\n    [SUCCESS] Using candidate 1\n\nTask completed!\n  Execution rate: 100.0%\n  Report generated: True\n  Generated files: 2\n  Results saved to: results\\SST_task9_20250824_173552\n\n[SUCCESS] Task completed with execution success!\nSuccessful candidate: 1\nReport generated: report.md\n\n==================================================\nRUNNING EVALUATION\n==================================================\n\nEvaluating task: SST_task9_20250824_173552\n  Evaluating code quality...\n  Evaluating report quality...\n  Code Quality: 8.8/10\n  Report Quality: 8.8/10\n  Task Score: 8.8/10\n\n[SUCCESS] Evaluation completed!\nEvaluation results saved to: results\\SST_task9_20250824_173552\\evaluation_results.json\n",
+      "stderr": "",
+      "success": true,
+      "results_dir": "results\\SST_task9_20250824_173552",
+      "evaluation": {
+        "task_name": "SST_task9_20250824_173552",
+        "task_dir": "results\\SST_task9_20250824_173552",
+        "report_exists": true,
+        "code_source": "successful",
+        "evaluation_timestamp": "2025-08-24",
+        "api_cost": {
+          "total_tokens": 148012,
+          "prompt_tokens": 5604,
+          "completion_tokens": 142408,
+          "reasoning_tokens": 0,
+          "estimated_cost_usd": 8.712599999999998
+        },
+        "execution_rate": 1.0,
+        "generation_success_rate": 1.0,
+        "code_quality": {
+          "overall_score": 8.8,
+          "detailed_scores": {
+            "correctness": 9.0,
+            "code_quality": 8.0,
+            "robustness": 9.0,
+            "completeness": 10.0,
+            "efficiency": 8.0
+          },
+          "evaluation_text": "**Correctness: 9/10** - The code correctly implements the required functionality, including downloading, processing, and analyzing SST data. It handles longitude conversion and computes necessary metrics. However, it assumes the presence of certain variables without additional checks, which could lead to issues if the dataset structure changes.\n\n**Code Quality: 8/10** - The code is generally well-structured and readable, with clear function definitions and logical separation of concerns. However, some parts could benefit from additional comments for clarity, especially in complex sections like metric computation.\n\n**Robustness: 9/10** - The code includes extensive error handling, particularly around file downloads and dataset processing. It gracefully handles missing files and dependencies, ensuring the program can still produce a report even if some operations fail.\n\n**Completeness: 10/10** - The code fulfills all specified requirements, including data downloading, processing, plotting, and report generation. It adheres closely to the task description and ensures all outputs are generated as expected.\n\n**Efficiency: 8/10** - The code is reasonably efficient, using libraries like xarray for handling large datasets and numpy for numerical operations. However, some operations, such as area-weighted mean calculations, could be further optimized.\n\n**Overall Code Quality: 8.8/10** - The code is well-implemented, with a strong focus on correctness and completeness. It could benefit from minor improvements in code quality and efficiency to achieve an even higher standard.",
+          "evaluation_successful": true,
+          "evaluation_error": null
+        },
+        "report_quality": {
+          "overall_score": 8.75,
+          "detailed_scores": {
+            "readability": 9.0,
+            "scientific_rigor": 9.0,
+            "completeness": 8.0,
+            "visual_quality": 9.0
+          },
+          "evaluation_text": "**Readability: 9/10** - The system report is clear, well-structured, and easy to follow, with detailed descriptions of the SST and anomaly patterns. However, it could benefit from slightly more concise language.\n\n**Scientific Rigor: 9/10** - The report provides accurate and thorough scientific explanations, methods, and interpretations, aligning well with the golden report. Minor improvements could be made in explaining the implications of the findings.\n\n**Completeness: 8/10** - The system report covers most aspects of the golden report but lacks some specific details about regional SST variations, particularly in the far eastern Pacific.\n\n**Visual Quality: 9/10** - The figures are clear, relevant, and well-presented, with appropriate legends and colorbars. However, the report could improve by ensuring the figures are directly referenced in the text.\n\n**Overall Report Quality: 8.75/10**",
+          "evaluation_successful": true,
+          "evaluation_error": null,
+          "images_found": 0,
+          "golden_answer_used": true,
+          "golden_images_found": 1
+        },
+        "task_score": 8.775
+      }
+    },
+    {
+      "prompt_path": "..\\prompts\\SST\\task10.txt",
+      "num_candidates": 4,
+      "return_code": 1,
+      "execution_time": 274.4034836292267,
+      "stdout": "Running GPT-5 baseline on: ..\\prompts\\SST\\task10.txt\nModel: gpt-5\nCandidates: 4\nGenerating 4 code candidates...\n  Generating all 4 candidates in parallel...\nExecuting candidates (first successful wins)...\n  Executing candidate 1...\nError running baseline: 'charmap' codec can't encode character '\\u2717' in position 4: character maps to <undefined>\n",
+      "stderr": "",
+      "success": false
+    },
+    {
+      "prompt_path": "..\\prompts\\SST\\task11.txt",
+      "num_candidates": 4,
+      "return_code": 0,
+      "execution_time": 139.71050190925598,
+      "stdout": "Running GPT-5 baseline on: ..\\prompts\\SST\\task11.txt\nModel: gpt-5\nCandidates: 4\nGenerating 4 code candidates...\n  Generating all 4 candidates in parallel...\nExecuting candidates (first successful wins)...\n  Executing candidate 1...\n    [SUCCESS] Using candidate 1\n\nTask completed!\n  Execution rate: 100.0%\n  Report generated: False\n  Generated files: 1\n  Results saved to: results\\SST_task11_20250824_174308\n\n[SUCCESS] Task completed with execution success!\nSuccessful candidate: 1\n\n==================================================\nRUNNING EVALUATION\n==================================================\n\nEvaluating task: SST_task11_20250824_174308\n  Evaluating code quality...\n  Code Quality: 8.6/10\n  Report Quality: 0.0/10\n  Task Score: 8.6/10\n\n[SUCCESS] Evaluation completed!\nEvaluation results saved to: results\\SST_task11_20250824_174308\\evaluation_results.json\n",
+      "stderr": "",
+      "success": true,
+      "results_dir": "results\\SST_task11_20250824_174308",
+      "evaluation": {
+        "task_name": "SST_task11_20250824_174308",
+        "task_dir": "results\\SST_task11_20250824_174308",
+        "report_exists": false,
+        "code_source": "successful",
+        "evaluation_timestamp": "2025-08-24",
+        "api_cost": {
+          "total_tokens": 134856,
+          "prompt_tokens": 5604,
+          "completion_tokens": 129252,
+          "reasoning_tokens": 0,
+          "estimated_cost_usd": 7.923240000000001
+        },
+        "execution_rate": 1.0,
+        "generation_success_rate": 1.0,
+        "code_quality": {
+          "overall_score": 8.6,
+          "detailed_scores": {
+            "correctness": 9.0,
+            "code_quality": 8.0,
+            "robustness": 8.0,
+            "completeness": 10.0,
+            "efficiency": 8.0
+          },
+          "evaluation_text": "**Correctness: 9/10** - The code correctly implements the required functionality, including downloading, processing, and analyzing the SST data. However, there is a minor issue with handling missing data in the Niño-3.4 region, which could be improved.\n\n**Code Quality: 8/10** - The code is generally well-structured and readable, with clear function definitions and comments. However, some functions could be further modularized for clarity, and the use of hardcoded strings (e.g., file paths) could be improved with constants or configuration files.\n\n**Robustness: 8/10** - The code includes error handling for network issues and missing data, but it could be enhanced by more specific exception handling and logging instead of print statements for better traceability.\n\n**Completeness: 10/10** - The code fulfills all specified requirements, including data downloading, processing, visualization, and report generation, adhering closely to the task description.\n\n**Efficiency: 8/10** - The code is reasonably efficient for the task, using libraries like xarray for data handling. However, there might be room for optimization in data processing, particularly in handling large datasets or improving download efficiency.\n\n**Overall Code Quality: 8.6/10** - The code is well-implemented with minor areas for improvement in robustness and efficiency. It effectively meets the task requirements with good structure and readability.",
+          "evaluation_successful": true,
+          "evaluation_error": null
+        },
+        "report_quality": {
+          "overall_score": 0.0,
+          "detailed_scores": {},
+          "evaluation_text": "No report generated",
+          "evaluation_successful": false,
+          "evaluation_error": "No report found",
+          "images_found": 0
+        },
+        "task_score": 8.6
+      }
+    },
+    {
+      "prompt_path": "..\\prompts\\SST\\task12.txt",
+      "num_candidates": 4,
+      "return_code": 1,
+      "execution_time": 110.83943629264832,
+      "stdout": "Running GPT-5 baseline on: ..\\prompts\\SST\\task12.txt\nModel: gpt-5\nCandidates: 4\nGenerating 4 code candidates...\n  Generating all 4 candidates in parallel...\nExecuting candidates (first successful wins)...\n  Executing candidate 1...\nError running baseline: 'charmap' codec can't encode character '\\u2717' in position 4: character maps to <undefined>\n",
+      "stderr": "",
+      "success": false
+    },
+    {
+      "prompt_path": "..\\prompts\\SST\\task13.txt",
+      "num_candidates": 4,
+      "return_code": 0,
+      "execution_time": 223.7654881477356,
+      "stdout": "Running GPT-5 baseline on: ..\\prompts\\SST\\task13.txt\nModel: gpt-5\nCandidates: 4\nGenerating 4 code candidates...\n  Generating all 4 candidates in parallel...\nExecuting candidates (first successful wins)...\n  Executing candidate 1...\n    [SUCCESS] Using candidate 1\n\nTask completed!\n  Execution rate: 100.0%\n  Report generated: True\n  Generated files: 2\n  Results saved to: results\\SST_task13_20250824_174719\n\n[SUCCESS] Task completed with execution success!\nSuccessful candidate: 1\nReport generated: report.md\n\n==================================================\nRUNNING EVALUATION\n==================================================\n\nEvaluating task: SST_task13_20250824_174719\n  Evaluating code quality...\n  Evaluating report quality...\n  Code Quality: 8.8/10\n  Report Quality: 9.3/10\n  Task Score: 9.1/10\n\n[SUCCESS] Evaluation completed!\nEvaluation results saved to: results\\SST_task13_20250824_174719\\evaluation_results.json\n",
+      "stderr": "",
+      "success": true,
+      "results_dir": "results\\SST_task13_20250824_174719",
+      "evaluation": {
+        "task_name": "SST_task13_20250824_174719",
+        "task_dir": "results\\SST_task13_20250824_174719",
+        "report_exists": true,
+        "code_source": "successful",
+        "evaluation_timestamp": "2025-08-24",
+        "api_cost": {
+          "total_tokens": 157436,
+          "prompt_tokens": 5604,
+          "completion_tokens": 151832,
+          "reasoning_tokens": 0,
+          "estimated_cost_usd": 9.278039999999999
+        },
+        "execution_rate": 1.0,
+        "generation_success_rate": 1.0,
+        "code_quality": {
+          "overall_score": 8.8,
+          "detailed_scores": {
+            "correctness": 9.0,
+            "code_quality": 8.0,
+            "robustness": 9.0,
+            "completeness": 10.0,
+            "efficiency": 8.0
+          },
+          "evaluation_text": "**Correctness: 9/10** - The code correctly implements the required functionality, including downloading data, processing it, and generating plots and reports. However, there are minor issues, such as the potential for missing data files not being handled optimally, which could affect the final output.\n\n**Code Quality: 8/10** - The code is generally well-structured and readable, following Python best practices like using functions and handling exceptions. However, it could benefit from more consistent use of docstrings and comments to enhance understandability.\n\n**Robustness: 9/10** - The code includes comprehensive error handling for file operations, data processing, and plotting. It gracefully handles missing dependencies and download failures, although it could provide more specific feedback for certain exceptions.\n\n**Completeness: 10/10** - The code fulfills all specified requirements, including data handling, analysis, plotting, and report generation. It covers all aspects of the task description thoroughly.\n\n**Efficiency: 8/10** - The code is reasonably efficient, using libraries like xarray for data handling and numpy for numerical operations. However, there might be room for optimization in data processing steps, such as reducing redundant operations.\n\n**Overall Code Quality: 8.8/10**",
+          "evaluation_successful": true,
+          "evaluation_error": null
+        },
+        "report_quality": {
+          "overall_score": 9.3,
+          "detailed_scores": {
+            "readability": 9.0,
+            "scientific_rigor": 10.0,
+            "completeness": 9.0,
+            "visual_quality": 9.0
+          },
+          "evaluation_text": "**Readability: 9/10** - The system report is clear, well-structured, and easy to follow, with sections logically organized. Minor improvements could be made in simplifying some technical jargon for broader accessibility.\n\n**Scientific Rigor: 10/10** - The report provides accurate and thorough scientific explanations, methods, and interpretations, consistent with standard practices in climate science.\n\n**Completeness: 9/10** - The report covers almost all aspects present in the golden report, including data, methods, results, and interpretation. However, it could include more detailed context or background information.\n\n**Visual Quality: 9/10** - The figures are clear, relevant, and well-presented, with appropriate legends and color bars. The only minor issue is that the color scale could be slightly more intuitive.\n\n**Overall Report Quality: 9.3/10**",
+          "evaluation_successful": true,
+          "evaluation_error": null,
+          "images_found": 0,
+          "golden_answer_used": true,
+          "golden_images_found": 1
+        },
+        "task_score": 9.05
+      }
+    },
+    {
+      "prompt_path": "..\\prompts\\SST\\task14.txt",
+      "num_candidates": 4,
+      "return_code": 0,
+      "execution_time": 120.3198013305664,
+      "stdout": "Running GPT-5 baseline on: ..\\prompts\\SST\\task14.txt\nModel: gpt-5\nCandidates: 4\nGenerating 4 code candidates...\n  Generating all 4 candidates in parallel...\nExecuting candidates (first successful wins)...\n  Executing candidate 1...\n    [SUCCESS] Using candidate 1\n\nTask completed!\n  Execution rate: 100.0%\n  Report generated: False\n  Generated files: 1\n  Results saved to: results\\SST_task14_20250824_175103\n\n[SUCCESS] Task completed with execution success!\nSuccessful candidate: 1\n\n==================================================\nRUNNING EVALUATION\n==================================================\n\nEvaluating task: SST_task14_20250824_175103\n  Evaluating code quality...\n  Code Quality: 8.8/10\n  Report Quality: 0.0/10\n  Task Score: 8.8/10\n\n[SUCCESS] Evaluation completed!\nEvaluation results saved to: results\\SST_task14_20250824_175103\\evaluation_results.json\n",
+      "stderr": "",
+      "success": true,
+      "results_dir": "results\\SST_task14_20250824_175103",
+      "evaluation": {
+        "task_name": "SST_task14_20250824_175103",
+        "task_dir": "results\\SST_task14_20250824_175103",
+        "report_exists": false,
+        "code_source": "successful",
+        "evaluation_timestamp": "2025-08-24",
+        "api_cost": {
+          "total_tokens": 140472,
+          "prompt_tokens": 5604,
+          "completion_tokens": 134868,
+          "reasoning_tokens": 0,
+          "estimated_cost_usd": 8.2602
+        },
+        "execution_rate": 1.0,
+        "generation_success_rate": 1.0,
+        "code_quality": {
+          "overall_score": 8.8,
+          "detailed_scores": {
+            "correctness": 9.0,
+            "code_quality": 8.0,
+            "robustness": 9.0,
+            "completeness": 10.0,
+            "efficiency": 8.0
+          },
+          "evaluation_text": "**Correctness: 9/10** - The code correctly implements the required functionality, including downloading data, processing it to compute weekly means, and generating visualizations. However, there is a minor oversight in handling the longitude range, which could lead to incorrect subsetting if not properly managed.\n\n**Code Quality: 8/10** - The code is generally well-structured and readable, with clear function definitions and logical flow. However, it could benefit from more consistent use of docstrings and comments to improve understanding, especially for complex operations.\n\n**Robustness: 9/10** - The code includes extensive error handling and logging, ensuring that issues are reported and managed gracefully. However, there are a few places where exception handling could be more specific to avoid catching unintended exceptions.\n\n**Completeness: 10/10** - The code fulfills all specified requirements, including data downloading, processing, visualization, and report generation. It adheres closely to the task description and provides a comprehensive solution.\n\n**Efficiency: 8/10** - The code is reasonably efficient, using libraries like xarray for data handling and processing. However, there are opportunities for optimization, such as reducing the number of times data is read or written to disk and improving the efficiency of plotting operations.\n\n**Overall Code Quality: 8.8/10**",
+          "evaluation_successful": true,
+          "evaluation_error": null
+        },
+        "report_quality": {
+          "overall_score": 0.0,
+          "detailed_scores": {},
+          "evaluation_text": "No report generated",
+          "evaluation_successful": false,
+          "evaluation_error": "No report found",
+          "images_found": 0
+        },
+        "task_score": 8.8
+      }
+    },
+    {
+      "prompt_path": "..\\prompts\\SST\\task15.txt",
+      "num_candidates": 4,
+      "return_code": 0,
+      "execution_time": 112.19196033477783,
+      "stdout": "Running GPT-5 baseline on: ..\\prompts\\SST\\task15.txt\nModel: gpt-5\nCandidates: 4\nGenerating 4 code candidates...\n  Generating all 4 candidates in parallel...\nExecuting candidates (first successful wins)...\n  Executing candidate 1...\n    [SUCCESS] Using candidate 1\n\nTask completed!\n  Execution rate: 100.0%\n  Report generated: True\n  Generated files: 2\n  Results saved to: results\\SST_task15_20250824_175303\n\n[SUCCESS] Task completed with execution success!\nSuccessful candidate: 1\nReport generated: report.md\n\n==================================================\nRUNNING EVALUATION\n==================================================\n\nEvaluating task: SST_task15_20250824_175303\n  Evaluating code quality...\n  Evaluating report quality...\n  Code Quality: 8.8/10\n  Report Quality: 9.0/10\n  Task Score: 8.9/10\n\n[SUCCESS] Evaluation completed!\nEvaluation results saved to: results\\SST_task15_20250824_175303\\evaluation_results.json\n",
+      "stderr": "",
+      "success": true,
+      "results_dir": "results\\SST_task15_20250824_175303",
+      "evaluation": {
+        "task_name": "SST_task15_20250824_175303",
+        "task_dir": "results\\SST_task15_20250824_175303",
+        "report_exists": true,
+        "code_source": "successful",
+        "evaluation_timestamp": "2025-08-24",
+        "api_cost": {
+          "total_tokens": 132484,
+          "prompt_tokens": 5604,
+          "completion_tokens": 126880,
+          "reasoning_tokens": 0,
+          "estimated_cost_usd": 7.780919999999999
+        },
+        "execution_rate": 1.0,
+        "generation_success_rate": 1.0,
+        "code_quality": {
+          "overall_score": 8.8,
+          "detailed_scores": {
+            "correctness": 9.0,
+            "code_quality": 8.0,
+            "robustness": 9.0,
+            "completeness": 10.0,
+            "efficiency": 8.0
+          },
+          "evaluation_text": "**Correctness: 9/10** - The code correctly implements the required functionality, including downloading, processing, and visualizing SST data. However, there is a minor issue with the longitude handling, which could be more explicitly documented or standardized.\n\n**Code Quality: 8/10** - The code is generally well-structured and readable, with functions logically organized and clear variable naming. However, some parts could benefit from additional comments for clarity, especially around complex operations like data selection and error handling.\n\n**Robustness: 9/10** - The code includes comprehensive error handling and logging, which ensures that issues are reported and managed effectively. It gracefully handles missing files and network errors, although some error messages could be more descriptive.\n\n**Completeness: 10/10** - The code fulfills all specified requirements, including data downloading, processing, visualization, and report generation. It addresses all task components thoroughly and provides outputs as expected.\n\n**Efficiency: 8/10** - The code is reasonably efficient, using libraries like xarray and numpy for data manipulation. However, there might be slight inefficiencies in data handling, such as repeated longitude standardization, which could be optimized.\n\n**Overall Code Quality: 8.8/10** (average of the 5 scores)",
+          "evaluation_successful": true,
+          "evaluation_error": null
+        },
+        "report_quality": {
+          "overall_score": 9.0,
+          "detailed_scores": {
+            "readability": 9.0,
+            "scientific_rigor": 10.0,
+            "completeness": 9.0,
+            "visual_quality": 8.0
+          },
+          "evaluation_text": "**Readability: 9/10** - The system report is clear, well-structured, and easy to follow, with a logical flow of information. Minor improvements could be made in simplifying some technical jargon for broader accessibility.\n\n**Scientific Rigor: 10/10** - The report demonstrates a high level of scientific rigor, accurately describing methods and interpretations consistent with standard practices in climate science.\n\n**Completeness: 9/10** - The system report covers all major aspects present in the golden report, including data sources, methods, and interpretations. However, it could include more detailed descriptions of the figures.\n\n**Visual Quality: 8/10** - The figures are clear and relevant, with well-placed legends and color bars. However, the color scale in the anomaly map could be more distinct to enhance clarity.\n\n**Overall Report Quality: 9.0/10**",
+          "evaluation_successful": true,
+          "evaluation_error": null,
+          "images_found": 0,
+          "golden_answer_used": true,
+          "golden_images_found": 1
+        },
+        "task_score": 8.9
+      }
+    }
+  ]
+}

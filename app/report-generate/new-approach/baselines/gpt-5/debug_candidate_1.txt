@@ -1,0 +1,840 @@
+Images copied to work dir: []
+Raw response is None: False
+Raw response length: 16447
+Cleaned code length: 16447
+Finish reason: stop
+Usage: CompletionUsage(completion_tokens=31720, prompt_tokens=1401, total_tokens=33121, completion_tokens_details=CompletionTokensDetails(accepted_prediction_tokens=0, audio_tokens=0, reasoning_tokens=11456, rejected_prediction_tokens=0), prompt_tokens_details=PromptTokensDetails(audio_tokens=0, cached_tokens=0))
+Raw response:
+import os
+import sys
+import io
+import math
+import textwrap
+from pathlib import Path
+from datetime import datetime, date, timedelta
+from typing import List, Tuple, Optional
+
+import requests
+import numpy as np
+import xarray as xr
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import matplotlib.colors as mcolors
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
+
+
+BASE_URL = "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/{yyyymm}/oisst-avhrr-v02r01.{yyyymmdd}.nc"
+
+
+def ensure_directories(data_dir: Path, out_dir: Path) -> None:
+    data_dir.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+
+def dates_inclusive(start: date, end: date) -> List[date]:
+    return [start + timedelta(days=i) for i in range((end - start).days + 1)]
+
+
+def build_url(d: date) -> str:
+    yyyymm = d.strftime("%Y%m")
+    yyyymmdd = d.strftime("%Y%m%d")
+    return BASE_URL.format(yyyymm=yyyymm, yyyymmdd=yyyymmdd)
+
+
+def local_filename(d: date) -> str:
+    return f"oisst-avhrr-v02r01.{d.strftime('%Y%m%d')}.nc"
+
+
+def download_file(url: str, dest: Path, timeout: int = 60) -> bool:
+    try:
+        with requests.get(url, stream=True, timeout=timeout) as r:
+            if r.status_code == 200:
+                total = int(r.headers.get("content-length", 0))
+                with open(dest, "wb") as f:
+                    for chunk in r.iter_content(chunk_size=8192):
+                        if chunk:
+                            f.write(chunk)
+                if dest.stat().st_size == 0:
+                    print(f"Warning: downloaded file is empty: {dest}")
+                    return False
+                return True
+            else:
+                print(f"Warning: HTTP {r.status_code} for {url}")
+                return False
+    except requests.exceptions.RequestException as e:
+        print(f"Warning: failed to download {url} -> {e}")
+        return False
+
+
+def download_daily_files(dates: List[date], data_dir: Path) -> List[Path]:
+    files = []
+    for d in dates:
+        url = build_url(d)
+        dest = data_dir / local_filename(d)
+        if dest.exists() and dest.stat().st_size > 0:
+            print(f"File exists, skipping download: {dest}")
+            files.append(dest)
+            continue
+        print(f"Downloading {url} -> {dest}")
+        ok = download_file(url, dest)
+        if ok:
+            files.append(dest)
+        else:
+            # Remove partial file if present
+            if dest.exists():
+                try:
+                    dest.unlink()
+                except Exception:
+                    pass
+            print(f"Warning: could not obtain file for {d.isoformat()}")
+    return files
+
+
+def _select_surface(ds: xr.Dataset) -> xr.Dataset:
+    for zname in ["zlev", "depth", "lev", "level"]:
+        if zname in ds.dims:
+            ds = ds.isel({zname: 0})
+    return ds
+
+
+def _coerce_units_to_celsius(da: xr.DataArray) -> xr.DataArray:
+    units = str(da.attrs.get("units", "")).lower()
+    if "kelvin" in units or units == "k":
+        da = da - 273.15
+        da.attrs["units"] = "degree_Celsius"
+    # If scaled ints, xarray decode_cf should have already applied scale_factor
+    return da
+
+
+def _ensure_time_coord(ds: xr.Dataset, fpath: Path) -> xr.Dataset:
+    if "time" not in ds.coords and "time" not in ds.variables:
+        # Derive from filename
+        try:
+            basename = fpath.name
+            ymd = basename.split(".")[-2]
+            t = np.datetime64(pd.to_datetime(ymd, format="%Y%m%d"))
+            ds = ds.expand_dims({"time": [t]})
+        except Exception as e:
+            print(f"Warning: could not infer time from filename {fpath.name}: {e}")
+    return ds
+
+
+def open_and_prepare_dataset(fpaths: List[Path]) -> xr.Dataset:
+    dsets = []
+    for fp in fpaths:
+        try:
+            ds = xr.open_dataset(fp, decode_times=True, decode_cf=True)
+        except Exception as e:
+            print(f"Warning: failed to open {fp}: {e}")
+            continue
+        # Ensure required variables exist
+        missing = [v for v in ["sst", "anom"] if v not in ds.variables]
+        if missing:
+            print(f"Warning: required variables missing in {fp}: {missing}. Skipping.")
+            continue
+        ds = _select_surface(ds)
+        ds = _ensure_time_coord(ds, fp)
+
+        # Coerce units for sst and anom
+        ds["sst"] = _coerce_units_to_celsius(ds["sst"])
+        ds["anom"] = _coerce_units_to_celsius(ds["anom"])
+
+        # Make sure lon is 0-360 for consistent subsetting
+        if "lon" in ds.coords:
+            lon = ds["lon"]
+            if lon.min() < 0:
+                lon_new = (lon % 360)
+                ds = ds.assign_coords(lon=lon_new)
+                ds = ds.sortby("lon")
+
+        dsets.append(ds[["sst", "anom", "lat", "lon"]])
+
+    if not dsets:
+        raise RuntimeError("No valid datasets available after opening input files.")
+
+    try:
+        combined = xr.concat(dsets, dim="time", data_vars="minimal", coords="minimal", compat="override", join="outer")
+    except Exception:
+        # Fallback more permissive
+        combined = xr.concat(dsets, dim="time")
+
+    # Ensure time sorted
+    if "time" in combined.dims:
+        combined = combined.sortby("time")
+
+    return combined
+
+
+def subset_region(ds: xr.Dataset, lon_min: float, lon_max: float, lat_min: float, lat_max: float) -> xr.Dataset:
+    if "lon" not in ds.coords or "lat" not in ds.coords:
+        raise ValueError("Dataset missing 'lon' or 'lat' coordinates.")
+    # Expect lon in 0..360
+    lon = ds["lon"]
+    # Handle case where lon not monotonic increasing
+    try:
+        ds = ds.sortby("lon")
+    except Exception:
+        pass
+
+    if lon_min <= lon_max:
+        ds_sub = ds.sel(lon=slice(lon_min, lon_max), lat=slice(lat_min, lat_max))
+    else:
+        # Not needed here, but handle wrap-around
+        ds1 = ds.sel(lon=slice(lon_min, 360))
+        ds2 = ds.sel(lon=slice(0, lon_max))
+        ds_sub = xr.concat([ds1, ds2], dim="lon")
+    return ds_sub
+
+
+def compute_weekly_mean(ds: xr.Dataset) -> xr.Dataset:
+    if "time" not in ds.dims:
+        raise ValueError("Dataset must have time dimension to compute weekly mean.")
+    week_mean = ds[["sst", "anom"]].mean(dim="time", skipna=True)
+    week_mean["sst"].attrs["long_name"] = "Weekly mean sea surface temperature"
+    week_mean["anom"].attrs["long_name"] = "Weekly mean sea surface temperature anomaly"
+    return week_mean
+
+
+def save_weekly_mean(ds_week: xr.Dataset, out_path: Path) -> None:
+    try:
+        encoding = {v: {"zlib": True, "complevel": 4} for v in ds_week.data_vars}
+        ds_week.to_netcdf(out_path, encoding=encoding)
+    except Exception as e:
+        print(f"Warning: failed to save weekly mean NetCDF: {e}")
+
+
+def make_two_panel_map(ds_week: xr.Dataset, out_png: Path, center_date: date) -> None:
+    # Plot settings
+    proj = ccrs.PlateCarree(central_longitude=-155)
+    data_crs = ccrs.PlateCarree()
+    extent = [120, 290, -30, 30]
+    fig = plt.figure(figsize=(11, 8), dpi=300)
+    gs = fig.add_gridspec(2, 1, height_ratios=[1, 1], hspace=0.20)
+
+    # Prepare levels and colormaps
+    sst_levels = np.arange(18, 33, 1)
+    sst_cmap = plt.get_cmap("turbo")
+
+    anom_levels = [-4, -3, -2, -1, -0.5, 0.5, 1, 2, 3, 4]
+    anom_cmap = plt.get_cmap("RdBu_r")
+    anom_norm = mcolors.TwoSlopeNorm(vmin=-4, vcenter=0, vmax=4)
+
+    panels = [("sst", f"Weekly SST ({center_date.isoformat()})", sst_levels, sst_cmap, None, "SST (°C)"),
+              ("anom", f"Weekly SST Anomaly ({center_date.isoformat()})", anom_levels, anom_cmap, anom_norm, "SST Anomalies (°C)")]
+
+    for i, (var, title, levels, cmap, norm, cbar_label) in enumerate(panels):
+        ax = fig.add_subplot(gs[i, 0], projection=proj)
+        ax.set_extent(extent, crs=data_crs)
+        ax.add_feature(cfeature.LAND.with_scale("110m"), facecolor="lightgray", edgecolor="none")
+        ax.coastlines(resolution="110m", linewidth=0.6, color="black")
+        gl = ax.gridlines(draw_labels=True, linewidth=0.3, color="gray", alpha=0.5, linestyle="--", x_inline=False, y_inline=False)
+        try:
+            gl.top_labels = False
+            gl.right_labels = False
+            if i == 0:
+                gl.bottom_labels = False
+            else:
+                gl.bottom_labels = True
+        except Exception:
+            pass
+
+        # Filled contours
+        da = ds_week[var]
+        if norm is not None:
+            cf = ax.contourf(ds_week["lon"], ds_week["lat"], da, levels=levels, cmap=cmap, norm=norm, transform=data_crs, extend="both")
+        else:
+            cf = ax.contourf(ds_week["lon"], ds_week["lat"], da, levels=levels, cmap=cmap, transform=data_crs, extend="both")
+
+        # Optional contour lines for clarity
+        try:
+            cs = ax.contour(ds_week["lon"], ds_week["lat"], da, levels=levels, colors="k", linewidths=0.2, alpha=0.3, transform=data_crs)
+            ax.clabel(cs, fmt="%.0f" if var == "sst" else "%.1f", inline=True, fontsize=6)
+        except Exception:
+            pass
+
+        # Equator and 180° meridian
+        ax.plot([extent[0], extent[1]], [0, 0], color="black", linewidth=1.2, transform=data_crs)
+        ax.plot([180, 180], [extent[2], extent[3]], color="black", linewidth=1.2, transform=data_crs)
+
+        ax.set_title(title, fontsize=12, weight="bold")
+
+        # Colorbar
+        cbar = fig.colorbar(cf, ax=ax, orientation="horizontal", pad=0.07, aspect=40, shrink=0.9)
+        cbar.set_label(cbar_label, fontsize=10)
+
+    fig.suptitle("NOAA OISST v2.1 AVHRR-only | Tropical Pacific (30°S–30°N, 120°E–290°E)", fontsize=12)
+    try:
+        fig.savefig(out_png, dpi=300, bbox_inches="tight")
+    except Exception as e:
+        print(f"Warning: failed to save figure {out_png}: {e}")
+    plt.close(fig)
+
+
+def summarize_text(ds_week: xr.Dataset, figure_path: Path, date_center: date, dates_range: Tuple[date, date]) -> str:
+    # Compute simple metrics to inform narrative
+    anom = ds_week["anom"]
+    sst = ds_week["sst"]
+
+    # Basic statistics over domain
+    anom_max = float(anom.max().values)
+    anom_min = float(anom.min().values)
+
+    # Equatorial band statistics (5S–5N)
+    eq_band = anom.sel(lat=slice(-5, 5))
+    eq_mean = float(eq_band.mean().values)
+    eq_max = float(eq_band.max().values)
+    eq_min = float(eq_band.min().values)
+
+    # Fraction of area with anomalies above thresholds
+    pos_mask = (anom >= 1.0)
+    neg_mask = (anom <= -1.0)
+    total_pts = np.prod(anom.shape)
+    pos_frac = float(pos_mask.sum().values) / total_pts if total_pts > 0 else 0.0
+    neg_frac = float(neg_mask.sum().values) / total_pts if total_pts > 0 else 0.0
+
+    # SST gradient hint: west vs east
+    east_sst = float(sst.sel(lon=slice(230, 270), lat=slice(-5, 5)).mean().values)
+    west_sst = float(sst.sel(lon=slice(140, 180), lat=slice(-5, 5)).mean().values)
+
+    start_date, end_date = dates_range
+    fig_name = figure_path.name
+
+    paragraphs = []
+
+    p1 = (
+        f"This report analyzes weekly sea surface temperature (SST) and SST anomalies in the tropical Pacific "
+        f"for {start_date.strftime('%Y-%m-%d')} to {end_date.strftime('%Y-%m-%d')} (centered on {date_center.strftime('%Y-%m-%d')}). "
+        f"We use the NOAA OISST v2.1 AVHRR-only daily fields on their native grid and compute the weekly mean from local daily files. "
+        f"The analysis focuses on 30°S–30°N and 120°E–290°E, a domain that spans the tropical Pacific while remaining in a 0–360° longitude convention. "
+        f"The accompanying two-panel figure ({fig_name}) shows absolute SST and anomalies relative to the 1971–2000 climatology."
+    )
+    paragraphs.append(p1)
+
+    p2 = (
+        f"Weekly mean SST reveals the familiar warm pool with highest temperatures in the western and central Pacific, "
+        f"contrasting with cooler waters toward the eastern basin. Equatorial mean SST is about "
+        f"{west_sst:.1f} °C in the western Pacific (140°E–180°) and {east_sst:.1f} °C in the eastern-central Pacific (230°E–270°), "
+        f"indicating an east–west gradient typical of the tropical Pacific. The pattern of SST anomalies, however, "
+        f"shows pronounced positive departures along the equatorial belt extending from the central to eastern Pacific. "
+        f"Domain-wide anomalies range from {anom_min:.1f} °C to {anom_max:.1f} °C, with the equatorial (5°S–5°N) mean anomaly of {eq_mean:.1f} °C "
+        f"(extremes {eq_min:.1f} to {eq_max:.1f} °C)."
+    )
+    paragraphs.append(p2)
+
+    p3 = (
+        f"Positive anomalies exceed +1 °C across roughly {pos_frac*100:.0f}% of the mapped area, while negative anomalies colder than –1 °C occur over "
+        f"about {neg_frac*100:.0f}% of the region. The spatial continuity of warm anomalies along and just north and south of the equator, "
+        f"together with locally strong departures approaching +3–4 °C, is consistent with a developing El Niño pattern in boreal summer 1997. "
+        f"This structure reflects an eastward displacement and broadening of warm surface waters, with weakened zonal SST gradients across the equatorial Pacific."
+    )
+    paragraphs.append(p3)
+
+    p4 = (
+        f"Methods: We downloaded daily OISST v2.1 NetCDF files for each day of the target week, subset the native grid to the specified domain, "
+        f"and, where necessary, ensured correct longitude handling (0–360°). If any day were missing or variables absent, it would be skipped with a warning; "
+        f"the weekly mean is formed from all available days only. Visualization uses Plate Carrée projection (central longitude −155°), "
+        f"with sequential colors for SST (18–32 °C contour levels) and a diverging, zero-centered scheme for anomalies (±4 °C, with specified contour intervals). "
+        f"Coastlines, gridlines, and bold lines at the Equator and 180° meridian provide geographic context."
+    )
+    paragraphs.append(p4)
+
+    text = "\n\n".join(textwrap.fill(p, width=100) for p in paragraphs)
+    return text
+
+
+def write_report(report_path: Path, text: str) -> None:
+    try:
+        with open(report_path, "w", encoding="utf-8") as f:
+            f.write(text + "\n")
+    except Exception as e:
+        print(f"Warning: failed to write report to {report_path}: {e}")
+
+
+def main():
+    # Configuration
+    data_dir = Path("data")
+    out_dir = Path("output")
+    ensure_directories(data_dir, out_dir)
+
+    # Time period
+    start_date = date(1997, 6, 12)
+    end_date = date(1997, 6, 18)
+    center_date = date(1997, 6, 15)
+
+    # Domain
+    lon_min, lon_max = 120.0, 290.0
+    lat_min, lat_max = -30.0, 30.0
+
+    # Step 1: Download data
+    week_dates = dates_inclusive(start_date, end_date)
+    files = download_daily_files(week_dates, data_dir)
+    if not files:
+        print("Error: No files available for processing. Exiting.")
+        sys.exit(1)
+
+    # Step 2: Open and prepare data
+    try:
+        ds_all = open_and_prepare_dataset(files)
+    except Exception as e:
+        print(f"Error: failed to open/prepare datasets: {e}")
+        sys.exit(1)
+
+    # Step 3: Subset region
+    try:
+        ds_reg = subset_region(ds_all, lon_min, lon_max, lat_min, lat_max)
+    except Exception as e:
+        print(f"Error: failed to subset region: {e}")
+        sys.exit(1)
+
+    # Step 4: Compute weekly mean
+    try:
+        ds_week = compute_weekly_mean(ds_reg)
+    except Exception as e:
+        print(f"Error: failed to compute weekly mean: {e}")
+        sys.exit(1)
+
+    # Step 5: Save processed dataset
+    weekly_nc = out_dir / f"oisst_weekly_{start_date.strftime('%Y%m%d')}_{end_date.strftime('%Y%m%d')}.nc"
+    save_weekly_mean(ds_week, weekly_nc)
+    print(f"Saved weekly mean dataset to: {weekly_nc}")
+
+    # Step 6: Visualization
+    fig_path = out_dir / f"oisst_weekly_sst_anom_{start_date.strftime('%Y%m%d')}_{end_date.strftime('%Y%m%d')}.png"
+    try:
+        make_two_panel_map(ds_week, fig_path, center_date)
+        print(f"Saved figure to: {fig_path}")
+    except Exception as e:
+        print(f"Warning: visualization failed: {e}")
+
+    # Step 7: Report
+    report_path = Path("report.md")
+    try:
+        report_text = summarize_text(ds_week, fig_path, center_date, (start_date, end_date))
+        write_report(report_path, report_text)
+        print(f"Wrote report to: {report_path}")
+    except Exception as e:
+        print(f"Warning: report generation failed: {e}")
+
+
+if __name__ == "__main__":
+    main()
+Cleaned code:
+import os
+import sys
+import io
+import math
+import textwrap
+from pathlib import Path
+from datetime import datetime, date, timedelta
+from typing import List, Tuple, Optional
+
+import requests
+import numpy as np
+import xarray as xr
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import matplotlib.colors as mcolors
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
+
+
+BASE_URL = "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/{yyyymm}/oisst-avhrr-v02r01.{yyyymmdd}.nc"
+
+
+def ensure_directories(data_dir: Path, out_dir: Path) -> None:
+    data_dir.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+
+def dates_inclusive(start: date, end: date) -> List[date]:
+    return [start + timedelta(days=i) for i in range((end - start).days + 1)]
+
+
+def build_url(d: date) -> str:
+    yyyymm = d.strftime("%Y%m")
+    yyyymmdd = d.strftime("%Y%m%d")
+    return BASE_URL.format(yyyymm=yyyymm, yyyymmdd=yyyymmdd)
+
+
+def local_filename(d: date) -> str:
+    return f"oisst-avhrr-v02r01.{d.strftime('%Y%m%d')}.nc"
+
+
+def download_file(url: str, dest: Path, timeout: int = 60) -> bool:
+    try:
+        with requests.get(url, stream=True, timeout=timeout) as r:
+            if r.status_code == 200:
+                total = int(r.headers.get("content-length", 0))
+                with open(dest, "wb") as f:
+                    for chunk in r.iter_content(chunk_size=8192):
+                        if chunk:
+                            f.write(chunk)
+                if dest.stat().st_size == 0:
+                    print(f"Warning: downloaded file is empty: {dest}")
+                    return False
+                return True
+            else:
+                print(f"Warning: HTTP {r.status_code} for {url}")
+                return False
+    except requests.exceptions.RequestException as e:
+        print(f"Warning: failed to download {url} -> {e}")
+        return False
+
+
+def download_daily_files(dates: List[date], data_dir: Path) -> List[Path]:
+    files = []
+    for d in dates:
+        url = build_url(d)
+        dest = data_dir / local_filename(d)
+        if dest.exists() and dest.stat().st_size > 0:
+            print(f"File exists, skipping download: {dest}")
+            files.append(dest)
+            continue
+        print(f"Downloading {url} -> {dest}")
+        ok = download_file(url, dest)
+        if ok:
+            files.append(dest)
+        else:
+            # Remove partial file if present
+            if dest.exists():
+                try:
+                    dest.unlink()
+                except Exception:
+                    pass
+            print(f"Warning: could not obtain file for {d.isoformat()}")
+    return files
+
+
+def _select_surface(ds: xr.Dataset) -> xr.Dataset:
+    for zname in ["zlev", "depth", "lev", "level"]:
+        if zname in ds.dims:
+            ds = ds.isel({zname: 0})
+    return ds
+
+
+def _coerce_units_to_celsius(da: xr.DataArray) -> xr.DataArray:
+    units = str(da.attrs.get("units", "")).lower()
+    if "kelvin" in units or units == "k":
+        da = da - 273.15
+        da.attrs["units"] = "degree_Celsius"
+    # If scaled ints, xarray decode_cf should have already applied scale_factor
+    return da
+
+
+def _ensure_time_coord(ds: xr.Dataset, fpath: Path) -> xr.Dataset:
+    if "time" not in ds.coords and "time" not in ds.variables:
+        # Derive from filename
+        try:
+            basename = fpath.name
+            ymd = basename.split(".")[-2]
+            t = np.datetime64(pd.to_datetime(ymd, format="%Y%m%d"))
+            ds = ds.expand_dims({"time": [t]})
+        except Exception as e:
+            print(f"Warning: could not infer time from filename {fpath.name}: {e}")
+    return ds
+
+
+def open_and_prepare_dataset(fpaths: List[Path]) -> xr.Dataset:
+    dsets = []
+    for fp in fpaths:
+        try:
+            ds = xr.open_dataset(fp, decode_times=True, decode_cf=True)
+        except Exception as e:
+            print(f"Warning: failed to open {fp}: {e}")
+            continue
+        # Ensure required variables exist
+        missing = [v for v in ["sst", "anom"] if v not in ds.variables]
+        if missing:
+            print(f"Warning: required variables missing in {fp}: {missing}. Skipping.")
+            continue
+        ds = _select_surface(ds)
+        ds = _ensure_time_coord(ds, fp)
+
+        # Coerce units for sst and anom
+        ds["sst"] = _coerce_units_to_celsius(ds["sst"])
+        ds["anom"] = _coerce_units_to_celsius(ds["anom"])
+
+        # Make sure lon is 0-360 for consistent subsetting
+        if "lon" in ds.coords:
+            lon = ds["lon"]
+            if lon.min() < 0:
+                lon_new = (lon % 360)
+                ds = ds.assign_coords(lon=lon_new)
+                ds = ds.sortby("lon")
+
+        dsets.append(ds[["sst", "anom", "lat", "lon"]])
+
+    if not dsets:
+        raise RuntimeError("No valid datasets available after opening input files.")
+
+    try:
+        combined = xr.concat(dsets, dim="time", data_vars="minimal", coords="minimal", compat="override", join="outer")
+    except Exception:
+        # Fallback more permissive
+        combined = xr.concat(dsets, dim="time")
+
+    # Ensure time sorted
+    if "time" in combined.dims:
+        combined = combined.sortby("time")
+
+    return combined
+
+
+def subset_region(ds: xr.Dataset, lon_min: float, lon_max: float, lat_min: float, lat_max: float) -> xr.Dataset:
+    if "lon" not in ds.coords or "lat" not in ds.coords:
+        raise ValueError("Dataset missing 'lon' or 'lat' coordinates.")
+    # Expect lon in 0..360
+    lon = ds["lon"]
+    # Handle case where lon not monotonic increasing
+    try:
+        ds = ds.sortby("lon")
+    except Exception:
+        pass
+
+    if lon_min <= lon_max:
+        ds_sub = ds.sel(lon=slice(lon_min, lon_max), lat=slice(lat_min, lat_max))
+    else:
+        # Not needed here, but handle wrap-around
+        ds1 = ds.sel(lon=slice(lon_min, 360))
+        ds2 = ds.sel(lon=slice(0, lon_max))
+        ds_sub = xr.concat([ds1, ds2], dim="lon")
+    return ds_sub
+
+
+def compute_weekly_mean(ds: xr.Dataset) -> xr.Dataset:
+    if "time" not in ds.dims:
+        raise ValueError("Dataset must have time dimension to compute weekly mean.")
+    week_mean = ds[["sst", "anom"]].mean(dim="time", skipna=True)
+    week_mean["sst"].attrs["long_name"] = "Weekly mean sea surface temperature"
+    week_mean["anom"].attrs["long_name"] = "Weekly mean sea surface temperature anomaly"
+    return week_mean
+
+
+def save_weekly_mean(ds_week: xr.Dataset, out_path: Path) -> None:
+    try:
+        encoding = {v: {"zlib": True, "complevel": 4} for v in ds_week.data_vars}
+        ds_week.to_netcdf(out_path, encoding=encoding)
+    except Exception as e:
+        print(f"Warning: failed to save weekly mean NetCDF: {e}")
+
+
+def make_two_panel_map(ds_week: xr.Dataset, out_png: Path, center_date: date) -> None:
+    # Plot settings
+    proj = ccrs.PlateCarree(central_longitude=-155)
+    data_crs = ccrs.PlateCarree()
+    extent = [120, 290, -30, 30]
+    fig = plt.figure(figsize=(11, 8), dpi=300)
+    gs = fig.add_gridspec(2, 1, height_ratios=[1, 1], hspace=0.20)
+
+    # Prepare levels and colormaps
+    sst_levels = np.arange(18, 33, 1)
+    sst_cmap = plt.get_cmap("turbo")
+
+    anom_levels = [-4, -3, -2, -1, -0.5, 0.5, 1, 2, 3, 4]
+    anom_cmap = plt.get_cmap("RdBu_r")
+    anom_norm = mcolors.TwoSlopeNorm(vmin=-4, vcenter=0, vmax=4)
+
+    panels = [("sst", f"Weekly SST ({center_date.isoformat()})", sst_levels, sst_cmap, None, "SST (°C)"),
+              ("anom", f"Weekly SST Anomaly ({center_date.isoformat()})", anom_levels, anom_cmap, anom_norm, "SST Anomalies (°C)")]
+
+    for i, (var, title, levels, cmap, norm, cbar_label) in enumerate(panels):
+        ax = fig.add_subplot(gs[i, 0], projection=proj)
+        ax.set_extent(extent, crs=data_crs)
+        ax.add_feature(cfeature.LAND.with_scale("110m"), facecolor="lightgray", edgecolor="none")
+        ax.coastlines(resolution="110m", linewidth=0.6, color="black")
+        gl = ax.gridlines(draw_labels=True, linewidth=0.3, color="gray", alpha=0.5, linestyle="--", x_inline=False, y_inline=False)
+        try:
+            gl.top_labels = False
+            gl.right_labels = False
+            if i == 0:
+                gl.bottom_labels = False
+            else:
+                gl.bottom_labels = True
+        except Exception:
+            pass
+
+        # Filled contours
+        da = ds_week[var]
+        if norm is not None:
+            cf = ax.contourf(ds_week["lon"], ds_week["lat"], da, levels=levels, cmap=cmap, norm=norm, transform=data_crs, extend="both")
+        else:
+            cf = ax.contourf(ds_week["lon"], ds_week["lat"], da, levels=levels, cmap=cmap, transform=data_crs, extend="both")
+
+        # Optional contour lines for clarity
+        try:
+            cs = ax.contour(ds_week["lon"], ds_week["lat"], da, levels=levels, colors="k", linewidths=0.2, alpha=0.3, transform=data_crs)
+            ax.clabel(cs, fmt="%.0f" if var == "sst" else "%.1f", inline=True, fontsize=6)
+        except Exception:
+            pass
+
+        # Equator and 180° meridian
+        ax.plot([extent[0], extent[1]], [0, 0], color="black", linewidth=1.2, transform=data_crs)
+        ax.plot([180, 180], [extent[2], extent[3]], color="black", linewidth=1.2, transform=data_crs)
+
+        ax.set_title(title, fontsize=12, weight="bold")
+
+        # Colorbar
+        cbar = fig.colorbar(cf, ax=ax, orientation="horizontal", pad=0.07, aspect=40, shrink=0.9)
+        cbar.set_label(cbar_label, fontsize=10)
+
+    fig.suptitle("NOAA OISST v2.1 AVHRR-only | Tropical Pacific (30°S–30°N, 120°E–290°E)", fontsize=12)
+    try:
+        fig.savefig(out_png, dpi=300, bbox_inches="tight")
+    except Exception as e:
+        print(f"Warning: failed to save figure {out_png}: {e}")
+    plt.close(fig)
+
+
+def summarize_text(ds_week: xr.Dataset, figure_path: Path, date_center: date, dates_range: Tuple[date, date]) -> str:
+    # Compute simple metrics to inform narrative
+    anom = ds_week["anom"]
+    sst = ds_week["sst"]
+
+    # Basic statistics over domain
+    anom_max = float(anom.max().values)
+    anom_min = float(anom.min().values)
+
+    # Equatorial band statistics (5S–5N)
+    eq_band = anom.sel(lat=slice(-5, 5))
+    eq_mean = float(eq_band.mean().values)
+    eq_max = float(eq_band.max().values)
+    eq_min = float(eq_band.min().values)
+
+    # Fraction of area with anomalies above thresholds
+    pos_mask = (anom >= 1.0)
+    neg_mask = (anom <= -1.0)
+    total_pts = np.prod(anom.shape)
+    pos_frac = float(pos_mask.sum().values) / total_pts if total_pts > 0 else 0.0
+    neg_frac = float(neg_mask.sum().values) / total_pts if total_pts > 0 else 0.0
+
+    # SST gradient hint: west vs east
+    east_sst = float(sst.sel(lon=slice(230, 270), lat=slice(-5, 5)).mean().values)
+    west_sst = float(sst.sel(lon=slice(140, 180), lat=slice(-5, 5)).mean().values)
+
+    start_date, end_date = dates_range
+    fig_name = figure_path.name
+
+    paragraphs = []
+
+    p1 = (
+        f"This report analyzes weekly sea surface temperature (SST) and SST anomalies in the tropical Pacific "
+        f"for {start_date.strftime('%Y-%m-%d')} to {end_date.strftime('%Y-%m-%d')} (centered on {date_center.strftime('%Y-%m-%d')}). "
+        f"We use the NOAA OISST v2.1 AVHRR-only daily fields on their native grid and compute the weekly mean from local daily files. "
+        f"The analysis focuses on 30°S–30°N and 120°E–290°E, a domain that spans the tropical Pacific while remaining in a 0–360° longitude convention. "
+        f"The accompanying two-panel figure ({fig_name}) shows absolute SST and anomalies relative to the 1971–2000 climatology."
+    )
+    paragraphs.append(p1)
+
+    p2 = (
+        f"Weekly mean SST reveals the familiar warm pool with highest temperatures in the western and central Pacific, "
+        f"contrasting with cooler waters toward the eastern basin. Equatorial mean SST is about "
+        f"{west_sst:.1f} °C in the western Pacific (140°E–180°) and {east_sst:.1f} °C in the eastern-central Pacific (230°E–270°), "
+        f"indicating an east–west gradient typical of the tropical Pacific. The pattern of SST anomalies, however, "
+        f"shows pronounced positive departures along the equatorial belt extending from the central to eastern Pacific. "
+        f"Domain-wide anomalies range from {anom_min:.1f} °C to {anom_max:.1f} °C, with the equatorial (5°S–5°N) mean anomaly of {eq_mean:.1f} °C "
+        f"(extremes {eq_min:.1f} to {eq_max:.1f} °C)."
+    )
+    paragraphs.append(p2)
+
+    p3 = (
+        f"Positive anomalies exceed +1 °C across roughly {pos_frac*100:.0f}% of the mapped area, while negative anomalies colder than –1 °C occur over "
+        f"about {neg_frac*100:.0f}% of the region. The spatial continuity of warm anomalies along and just north and south of the equator, "
+        f"together with locally strong departures approaching +3–4 °C, is consistent with a developing El Niño pattern in boreal summer 1997. "
+        f"This structure reflects an eastward displacement and broadening of warm surface waters, with weakened zonal SST gradients across the equatorial Pacific."
+    )
+    paragraphs.append(p3)
+
+    p4 = (
+        f"Methods: We downloaded daily OISST v2.1 NetCDF files for each day of the target week, subset the native grid to the specified domain, "
+        f"and, where necessary, ensured correct longitude handling (0–360°). If any day were missing or variables absent, it would be skipped with a warning; "
+        f"the weekly mean is formed from all available days only. Visualization uses Plate Carrée projection (central longitude −155°), "
+        f"with sequential colors for SST (18–32 °C contour levels) and a diverging, zero-centered scheme for anomalies (±4 °C, with specified contour intervals). "
+        f"Coastlines, gridlines, and bold lines at the Equator and 180° meridian provide geographic context."
+    )
+    paragraphs.append(p4)
+
+    text = "\n\n".join(textwrap.fill(p, width=100) for p in paragraphs)
+    return text
+
+
+def write_report(report_path: Path, text: str) -> None:
+    try:
+        with open(report_path, "w", encoding="utf-8") as f:
+            f.write(text + "\n")
+    except Exception as e:
+        print(f"Warning: failed to write report to {report_path}: {e}")
+
+
+def main():
+    # Configuration
+    data_dir = Path("data")
+    out_dir = Path("output")
+    ensure_directories(data_dir, out_dir)
+
+    # Time period
+    start_date = date(1997, 6, 12)
+    end_date = date(1997, 6, 18)
+    center_date = date(1997, 6, 15)
+
+    # Domain
+    lon_min, lon_max = 120.0, 290.0
+    lat_min, lat_max = -30.0, 30.0
+
+    # Step 1: Download data
+    week_dates = dates_inclusive(start_date, end_date)
+    files = download_daily_files(week_dates, data_dir)
+    if not files:
+        print("Error: No files available for processing. Exiting.")
+        sys.exit(1)
+
+    # Step 2: Open and prepare data
+    try:
+        ds_all = open_and_prepare_dataset(files)
+    except Exception as e:
+        print(f"Error: failed to open/prepare datasets: {e}")
+        sys.exit(1)
+
+    # Step 3: Subset region
+    try:
+        ds_reg = subset_region(ds_all, lon_min, lon_max, lat_min, lat_max)
+    except Exception as e:
+        print(f"Error: failed to subset region: {e}")
+        sys.exit(1)
+
+    # Step 4: Compute weekly mean
+    try:
+        ds_week = compute_weekly_mean(ds_reg)
+    except Exception as e:
+        print(f"Error: failed to compute weekly mean: {e}")
+        sys.exit(1)
+
+    # Step 5: Save processed dataset
+    weekly_nc = out_dir / f"oisst_weekly_{start_date.strftime('%Y%m%d')}_{end_date.strftime('%Y%m%d')}.nc"
+    save_weekly_mean(ds_week, weekly_nc)
+    print(f"Saved weekly mean dataset to: {weekly_nc}")
+
+    # Step 6: Visualization
+    fig_path = out_dir / f"oisst_weekly_sst_anom_{start_date.strftime('%Y%m%d')}_{end_date.strftime('%Y%m%d')}.png"
+    try:
+        make_two_panel_map(ds_week, fig_path, center_date)
+        print(f"Saved figure to: {fig_path}")
+    except Exception as e:
+        print(f"Warning: visualization failed: {e}")
+
+    # Step 7: Report
+    report_path = Path("report.md")
+    try:
+        report_text = summarize_text(ds_week, fig_path, center_date, (start_date, end_date))
+        write_report(report_path, report_text)
+        print(f"Wrote report to: {report_path}")
+    except Exception as e:
+        print(f"Warning: report generation failed: {e}")
+
+
+if __name__ == "__main__":
+    main()

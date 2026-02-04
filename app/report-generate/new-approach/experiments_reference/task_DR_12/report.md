@@ -1,0 +1,3 @@
+![alt text](image.png)
+
+- This map shows drought categories across the United States as of July 1, 2024, based on SPI (Standardized Precipitation Index) climatology from 1970 to 2001. Severe to extreme drought conditions (D3-D4) are primarily concentrated in the western United States, particularly in parts of California, Nevada, Utah, and Colorado. Moderate drought (D1-D2) is more widespread, affecting areas in the northern plains, the Midwest, and parts of the eastern U.S., including localized regions in the Northeast. The central and southern U.S. show fewer drought-affected areas, with some regions experiencing minimal or no drought conditions. 

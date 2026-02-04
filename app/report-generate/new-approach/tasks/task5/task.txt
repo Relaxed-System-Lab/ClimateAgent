@@ -1,1 +1,0 @@
-Predict the likely start or end of the rainy season in Hong Kong in 2025.

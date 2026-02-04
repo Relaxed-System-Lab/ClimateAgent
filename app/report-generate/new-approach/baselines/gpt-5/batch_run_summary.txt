@@ -1,0 +1,43 @@
+
+=== GPT-5 Baseline Batch Run Summary ===
+
+== Execution Statistics ==
+Total Tasks: 15
+Successful Tasks: 12
+Failed Tasks: 3
+Success Rate: 80.0%
+Total Execution Time: 53.9 minutes
+Average Time per Task: 3.6 minutes
+
+== Evaluation Results ==
+Tasks with Evaluation: 12
+Average Task Score: 8.49/10
+Average Code Quality: 8.68/10
+Average Report Quality: 5.39/10
+
+== Cost Analysis ==
+Total API Cost: $101.3719
+Average Cost per Task: $8.4477
+
+== Individual Task Results ==
+
+✗ task1 (12.8 min)
+✓ task2 (2.7 min) - Score: 8.6/10 - Cost: $7.8673
+✓ task3 (2.8 min) - Score: 5.6/10 - Cost: $9.0781
+✓ task4 (3.4 min) - Score: 8.6/10 - Cost: $7.9297
+✓ task5 (3.8 min) - Score: 8.8/10 - Cost: $8.7808
+✓ task6 (2.1 min) - Score: 8.9/10 - Cost: $7.3902
+✓ task7 (3.5 min) - Score: 8.7/10 - Cost: $8.9171
+✓ task8 (3.7 min) - Score: 8.6/10 - Cost: $9.4537
+✓ task9 (2.7 min) - Score: 8.8/10 - Cost: $8.7126
+✗ task10 (4.6 min)
+✓ task11 (2.3 min) - Score: 8.6/10 - Cost: $7.9232
+✗ task12 (1.8 min)
+✓ task13 (3.7 min) - Score: 9.1/10 - Cost: $9.2780
+✓ task14 (2.0 min) - Score: 8.8/10 - Cost: $8.2602
+✓ task15 (1.9 min) - Score: 8.9/10 - Cost: $7.7809
+
+== Failed Tasks ==
+✗ task1: ...
+✗ task10: ...
+✗ task12: ...

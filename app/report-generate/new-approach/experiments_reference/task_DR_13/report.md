@@ -1,0 +1,3 @@
+![alt text](image.png)
+
+- This map shows drought categories across the United States as of June 1, 2024, based on SPI (Standardized Precipitation Index) climatology from 1970 to 2001. Severe to extreme drought conditions (D3-D4) are concentrated in the southeastern United States, especially in states like Georgia, South Carolina, and parts of North Carolina. Moderate drought (D1-D2) is more widespread, affecting areas in the central plains, the western U.S., and parts of the Midwest. The northern plains and some regions of the Northeast show limited drought activity, with many areas experiencing minimal or no drought conditions.

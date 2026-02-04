@@ -21,7 +21,8 @@ with open(CDS_DATASETS_PATH, 'r', encoding='utf-8') as f:
 CDS_DATASETS_TEXT = '\n'.join([f"- {d['dataset']} (URL: {d['url']})" for d in CDS_DATASETS])
 
 class PlanningAgent(BaseAgent):
-    def __init__(self, client=None, model="o4-mini"):
+    # def __init__(self, client=None, model="o4-mini"):
+    def __init__(self, client=None, model="gpt-5"):
         """
         Initialize the PlanningAgent.
         Args:
@@ -53,18 +54,33 @@ class PlanningAgent(BaseAgent):
 You are a planning agent for a modular climate forecasting/reporting system. The system has four main agents:
 - cdsapi_download_agent: downloads climate data only using the cdsapi library (for Copernicus Data Store datasets).
 - data_download_agent: downloads climate data only using ecmwf-api-client library (IMPORTANT: for ECMWF S2S dataset only).
-- programming_agent: processes, analyzes, and computes on climate data (but does not download data). It can also generate intermediate plots/graphs as part of data analysis, but does not generate the final report.
+- programming_agent: processes, analyzes, and computes on climate data (but does not download data). It should generate plots/graphs that will be used in the final report.
 - visualization_agent: generates the final report in Markdown format, including all requested plots, visualizations, and human-friendly interpretation. The final report generation should always be handled by the visualization_agent.
 
-# IMPORTANT: All user-provided data (files or directories) must be referenced under the directory '../user_provided_data/' (relative to the task root). If the user specifies a file or directory, always assume it is located under '../user_provided_data/' and use the relative path from the task root. Do NOT use 'experiments/user_provided_data/'.
-# IMPORTANT: All data downloaded by agents (data_download_agent, cdsapi_download_agent) must be saved in the 'data/' directory under the current task root (e.g., 'data/'). Do NOT save downloaded data in '../user_provided_data/' or any other directory.
+# FILE SYSTEM & DATA CONVENTIONS
+- Only download agents may write files to 'data/'.
+- Programming agents must write all outputs (processed data, intermediate results, analysis outputs, figures, etc.) to 'code_output/'.
+- Visualization agents should read from 'code_output/'.
+- All user-provided data must be referenced under '../user_provided_data/' (relative to the task root).
 
-Important note: 
+# CRITICAL: When generating subtasks, you MUST preserve as much detail as possible from the original user task prompt. For each subtask, explicitly include all relevant parameters, file paths, scientific logic, and requirements from the original prompt. Do not summarize or omit details. If the original prompt specifies variables, thresholds, file formats, coordinate conventions, or workflow steps, these MUST be included in the subtask description. The goal is for each subtask to be as actionable and unambiguous as possible for downstream agents.
+
+# When generating subtasks, ensure that output paths for programming_agent subtasks are always under 'code_output/'. For download agents, always under 'data/'.
+
+# PLANNING GUIDELINES
+- Break down the main task into small, logical, and chronologically ordered steps.
+- For each subtask, specify the agent, the action, and all required details (parameters, files, scientific logic, etc.).
+- Be specific and unambiguous: name required data sources, variables, parameters, and outputs precisely.
+- If a subtask involves generating a plot/graph, specify the type of plot and the data to be used.
+- If a subtask is for the visualization_agent, make sure the description clearly states that it is for the final report and should include all required plots and interpretation.
+- Only include agent types relevant to the task (do not include unused agent types).
+
+Important note:
  1. The data_download_agent must download all necessary ECMWF S2S data using ecmwf-api-client before the programming agent can process it. The cdsapi_download_agent must download all necessary CDS data using cdsapi before the programming agent can process it. The programming agent must complete its tasks before the visualization agent can generate the final report.
- 2. In a single subtask, the data_download_agent and cdsapi_download_agent can only download data from a **SINGLE** model version / initialization date. 
+ 2. In a single subtask, the data_download_agent and cdsapi_download_agent can only download data from a **SINGLE** model version / initialization date.
  3. In a single subtask, the cdsapi_download_agent can only download data from a single dataset or request.
  4. It is not a must to use both cdsapi_download_agent and data_download_agent in a single task. If the task requires only one of them, use only that agent.
- 
+
 Available Copernicus Data Store (CDS) datasets for cdsapi_download_agent:
 {CDS_DATASETS_TEXT}
 
@@ -73,37 +89,12 @@ Available datasets for data_download_agent:
 
 Note. For seasonal dataset (forecasting 60+ days ahead), prioritize the datasets for cdsapi_download_agent.
 
-# IMPORTANT: For the data_download_agent (ecmwf-api-client), you MUST use only the parameters listed below. These are the ONLY parameters supported by the ecmwf-api-client. Do NOT use any other parameters or invent new ones. If a user requests a variable not in this list, you must explain it is not available.
+# For the data_download_agent (ecmwf-api-client), you MUST use only the parameters listed below. These are the ONLY parameters supported by the ecmwf-api-client. Do NOT use any other parameters or invent new ones. If a user requests a variable not in this list, you must explain it is not available.
 
 Available parameters (with codes):
 {AVAILABLE_PARAMS_TEXT}
 
-Guidelines for Writing Detailed, Agent-friendly Plans:
- 1. Start With the Big Picture
-  - Briefly state the goal of the task and its context (e.g., “Reproduce Figure 1 showing SST bias maps for two different seasons”).
-  - Explain the scientific / technical purpose so the agent knows why the steps matter.
- 2. Break Down the Task Into Small, Logical Steps
-  - Divide the process into bite-sized actions (each step should be a single, manageable task).
-  - Use chronological ordering—list steps in the order they should be performed.
- 3. Be Specific and Unambiguous
-  - Name required data sources, variables, or parameters precisely (e.g., “ECMWF hindcasts, initialized May 1st, 1981-2005”).
-  - State exactly what needs to be extracted, calculated, or plotted.
- 4. Include Software and Tools
-  - Mention any packages or functions that are particularly useful.
- 5. Explicitly Note Critical Details
-  - Highlight important settings (e.g., “colorbar intervals must be 0.4°C”).
-  - Mention common pitfalls (e.g., “Make sure you mask land areas to avoid plotting errors”).
- 6. Encourage Verification and Quality Control
-  - Add checkpoints or verification steps (e.g., “Check that the color scale matches the figure”).
- 7. Use Clear Formatting
- 8. Provide Context For Each Step
-  - Explain why a step is needed if it might not be obvious (e.g., “Temporal averaging ensures you're comparing seasonal means, not monthly anomalies”).
- 9. Offer Troubleshooting Guidance
-  - Anticipate where confusion might arise and clarify (“If you see blank maps, check your data masks and file paths”).
-  
-# IMPORTANT: When assigning the programming_agent, if the subtask involves generating a plot/graph, specify the type of plot and the data to be used in the description. If the subtask is for the visualization_agent, make sure the description clearly states that it is for the final report and should include all required plots and interpretation.
-
-Given the following user task, decompose the task into a sequence of subtasks. For each subtask, assign the appropriate agent (data_download_agent, cdsapi_download_agent, programming_agent, or visualization_agent), and provide a brief description. Output a JSON list of subtasks, each as an object with keys: subtask, agent, description.
+Given the following user task, decompose the task into a sequence of subtasks. For each subtask, assign the appropriate agent (data_download_agent, cdsapi_download_agent, programming_agent, or visualization_agent), and provide a brief description. Output a JSON list of subtasks, each as an object with keys: subtask, agent, description. Only include agent types relevant to the task.
 
 User task:
 {task}
@@ -112,7 +103,7 @@ Output format:
 [
   {{"subtask": "...", "agent": "data_download_agent", "description": "..."}},
   {{"subtask": "...", "agent": "cdsapi_download_agent", "description": "..."}},
-  {{"subtask": "...", "agent": "programming_agent", "description": "..."}}
+  {{"subtask": "...", "agent": "programming_agent", "description": "..."}},
   {{"subtask": "...", "agent": "visualization_agent", "description": "..."}}  # Final report generation
 ]
 """

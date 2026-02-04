@@ -1,0 +1,3 @@
+![alt text](image.png)
+
+- This map shows drought categories across the United States as of October 1, 2024, based on SPI (Standardized Precipitation Index) climatology from 1995 to 2024. Severe to extreme drought conditions (D3-D4) are widespread, particularly in the central and southern plains, the Midwest, and parts of the Southeast. Moderate drought (D1-D2) covers large portions of the western U.S., as well as the Northeast and Mid-Atlantic regions. Minimal or no drought is observed in smaller areas across the country, though drought is more prevalent overall.

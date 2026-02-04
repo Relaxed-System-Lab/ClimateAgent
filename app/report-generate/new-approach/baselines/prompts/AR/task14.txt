@@ -1,0 +1,131 @@
+## Task Description (v52): Reference-Plot-Style Atmospheric River (AR) Detection & Weekly Frequency Map
+
+This task is to create a Python-based workflow that identifies Atmospheric Rivers (ARs) from ERA5 reanalysis data, calculates their weekly frequency over a specific period, and generates a summary map and report. The workflow should be implemented as a series of modular, executable Python scripts, guided by a central configuration file.
+
+The final output will consist of several data files, a final frequency map (`image.png`), and a markdown report (`report.md`) summarizing the findings. The implementation should precisely follow the methods, parameters, and file structures detailed below.
+
+---
+### 0. Project Setup and Configuration
+
+Create a main script (`setup_config_and_dirs.py`) that establishes the necessary directory structure and generates a configuration file (`code_output/config.py`).
+
+**Directory Structure:**
+The script should create the following directories if they do not exist. All paths are relative to the task's root output directory.
+- `code_output/`
+- `code_output/outputs_ar_freq/`
+- `code_output/outputs_ar_freq/ivt/`
+- `code_output/outputs_ar_freq/ar_pathways/`
+- `code_output/outputs_ar_freq/ar_traj/`
+- `code_output/outputs_ar_freq/ar_parameters/`
+- `code_output/outputs_ar_freq/debug/`
+- `data/era5_raw/`
+
+**Configuration File (`code_output/config.py`):**
+This file will store all key parameters for the workflow. It should be a Python file containing the following constants:
+
+```python
+# code_output/config.py
+from pathlib import Path
+
+DATE_RANGE = ('2022-12-19', '2022-12-25') # Inclusive
+PRESSURE_LEVELS_HPA = [1000,925,850,700,500,300,200]
+G = 9.80665
+# East Asia subset for weekly map
+DOMAIN = {'lat_min':20.0,'lat_max':45.0,'lon_min':110.0,'lon_max':150.0}
+# Path to user-provided threshold data
+THRESH_DIR = Path('../../../../experiments/user_provided_data/observed_IVT_thres')
+# Paths for data I/O
+RAW_MET_DIR = Path('data/era5_raw')
+IVT_DIR = Path('code_output/outputs_ar_freq/ivt')
+PATHWAY_ROOT = Path('code_output/outputs_ar_freq/ar_pathways')
+TRAJ_ROOT = Path('code_output/outputs_ar_freq/ar_traj')
+PARA_ROOT = Path('code_output/outputs_ar_freq/ar_parameters')
+FREQ_DIR = Path('code_output/outputs_ar_freq')
+DEBUG_DIR = Path('code_output/outputs_ar_freq/debug')
+METADATA_FILE = FREQ_DIR / 'run_metadata.json'
+# Detection constants
+LEN_THRES = 10
+MAX_GROWTH_ITERS = 10000
+N_PATH_MAX = 200
+LAT_BAND_LIMIT = 80
+NN_RATIO_LIST = [0.3,0.1,0.2,0.4,0.5]
+SENTINEL_SUPPRESS = -999
+COMPRESSION = {'zlib': True, 'complevel': 4}
+```
+
+---
+### 1. Data Acquisition (`download_script.py`)
+
+Create a script to download the required ERA5 data using the `cdsapi`.
+
+- **Dataset**: `reanalysis-era5-pressure-levels`
+- **Parameters**:
+    - `product_type`: `reanalysis`
+    - `variable`: `specific_humidity`, `u_component_of_wind`, `v_component_of_wind`
+    - `year`: `2022`
+    - `month`: `12`
+    - `day`: `19` through `25`
+    - `time`: `00:00`
+    - `pressure_level`: `1000`, `925`, `850`, `700`, `500`, `300`, `200`
+    - `format`: `grib`
+- **Output File**: Save the downloaded data to `data/era5_raw/era5_pl_uvq_20221219-20221225_0000.grib`.
+- **Documentation**: Create a `README.md` in the `data/era5_raw` directory describing the downloaded file.
+
+---
+### 2. IVT Computation (Daily) (`compute_ivt.py`)
+
+This script processes the raw GRIB data to compute daily Integrated Vapor Transport (IVT).
+
+**Workflow for each day in `DATE_RANGE`:**
+1.  **Load Data**: Read the specific humidity (`q`), u-wind (`u`), and v-wind (`v`) data for the specific day and time (`00:00 UTC`) from the GRIB file. Use `cfgrib` with `indexpath=''` for in-memory indexing.
+2.  **Regrid**: Interpolate the data from its native ~0.25° grid to a regular 1.5° x 1.5° global grid.
+3.  **Compute IVT**: Calculate IVT using a trapezoidal integration over pressure levels.
+4.  **Save Output**: Save the resulting 2D IVT field to a NetCDF file in the `IVT_DIR`, named `ivt_YYYY-MM-DD.nc`.
+
+---
+### 3. AR Pathway Detection (Daily) (`detect_ar_pathways.py`)
+
+This script identifies AR pathways from the daily IVT fields.
+
+**Workflow for each day in `DATE_RANGE`:**
+1.  **Load IVT**: Open the daily IVT file.
+2.  **Load Threshold**: Load the monthly threshold file for December (`IVT_dual_thres_1999-2018_12.nc`) and regrid it to the 1.5° IVT grid.
+3.  **Coordinate Transform**: Apply a "half-swap" rotation to both IVT and threshold fields to convert longitude from 0-360 to -180-180.
+4.  **Compute Anomaly**: Calculate `A = IVT - IVT_dual_thres`.
+5.  **Extract Pathways**: Use seeding, staged BFS growth, and filtering (`LEN_THRES`, `N_PATH_MAX`) to identify pathways.
+6.  **Save Outputs**: Save the daily results into date-structured subdirectories (`YYYY/MM/DD/`) within `PATHWAY_ROOT`, `TRAJ_ROOT`, and `PARA_ROOT`.
+
+---
+### 4. Weekly Frequency Aggregation and Visualization (`visualize_frequency.py`)
+
+This script aggregates the daily results into a weekly frequency map.
+
+1.  **Aggregate Presence**: Sum the daily binary presence fields from all pathway files in the date range.
+2.  **Subset Domain**: Subset the aggregated frequency data to the East Asia `DOMAIN`.
+3.  **Save Frequency Data**: Save the subsetted data to `code_output/outputs_ar_freq/ar_freq_2022-12-19_2022-12-25.nc`.
+4.  **Generate Plot**:
+    - Create a plot (`image.png`) of the subsetted frequency data.
+    - **Projection**: `ccrs.PlateCarree()`
+    - **Extent**: `[110, 150, 20, 45]`
+    - **Features**: Add land and coastlines.
+    - **Colormap and Levels**:
+      - Levels: `[0.1, 0.5, 0.9, 1.3, 1.7, 2.1, 2.5, 2.9, 3.3]`
+      - Set color for values below the first level to white (`#FFFFFF`).
+    - **Labels**: Add a title, date subtitle, and a colorbar labeled "AR days / week".
+
+---
+### 5. Report Generation (`report.md`)
+After generating the `image.png`, create a `report.md` file to summarize the findings. The report must exactly match the content and formatting of the reference report provided below.
+
+```markdown
+![alt text](image.png)
+
+This is the AR frequency map from ERA5 reanalysis data for the period of 2022-12-19 to 2022-12-25 in the East Asian region. From this reanalysis figure, the following spatial patterns can be observed:
+
+- **Japanese archipelago** displays predominantly white to light blue colors with AR frequency of 0.1-0.9 days/week across most of the main islands, indicating low AR activity during this period.
+- **Korean Peninsula** shows white to light blue areas with AR frequency around 0.1-0.5 days/week, representing very low to minimal AR levels.
+- **Eastern China coastal region** exhibits white to light blue colors with AR frequency of 0.1-0.9 days/week, indicating minimal to low level AR activity along the mainland coast.
+- **Northwestern Pacific Ocean** features intense AR activity concentrated in the subtropical region:
+    - Well-defined AR corridor extending eastward across the Pacific
+- **Southern oceanic regions** (around 25-30°N) show the highest activity with green to red patterns (1.7-3.3 days/week), representing the primary AR development and intensification zone.
+```

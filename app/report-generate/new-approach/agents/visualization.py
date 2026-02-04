@@ -55,7 +55,7 @@ class LLMVisualizationAgent(BaseAgent):
             os.makedirs(self.code_dir, exist_ok=True)
         load_dotenv()
         openai.api_key = os.getenv("OPENAI_API_KEY")
-        self.model = "o4-mini"
+        self.model = "gpt-5" #"o4-mini"
 
     def log(self, msg, output_dir=None):
         log_dir = self.log_dir if hasattr(self, 'log_dir') else (os.path.join(output_dir, 'log') if output_dir else None)
@@ -102,6 +102,7 @@ class LLMVisualizationAgent(BaseAgent):
                 "- For every output file, create or update a README.md in its directory describing the outputs.\n"
                 "- The final output must be a Markdown report named final_report.md in code_output/, containing all relevant analysis and images.\n\n"
                 "- IMPORTANT: All user-provided data (files or directories) must be loaded from the directory experiments/user_provided_data/. If the user specifies a file or directory, always assume it is located under experiments/user_provided_data/ and use the relative path from there.\n\n"
+                "- IMPORTANT: Return only the Python code, with all explanations and context provided through code comments. Do NOT include any narrative, markdown, or code block markers (no triple backticks) outside the code. The output must be a valid, directly runnable Python script.\n\n"
                 f"Subtask to execute (Subtask Index: {subtask_idx}):\n{subtask}\n\n"
                 f"Main Task:\n{main_task}\n\n"
                 "Context:\n"
@@ -125,8 +126,17 @@ class LLMVisualizationAgent(BaseAgent):
             candidates = []
             for idx, choice in enumerate(response.choices):
                 code = choice.message.content
+                # Strip markdown code block markers and any non-Python preamble
                 if code.strip().startswith('```python'):
                     code = code.strip().split('```python')[1].split('```')[0]
+                elif code.strip().startswith('```'):
+                    code = code.strip().split('```')[1].split('```')[0]
+                # Remove any leading markdown or text before the first 'import' or 'def' or shebang
+                lines = code.splitlines()
+                for i, line in enumerate(lines):
+                    if line.strip().startswith(('import ', 'def ', '#!', 'from ')):
+                        code = '\n'.join(lines[i:])
+                        break
                 code_file = os.path.join(self.code_dir, f"subtask_{subtask_idx}_{self._short_hash(subtask)}_viz_cand{idx}.py")
                 with open(code_file, 'w', encoding='utf-8') as f:
                     f.write(code)

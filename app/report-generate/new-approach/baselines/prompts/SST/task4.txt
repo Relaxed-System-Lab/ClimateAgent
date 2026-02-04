@@ -1,0 +1,107 @@
+ENSO Sea Surface Temperature (SST) Analysis Task
+================================================
+
+Objective
+---------
+Write a scientific analysis of weekly sea surface temperature (SST) and SST anomalies in the tropical Pacific for a selected week (March 29–April 5, 2008). You will process NOAA OISST v2.1 data for the specified week, generate a high-quality two-panel map, and write a concise summary report describing the results.
+
+Your implementation must closely follow the structure and workflow described below.
+
+------------------------------------------------
+
+Key Requirements
+================
+
+Data Source and Input
+---------------------
+- Dataset: NOAA OISST v2.1 (AVHRR-only), https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/<YYYYMM>/oisst-avhrr-v02r01.<YYYYMMDD>.nc
+- Variables:
+    - sst (absolute sea surface temperature, °C)
+    - anom (SST anomaly, °C; deviation from 1971–2000 climatology)
+- Spatial Domain:
+    - Latitude: –30° to +30°
+    - Longitude: 120°E to 290°E (Pacific basin, crossing the dateline)
+- Temporal Domain:
+    - March 29–April 5, 2008 (centered on April 1, 2008)
+- Data Handling:
+    - Download each daily NetCDF file for every day in the selected week to a local `data/` directory. If a file already exists locally, skip downloading it.
+    - Use the native OISST grid for all processing and outputs.
+    - After downloading, open and process data from these local files, not directly from remote URLs.
+    - Organize raw daily NetCDF files in a `data/` directory and save processed outputs (e.g., figures, combined NetCDF) in a separate output directory.
+
+------------------------------------------------
+
+SST and Anomaly Analysis
+------------------------
+- Compute the weekly mean for both sst and anom over the selected week.
+- If the data contains a vertical dimension, always select the surface layer.
+- Ensure correct longitude handling (e.g., 0–360 or –180–180 as needed).
+
+------------------------------------------------
+
+Code Implementation
+-------------------
+- Use modular functions for data download, processing, and visualization.
+- Implement separate, clearly documented functions for:
+    - Downloading daily data files
+    - Processing (combining, averaging, subsetting) data
+    - Visualization (plotting maps)
+- The main script should automate the full workflow for the specified period and region.
+- Use xarray for NetCDF, matplotlib and cartopy for plotting.
+- Organize code clearly and include comments explaining your workflow.
+- Print clear warnings if a file cannot be downloaded or if required variables are missing. Continue processing remaining files if some days are missing.
+- Document any deviations from this workflow.
+
+------------------------------------------------
+
+Visualization
+-------------
+- Create a two-panel map:
+    - Top panel: Weekly mean absolute SST (°C)
+    - Bottom panel: Weekly mean SST anomaly (°C)
+- Plotting details:
+    - SST panel:
+        - Contour levels: 18°C to 32°C (1°C steps)
+        - Use a sequential color map that transitions from blue (cool) through yellow/orange/red (warm), e.g., a custom colormap or matplotlib’s 'turbo' or 'Spectral' with blue at the low end and red at the high end.
+        - Add a labeled colorbar: "SST (°C)"
+    - Anomaly panel:
+        - Contour levels: –4, –3, –2, –1, –0.5, 0.5, 1, 2, 3, 4°C
+        - Use a diverging color map with blue for negative anomalies, white near zero, and yellow/orange/red for positive anomalies (e.g., a custom colormap or matplotlib’s 'RdBu_r' or 'coolwarm', centered at zero).
+        - Add a labeled colorbar: "SST Anomalies (°C)"
+    - Use PlateCarree projection with central_longitude = -155.
+    - Overlay coastlines and land in gray (e.g., facecolor="lightgray").
+    - Add latitude and longitude gridlines and labels.
+    - Draw the equator (0° latitude) and the 180° meridian as bold black lines.
+    - Set the map extent to longitude 120°E–290°E and latitude –30° to +30°.
+    - Title each panel with the week and variable (e.g., "Weekly SST (2008-04-01)").
+    - Ensure all plot elements are clear and legible: adjust figure size, font size, and set DPI to at least 300 for publication-quality output.
+    - Save the figure as a high-resolution PNG file.
+
+------------------------------------------------
+
+Summary Report
+--------------
+- Write a concise report (250–400 words) including:
+    - Description of spatial patterns of weekly mean SST and anomalies
+    - Identification of ENSO features (e.g., eastward shift of warm water, positive anomalies)
+    - Discussion of magnitude and extent of positive/negative anomalies
+    - Reference to your generated figure
+    - Brief summary of data source, methods, and time period
+
+------------------------------------------------
+
+Troubleshooting & Quality Control
+---------------------------------
+- Confirm color scales and map region match specifications.
+- Ensure weekly mean includes only the selected week.
+- Check region extent, axis labels, and map clarity.
+- Increase DPI or adjust layout if the map is pixelated or unclear.
+- Consult documentation for requests, xarray, matplotlib, and cartopy if needed.
+
+------------------------------------------------
+
+Deliverables
+============
+- Well-documented Python code (single .py script or Jupyter notebook) following the above requirements
+- High-quality two-panel figure (.png)
+- Written summary report (.md)

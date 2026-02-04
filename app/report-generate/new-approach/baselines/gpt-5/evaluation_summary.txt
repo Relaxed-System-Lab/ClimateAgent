@@ -1,0 +1,28 @@
+
+=== GPT-5 Baseline Evaluation Summary ===
+
+Total Tasks Evaluated: 1
+Tasks with Reports: 1
+
+== Scores ==
+Average Task Score: 6.15/10 (n=1)
+Average Code Quality: 8.80/10 (n=1)
+Average Report Quality: 3.50/10 (n=1)
+
+== Performance Metrics ==
+Average Execution Rate: 100.0%
+Average Generation Success Rate: 100.0%
+
+== Cost Analysis ==
+Total API Cost: $1.2673
+Total Tokens Used: 22,716
+Average Cost per Task: $1.2673
+
+== Individual Task Results ==
+
+Task: HW_task1_20250824_005800
+  Task Score: 6.2/10
+  Code Quality: 8.8/10
+  Report Quality: 3.5/10
+  Report Generated: Yes
+  API Cost: $1.2673

@@ -1,0 +1,3 @@
+![alt text](image.png)
+
+- This map shows drought categories across the United States as of February 1, 2025, based on SPI (Standardized Precipitation Index) climatology from 1995 to 2024. Severe drought conditions (D3) are most notable in the southern plains, parts of Texas, and the northern Midwest. Moderate drought (D1-D2) is widespread across the western and central U.S., with some areas in the Northeast also affected. The southeastern U.S. and parts of the Midwest show minimal or no drought conditions.

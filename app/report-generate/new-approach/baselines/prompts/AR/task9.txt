@@ -1,0 +1,64 @@
+## Task Description: AR Frequency Report Generator
+
+### Overview
+Create a Python script that automatically generates a markdown report analyzing Atmospheric River (AR) frequency plots. The script should take an AR frequency map image as input and produce a structured markdown report with embedded image and textual analysis.
+
+### Input
+- `../../../../experiments/user_provided_data/ar_tasks/ar_9.png`: AR frequency plot showing spatial distribution of AR activity (days/week) over a specific region and time period
+
+### Output
+- `report.md`: Markdown file containing the input image and detailed textual analysis of AR patterns
+
+### Requirements
+
+#### 1. Image Processing & Analysis
+- Load and examine the input image to extract key information
+- Identify the plot type, color scale, and geographic extent
+- Extract metadata from plot titles/labels (initialization date, validity period, region)
+- Analyze color patterns to identify high/low activity regions
+
+#### 2. Pattern Recognition
+The script should identify and analyze:
+- **High activity zones** (red/orange areas, typically 2.5-3.3 days/week)
+- **Moderate activity zones** (green/yellow areas, typically 1.5-2.5 days/week)  
+- **Low activity zones** (blue areas, typically 0.1-1.0 days/week)
+- **Geographic patterns** by region (e.g., coastal vs inland, latitudinal bands)
+
+#### 3. Report Generation
+Create a markdown report with the following structure:
+
+**Header Section:**
+- Embed the input image using markdown syntax
+- Opening sentence describing what the map shows, validity period, data source, and region
+
+**Analysis Section:**
+- Bulleted list describing main spatial patterns
+- Regional breakdown focusing on:
+  - Areas of highest AR activity (with frequency ranges)
+  - Areas of moderate activity 
+  - Areas of minimal activity
+  - Notable geographic features or patterns
+
+#### 4. Text Analysis Framework
+Follow this analytical approach:
+- Quantify frequency ranges for different regions
+- Provide qualitative interpretations (e.g., "indicating higher/lower activity levels")
+- Focus on climatologically significant patterns
+- Use consistent terminology for frequency ranges
+
+#### 5. Output Format
+The generated `report.md` should match the structure of the provided example:
+- Image embedding: `![alt text](image.png)`
+- Descriptive opening paragraph
+- Structured bullet points for regional analysis
+- Consistent formatting and terminology
+
+#### 6. Error Handling
+- Validate input image exists and is readable
+- Handle cases where image metadata cannot be extracted
+- Provide fallback analysis if automated pattern detection fails
+- Generate basic report structure even with limited information
+
+### Example Usage
+```bash
+python generate_report.py --input image.png --output report.md

@@ -1,1 +1,0 @@
-Produce a figure which shows maps of mean sea surface temperature (SST) forecast bias (model minus reference) in two seasonal periods (JJA from May 1st, 2025 starts and DJF from November, 2024 starts), using ECMWF hindcasts and reference data. The maps must use a diverging color scale with contour intervals of 0.4°C and global SST data.

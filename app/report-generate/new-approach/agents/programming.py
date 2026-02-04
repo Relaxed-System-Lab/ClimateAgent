@@ -32,13 +32,41 @@ class LLMProgrammingAgent(BaseAgent):
         self.logger = get_agent_logger("LLMProgrammingAgent", self.log_dir, "programming_agent.log")
         load_dotenv()
         openai.api_key = os.getenv("OPENAI_API_KEY")
-        self.model = "o4-mini"
+        self.model = "gpt-5" # "o4-mini"
         self.debug_mode = debug_mode
 
     def resolve_user_data_path(self, relative_path):
         base_dir = os.path.join(os.path.dirname(__file__), "..", "experiments")
         user_data_dir = os.path.join(base_dir, "user_provided_data")
         return os.path.abspath(os.path.join(user_data_dir, os.path.normpath(relative_path)))
+
+    def llm_validate_code(self, code, main_task, subtask):
+        """
+        Use LLM to validate if the code achieves the main task and subtask goal.
+        Returns (is_valid, feedback).
+        """
+        prompt = (
+            "You are an expert code reviewer. Given the following main task, subtask, and Python code, "
+            "determine if the code fully achieves the intended goal. "
+            "If it does, respond ONLY with 'VALID'. If not, respond with 'INVALID' and provide specific feedback on what is missing or needs improvement.\n"
+            "Main task:\n" + main_task + "\n"
+            "Subtask:\n" + str(subtask) + "\n"
+            "Python code:\n" + code + "\n"
+            "Respond with either 'VALID' or 'INVALID: <feedback>'."
+        )
+        response = openai.chat.completions.create(
+            model=self.model,
+            messages=[{"role": "user", "content": prompt}]
+        )
+        content = response.choices[0].message.content.strip()
+        if content.startswith("VALID"):
+            return True, None
+        elif content.startswith("INVALID"):
+            feedback = content[len("INVALID"):].lstrip(": ")
+            return False, feedback
+        else:
+            # Fallback: treat as invalid with generic feedback
+            return False, "LLM response unclear: " + content
 
     def run(self, main_task, subtask, subtask_idx, debug_mode=False, error_message=None, previous_code=None, n_candidates=4):
         logs = []
@@ -90,9 +118,57 @@ class LLMProgrammingAgent(BaseAgent):
                 logs.append("ERROR: All code candidates failed syntax check.")
                 return {"status": "error", "error": "All code candidates failed syntax check.", "logs": logs}
             # LLM-rank candidates
-            ranked_candidates = self.llm_rank_candidates(valid_candidates, main_task, subtask, subtask_idx)
+            candidates = self.llm_rank_candidates(candidates, main_task, subtask, subtask_idx)
+            # Ensure we use 'candidates' consistently, not 'ranked_candidates'
+            if not candidates or not isinstance(candidates, list) or not candidates[0].get('code'):
+                logs.append("No valid code candidates after ranking.")
+                return {
+                    "status": "error",
+                    "error": "No valid code candidates after ranking.",
+                    "logs": logs
+                }
+            best_candidate = candidates[0]
+            code = best_candidate['code']
+            max_goal_validation_attempts = 3
+            for attempt in range(max_goal_validation_attempts):
+                if code is None or not isinstance(code, str) or not code.strip():
+                    logs.append("No valid code generated in goal validation loop.")
+                    return {
+                        "status": "error",
+                        "error": "No valid code generated in goal validation loop.",
+                        "logs": logs
+                    }
+                is_valid, feedback = self.llm_validate_code(code, main_task, subtask)
+                if is_valid:
+                    break
+                else:
+                    logs.append(f"LLM validation feedback: {feedback}")
+                    # Regenerate/polish code with feedback
+                    prompt = self._build_prompt(
+                        main_task, subtask, previous_codes=None, dir_tree=None, readme_summary=None,
+                        debug_mode=True, error_message=feedback, subtask_idx=subtask_idx, previous_code=code
+                    )
+                    response = openai.chat.completions.create(
+                        model=self.model,
+                        messages=[{"role": "user", "content": prompt}]
+                    )
+                    code = response.choices[0].message.content if response.choices and response.choices[0].message.content else None
+            else:
+                logs.append("Code did not pass LLM goal validation after multiple attempts.")
+                return {
+                    "status": "error",
+                    "error": "Code did not pass LLM goal validation.",
+                    "logs": logs
+                }
+            if code is None or not isinstance(code, str) or not code.strip():
+                logs.append("No valid code after LLM validation loop.")
+                return {
+                    "status": "error",
+                    "error": "No valid code after LLM validation loop.",
+                    "logs": logs
+                }
             # Try to run each candidate in order, stop at first success
-            for cand in ranked_candidates:
+            for cand in candidates:
                 debug_attempts = 0
                 max_debug_attempts = 5
                 last_error = None
@@ -101,7 +177,7 @@ class LLMProgrammingAgent(BaseAgent):
                         import subprocess
                         result = subprocess.run([
                             'python', cand["code_path"]
-                        ], cwd=self.output_dir, capture_output=True, text=True, timeout=120)
+                        ], cwd=self.output_dir, capture_output=True, text=True, timeout=240)
                         if result.returncode == 0:
                             self.log(f"subtask_{subtask_idx}_{cand['subtask_hash']}", f"Execution succeeded. Output: {result.stdout}")
                             logs.append(f"Candidate {cand['subtask_hash']} succeeded. Output: {result.stdout}")
@@ -219,6 +295,7 @@ class LLMProgrammingAgent(BaseAgent):
             "- IMPORTANT: For every output file (such as figures, plots, CSVs, etc.) generated in code_output or any output directory, also create or update a readme.md file in that directory describing the outputs.\n"
             "- IMPORTANT: All user-provided data (files or directories) must be loaded from the directory '../user_provided_data/'. If the user specifies a file or directory, always assume it is located under '../user_provided_data/' and use the relative path from the task root. Do NOT use 'experiments/user_provided_data/'.\n"
             "- Plotting Tip: Always place your colorbar or legend outside the main plot area using the fig.colorbar() method or by adjusting the legend’s position with bbox_to_anchor. Avoid the default positions which can overlap your plots. Use tight_layout or constrained_layout to help with spacing.\n"
+            "- FILE SYSTEM CONVENTION: All outputs created by this programming agent (including processed data, intermediate results, and analysis outputs) MUST be saved in the 'code_output/' directory under the current task root. NEVER write any files to the 'data/' directory. Only download agents are allowed to write to 'data/'.\n"
         )
         prompt = f"""
 {system_prompt}
