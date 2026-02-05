@@ -14,6 +14,7 @@ This project provides a set of evaluation scripts to assess the quality of syste
 ### `evaluate_system.py`
 - **Purpose:** Core evaluation engine. Evaluates both code and report quality for a single task or a batch of tasks.
 - **Usage:**
+	- cd: `cd app/report-generate/new-approach/eval_scripts`
 	- Single task: `python evaluate_system.py --task_dir experiments/task_XYZ`
 	- Batch: `python evaluate_system.py --task_dirs experiments/task_1 experiments/task_2 ...`
 - **Outputs:** JSON and summary text files with detailed scores and metrics.

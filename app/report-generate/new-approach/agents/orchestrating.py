@@ -72,7 +72,7 @@ class OrchestratingAgent(BaseAgent):
         user_data_dir = os.path.join(base_dir, "user_provided_data")
         return os.path.abspath(os.path.join(user_data_dir, os.path.normpath(relative_path)))
 
-    def run(self, main_task, start_from_idx=0, task_dir=None):
+    def run(self, main_task, start_from_idx=0, task_dir=None, no_context=False):
         # Ensure task_dir is absolute
         if task_dir is not None:
             task_dir = os.path.abspath(task_dir)
@@ -116,6 +116,7 @@ class OrchestratingAgent(BaseAgent):
                 if isinstance(st, dict):
                     token_usage_tracker.set_subtask_metadata(i + 1, description=st.get("description"), agent=st.get("agent"))
 
+        use_context = not bool(no_context)
         try:
             # 1. Planning (only if new run)
             if not context.get("subtasks"):
@@ -238,6 +239,7 @@ class OrchestratingAgent(BaseAgent):
                             error_message=error_trace,
                             previous_code=previous_code,
                             orchestrator_attempt=retrial + 1,
+                            use_context=use_context,
                         )
                     elif role == "visualization_agent":
                         visualization_agent = LLMVisualizationAgent(output_dir=task_dir, token_usage_tracker=token_usage_tracker)
@@ -245,10 +247,11 @@ class OrchestratingAgent(BaseAgent):
                             main_task=main_task,
                             subtask=subtask["description"],
                             subtask_idx=idx+1,
-                            previous_subtasks=context["subtasks"][:idx],
-                            relevant_codes=[context["codes"].get(str(i), "") for i in range(idx)],
+                            previous_subtasks=context["subtasks"][:idx] if use_context else [],
+                            relevant_codes=[context["codes"].get(str(i), "") for i in range(idx)] if use_context else [],
                             output_dir=task_dir,
                             orchestrator_attempt=retrial + 1,
+                            use_context=use_context,
                         )
                     else:
                         self.log(f"Unknown agent: {role}")

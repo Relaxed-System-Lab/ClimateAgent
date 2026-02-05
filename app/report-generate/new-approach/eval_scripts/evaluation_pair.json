@@ -1,0 +1,47 @@
+[
+  {
+    "task_name": "DR/task1",
+    "system_generated_answer": "../task_DR_1/code_output/final_report.md",
+    "golden_answer": "../experiments_reference/task_DR_1/report.md"
+  },
+  {
+    "task_name": "DR/task1",
+    "system_generated_answer": "../task_DR_1_no_context/code_output/final_report.md",
+    "golden_answer": "../experiments_reference/task_DR_1/report.md"
+  },
+    {
+    "task_name": "DR/task2",
+    "system_generated_answer": "../task_DR_2_no_context/code_output/final_report.md",
+    "golden_answer": "../experiments_reference/task_DR_2/report.md"
+  },
+  {
+    "task_name": "EP/task1",
+    "system_generated_answer": "../task_EP_1_no_context/code_output/final_report.md",
+    "golden_answer": "../experiments_reference/task_EP_1/report.md"
+  },
+  {
+    "task_name": "EP/task1",
+    "system_generated_answer": "../task_EP_1_no_context/code_output/final_report.md",
+    "golden_answer": "../experiments_reference/task_EP_1/report.md"
+  },
+  {
+    "task_name": "HW/task1",
+    "system_generated_answer": "../task_HW_1_no_context/code_output/final_report.md",
+    "golden_answer": "../experiments_reference/task_HW_1/report.md"
+  },
+  {
+    "task_name": "AR/task1",
+    "system_generated_answer": "../task_AR_1_no_context/code_output/final_report.md",
+    "golden_answer": "../experiments_reference/task_AR_1/report.md"
+  },
+  {
+    "task_name": "SST/task1",
+    "system_generated_answer": "../task_SST_1_no_context/code_output/final_report.md",
+    "golden_answer": "../experiments_reference/task_SST_1/report.md"
+  },
+  {
+    "task_name": "TC/task1",
+    "system_generated_answer": "../task_TC_1_no_context/code_output/final_report.md",
+    "golden_answer": "../experiments_reference/task_TC_1/report.md"
+  }
+]

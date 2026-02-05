@@ -89,6 +89,7 @@ class LLMProgrammingAgent(BaseAgent):
         n_candidates=4,
         *,
         orchestrator_attempt: int = 1,
+        use_context: bool = True,
     ):
         logs = []
         # If subtask is a dict and has input_path, normalize it
@@ -100,15 +101,20 @@ class LLMProgrammingAgent(BaseAgent):
                 logs.append(f"ERROR: User-provided data not found: {resolved_path}")
                 return {"status": "error", "error": f"User-provided data not found: {resolved_path}", "logs": logs}
         try:
-            previous_codes = {}
-            code_dir = self.code_dir
-            for fname in os.listdir(code_dir):
-                if fname.endswith('.py') and fname.startswith('subtask_'):
-                    fpath = os.path.join(code_dir, fname)
-                    with open(fpath, 'r', encoding='utf-8') as f:
-                        previous_codes[fname] = '```' + f.read() + '```'
-            all_readmes = self._gather_all_readmes(self.output_dir)
-            dir_tree = get_directory_tree(self.output_dir)
+            if use_context:
+                previous_codes = {}
+                code_dir = self.code_dir
+                for fname in os.listdir(code_dir):
+                    if fname.endswith('.py') and fname.startswith('subtask_'):
+                        fpath = os.path.join(code_dir, fname)
+                        with open(fpath, 'r', encoding='utf-8') as f:
+                            previous_codes[fname] = '```' + f.read() + '```'
+                all_readmes = self._gather_all_readmes(self.output_dir)
+                dir_tree = get_directory_tree(self.output_dir)
+            else:
+                previous_codes = None
+                all_readmes = None
+                dir_tree = None
 
             # --- Refactored: Generate multiple code candidates in a single LLM call using n parameter ---
             prompt = self._build_prompt(main_task, subtask, previous_codes, dir_tree, all_readmes, debug_mode, error_message, subtask_idx=subtask_idx, previous_code=previous_code)
@@ -370,13 +376,14 @@ README.md summary:
 {readme_summary}
 """
         if debug_mode:
+            previous_codes_dict = previous_codes or {}
             prev_code_key = None
             if subtask_idx is not None:
-                for k in previous_codes:
+                for k in previous_codes_dict:
                     if k.startswith(f"subtask_{subtask_idx}_"):
                         prev_code_key = k
                         break
-            prev_code = previous_code or (previous_codes.get(prev_code_key) if prev_code_key else None)
+            prev_code = previous_code or (previous_codes_dict.get(prev_code_key) if prev_code_key else None)
             prompt += f"\nThis is a debug run. The previous code for this subtask failed with the following error message:\n{error_message}\n"
             if prev_code:
                 prompt += f"Here is the previous code that failed:\n```python\n{prev_code}\n```\n"

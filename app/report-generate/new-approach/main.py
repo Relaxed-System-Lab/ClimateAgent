@@ -9,6 +9,7 @@ Usage example:
 Optional arguments:
     --start_from_idx: Subtask index to start from (default: 0)
     --task_dir: Resume from an existing task directory
+    --no-context / --no--context: Disable passing task context into LLM prompts (for ablation studies)
 """
 import argparse
 import os
@@ -21,6 +22,8 @@ def main():
     parser.add_argument('--prompt', type=str, required=True, help='Path to the prompt/task file (e.g., ./prompts/ar/task1.txt)')
     parser.add_argument('--start_from_idx', type=int, default=0, help='Subtask index to start from (default: 0)')
     parser.add_argument('--task_dir', type=str, default=None, help='Optional: existing task directory to resume')
+    parser.add_argument('--no-context', '--no--context', dest='no_context', action='store_true',
+                        help='Disable passing task context (previous subtasks/codes, directory tree, README summaries) into LLM prompts (for ablation).')
     args = parser.parse_args()
 
     # Read the prompt file
@@ -29,7 +32,12 @@ def main():
 
     # Run the orchestrating agent
     agent = OrchestratingAgent()
-    final_report_path = agent.run(main_task, start_from_idx=args.start_from_idx, task_dir=args.task_dir)
+    final_report_path = agent.run(
+        main_task,
+        start_from_idx=args.start_from_idx,
+        task_dir=args.task_dir,
+        no_context=args.no_context,
+    )
 
     if final_report_path:
         print(f"\nFinal report generated at: {final_report_path}")

@@ -86,6 +86,7 @@ class LLMVisualizationAgent(BaseAgent):
         n_candidates=4,
         *,
         orchestrator_attempt: int = 1,
+        use_context: bool = True,
     ):
         logs = []
         # If subtask is a dict and has input_path, normalize it
@@ -97,17 +98,26 @@ class LLMVisualizationAgent(BaseAgent):
                 logs.append(f"ERROR: User-provided data not found: {resolved_path}")
                 return {"status": "error", "error": f"User-provided data not found: {resolved_path}", "logs": logs}
         try:
-            # Gather all README.md files under output dir
-            all_readmes = gather_all_readmes(output_dir)
-            dir_tree = get_directory_tree(output_dir)
-            prev_code_dict = {}
-            code_dir = os.path.join(output_dir, 'code')
-            if os.path.exists(code_dir):
-                for fname in os.listdir(code_dir):
-                    if fname.endswith('.py') and fname.startswith('subtask_'):
-                        fpath = os.path.join(code_dir, fname)
-                        with open(fpath, 'r', encoding='utf-8') as f:
-                            prev_code_dict[fname] = '```' + f.read() + '```'
+            if not use_context:
+                previous_subtasks = []
+                relevant_codes = []
+
+            if use_context:
+                # Gather all README.md files under output dir
+                all_readmes = gather_all_readmes(output_dir)
+                dir_tree = get_directory_tree(output_dir)
+                prev_code_dict = {}
+                code_dir = os.path.join(output_dir, 'code')
+                if os.path.exists(code_dir):
+                    for fname in os.listdir(code_dir):
+                        if fname.endswith('.py') and fname.startswith('subtask_'):
+                            fpath = os.path.join(code_dir, fname)
+                            with open(fpath, 'r', encoding='utf-8') as f:
+                                prev_code_dict[fname] = '```' + f.read() + '```'
+            else:
+                all_readmes = ""
+                dir_tree = ""
+                prev_code_dict = {}
             # Compose prompt
             prompt = (
                 f"You are responsible for fully executing the following visualization/reporting subtask.\n"
