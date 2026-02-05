@@ -14,6 +14,7 @@ import datetime
 from .base import BaseAgent
 from .utils import format_available_params
 from .logger_utils import get_agent_logger
+from .token_usage import chat_completions_create
 
 # Model/Database to origin code mapping for S2S data sources
 MODEL_ORIGIN_MAPPING = {
@@ -35,7 +36,7 @@ MODEL_ORIGIN_MAPPING = {
 AVAILABLE_PARAMS_TEXT = format_available_params(PARAMS)
 
 class ECMWFDownloadAgent(BaseAgent):
-    def __init__(self, output_dir="./ecmwf_downloads", log_file="ecmwf_download_agent.log"):
+    def __init__(self, output_dir="./ecmwf_downloads", log_file="ecmwf_download_agent.log", token_usage_tracker=None):
         """
         Initialize the ECMWFDownloadAgent.
         Args:
@@ -51,6 +52,7 @@ class ECMWFDownloadAgent(BaseAgent):
         load_dotenv()
         openai.api_key = os.getenv("OPENAI_API_KEY")
         self.model = "o4-mini" # "gpt-4.1"
+        self.token_usage_tracker = token_usage_tracker
 
     def log(self, msg, level="info"):
         """
@@ -61,7 +63,7 @@ class ECMWFDownloadAgent(BaseAgent):
         print(msg)
         getattr(self.logger, level)(msg)
 
-    def _extract_param_info(self, task_description: str) -> dict:
+    def _extract_param_info(self, task_description: str, *, subtask_idx=None, orchestrator_attempt=None) -> dict:
         """
         Use LLM to extract parameter, model, type, and date info from the task description.
         Returns a dict or list of dicts with parameter extraction results.
@@ -89,9 +91,17 @@ IMPORTANT: Always use the correct 'origin' code for the requested model/database
 Task description:
 {task_description}
 """
-        response = openai.chat.completions.create(
+        response = chat_completions_create(
+            openai,
             model="gpt-4.1",
-            messages=[{"role": "user", "content": prompt}]
+            messages=[{"role": "user", "content": prompt}],
+            token_usage_tracker=self.token_usage_tracker,
+            token_usage_context={
+                "agent": "data_download_agent",
+                "subtask_idx": subtask_idx,
+                "attempt": orchestrator_attempt,
+                "stage": "extract_param_info",
+            },
         )
         content = response.choices[0].message.content
         print(content)
@@ -104,7 +114,7 @@ Task description:
             raise ValueError(f"Failed to parse LLM output as JSON: {e}\nLLM output: {content}")
         return param_info
 
-    def _extract_metadata(self, param_info, task_description=None, parallel=True) -> dict:
+    def _extract_metadata(self, param_info, task_description=None, parallel=True, *, subtask_idx=None, orchestrator_attempt=None) -> dict:
         """
         For each param dict, call extract_ecmwf_metadata.py functions and save metadata JSONs.
         Returns a list of metadata file paths. Parallelized for I/O-bound operations (Selenium, file I/O).
@@ -153,9 +163,17 @@ Task description:
 Available model version dates:
 {model_version_dates}
 """
-                    response = openai.chat.completions.create(
+                    response = chat_completions_create(
+                        openai,
                         model="gpt-4.1",
-                        messages=[{"role": "user", "content": llm_prompt}]
+                        messages=[{"role": "user", "content": llm_prompt}],
+                        token_usage_tracker=self.token_usage_tracker,
+                        token_usage_context={
+                            "agent": "data_download_agent",
+                            "subtask_idx": subtask_idx,
+                            "attempt": orchestrator_attempt,
+                            "stage": "select_model_version_date",
+                        },
                     )
                     self.log(f"LLM prompt for model version date selection:\n{llm_prompt}")
                     self.log(f"LLM response: {response.choices[0].message.content}")
@@ -227,7 +245,7 @@ Available model version dates:
             raise RuntimeError("All metadata extraction tasks failed. See log for details.")
         return all_paths
 
-    def _generate_code_with_llm(self, task_description, param_info, meta_jsons, n_samples=8):
+    def _generate_code_with_llm(self, task_description, param_info, meta_jsons, n_samples=8, *, subtask_idx=None, orchestrator_attempt=None):
         """
         Use LLM to generate multiple download code samples, providing the task, param info, and metadata paths.
         Returns a list of code samples (strings).
@@ -400,10 +418,18 @@ Return only the Python code, with all explanations and context provided through 
 """
         self.log(prompt)
         # Request n_samples completions from the LLM
-        response = openai.chat.completions.create(
+        response = chat_completions_create(
+            openai,
             model=self.model,
             messages=[{"role": "user", "content": prompt}],
             n=n_samples,
+            token_usage_tracker=self.token_usage_tracker,
+            token_usage_context={
+                "agent": "data_download_agent",
+                "subtask_idx": subtask_idx,
+                "attempt": orchestrator_attempt,
+                "stage": "generate_download_code",
+            },
             # temperature=0.8 # work only for gpt-4.1, not o4-mini
         )
         code_samples = []
@@ -423,7 +449,7 @@ Return only the Python code, with all explanations and context provided through 
     def _short_hash(self, text, length=8):
         return hashlib.sha256(text.encode('utf-8')).hexdigest()[:length]
 
-    def run(self, task_description: str, subtask_idx: int) -> dict:
+    def run(self, task_description: str, subtask_idx: int, *, orchestrator_attempt: int = 1) -> dict:
         """
         Multi-step robust workflow: extract params, fetch metadata, generate code with context.
         Now generates 10 code samples, validates each, and returns all syntax-valid samples for orchestrator to execute.
@@ -431,15 +457,31 @@ Return only the Python code, with all explanations and context provided through 
         logs = []
         try:
             self.log("Step 1: Parsing task description with LLM...")
-            param_info = self._extract_param_info(task_description)
+            param_info = self._extract_param_info(
+                task_description,
+                subtask_idx=subtask_idx,
+                orchestrator_attempt=orchestrator_attempt,
+            )
             self.log(f"Extracted param info: {param_info}")
 
             self.log("Step 2: Extracting ECMWF metadata...")
-            meta_jsons = self._extract_metadata(param_info, task_description)
+            meta_jsons = self._extract_metadata(
+                param_info,
+                task_description,
+                subtask_idx=subtask_idx,
+                orchestrator_attempt=orchestrator_attempt,
+            )
             self.log(f"Saved metadata: {meta_jsons}")
 
             self.log("Step 3: Generating 10 download code samples with LLM...")
-            code_samples = self._generate_code_with_llm(task_description, param_info, meta_jsons, n_samples=8)
+            code_samples = self._generate_code_with_llm(
+                task_description,
+                param_info,
+                meta_jsons,
+                n_samples=8,
+                subtask_idx=subtask_idx,
+                orchestrator_attempt=orchestrator_attempt,
+            )
             code_files = []
             validation_results = []
             valid_code_samples = []
@@ -511,4 +553,3 @@ Return only the Python code, with all explanations and context provided through 
                 for line in logs:
                     f.write(line + "\n")
             return self.enforce_protocol(result)
-

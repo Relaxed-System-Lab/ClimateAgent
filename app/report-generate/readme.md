@@ -1,4 +1,9 @@
-Sequence of program executions
+## How to Run
+
+Please check `app/report-generate/new-approach/readme.md` for the details of instructions on how to run the report generation pipeline.
+
+
+### Sequence of program executions (aborted)
 
  ```shell
  pip install -r requirements.txt # Setup (first time only)

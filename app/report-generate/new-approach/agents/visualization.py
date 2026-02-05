@@ -5,6 +5,7 @@ import hashlib
 import json
 import openai
 from dotenv import load_dotenv
+from .token_usage import chat_completions_create
 
 def get_directory_tree(root_dir):
     tree = []
@@ -46,7 +47,7 @@ class LLMVisualizationAgent(BaseAgent):
     Output:
         - Python code (str) that generates a Markdown report with requested plots/visualizations
     """
-    def __init__(self, output_dir=None):
+    def __init__(self, output_dir=None, token_usage_tracker=None):
         super().__init__()
         if output_dir is not None:
             self.log_dir = os.path.join(output_dir, 'log')
@@ -56,6 +57,7 @@ class LLMVisualizationAgent(BaseAgent):
         load_dotenv()
         openai.api_key = os.getenv("OPENAI_API_KEY")
         self.model = "gpt-5" #"o4-mini"
+        self.token_usage_tracker = token_usage_tracker
 
     def log(self, msg, output_dir=None):
         log_dir = self.log_dir if hasattr(self, 'log_dir') else (os.path.join(output_dir, 'log') if output_dir else None)
@@ -70,7 +72,21 @@ class LLMVisualizationAgent(BaseAgent):
         user_data_dir = os.path.join(base_dir, "user_provided_data")
         return os.path.abspath(os.path.join(user_data_dir, os.path.normpath(relative_path)))
 
-    def run(self, main_task, subtask, subtask_idx, previous_subtasks, relevant_codes, output_dir, debug_mode=False, error_message=None, previous_code=None, n_candidates=4):
+    def run(
+        self,
+        main_task,
+        subtask,
+        subtask_idx,
+        previous_subtasks,
+        relevant_codes,
+        output_dir,
+        debug_mode=False,
+        error_message=None,
+        previous_code=None,
+        n_candidates=4,
+        *,
+        orchestrator_attempt: int = 1,
+    ):
         logs = []
         # If subtask is a dict and has input_path, normalize it
         if isinstance(subtask, dict) and "input_path" in subtask:
@@ -118,10 +134,18 @@ class LLMVisualizationAgent(BaseAgent):
             )
             self.log(f"Prompt for subtask {subtask_idx}:\n{prompt}", output_dir)
             # --- Multiple candidate generation and debugging logic ---
-            response = openai.chat.completions.create(
+            response = chat_completions_create(
+                openai,
                 model=self.model,
                 messages=[{"role": "user", "content": prompt}],
-                n=n_candidates
+                n=n_candidates,
+                token_usage_tracker=self.token_usage_tracker,
+                token_usage_context={
+                    "agent": "visualization_agent",
+                    "subtask_idx": subtask_idx,
+                    "attempt": orchestrator_attempt,
+                    "stage": "generate_candidates",
+                },
             )
             candidates = []
             for idx, choice in enumerate(response.choices):
@@ -175,10 +199,18 @@ class LLMVisualizationAgent(BaseAgent):
                         debug_attempts += 1
                         if debug_attempts < max_debug_attempts:
                             debug_prompt = prompt + f"\nPrevious error for candidate {idx+1}:\n{last_error}\n"
-                            debug_response = openai.chat.completions.create(
+                            debug_response = chat_completions_create(
+                                openai,
                                 model=self.model,
                                 messages=[{"role": "user", "content": debug_prompt}],
-                                n=1
+                                n=1,
+                                token_usage_tracker=self.token_usage_tracker,
+                                token_usage_context={
+                                    "agent": "visualization_agent",
+                                    "subtask_idx": subtask_idx,
+                                    "attempt": orchestrator_attempt,
+                                    "stage": f"debug_regen_cand{idx}_attempt{debug_attempts}",
+                                },
                             )
                             new_code = debug_response.choices[0].message.content
                             if new_code.strip().startswith('```python'):

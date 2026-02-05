@@ -6,9 +6,10 @@ from dotenv import load_dotenv
 import openai
 from .base import BaseAgent
 from .logger_utils import get_agent_logger
+from .token_usage import chat_completions_create
 
 class CDSAPIDownloadAgent(BaseAgent):
-    def __init__(self, output_dir="./cdsapi_downloads", log_file="cdsapi_download_agent.log"):
+    def __init__(self, output_dir="./cdsapi_downloads", log_file="cdsapi_download_agent.log", token_usage_tracker=None):
         self.output_dir = output_dir
         os.makedirs(self.output_dir, exist_ok=True)
         self.log_dir = os.path.join(os.path.dirname(os.path.abspath(self.output_dir)), "log")
@@ -18,12 +19,13 @@ class CDSAPIDownloadAgent(BaseAgent):
         load_dotenv()
         openai.api_key = os.getenv("OPENAI_API_KEY")
         self.model = "o4-mini"
+        self.token_usage_tracker = token_usage_tracker
 
     def log(self, msg, level="info"):
         print(msg)
         getattr(self.logger, level)(msg)
 
-    def _generate_code_with_llm(self, task_description, metadata=None, n_samples=8):
+    def _generate_code_with_llm(self, task_description, metadata=None, n_samples=8, *, subtask_idx=None, orchestrator_attempt=None):
         """
         Use LLM to generate multiple download code samples, providing the task description and (optionally) extracted metadata.
         Returns a list of code samples (strings).
@@ -49,12 +51,20 @@ Task description:
 {metadata_str}
 
 Return only the Python code, with all explanations and context provided through code comments. Do not include any narrative or markdown outside the code block.
-"""
+        """
         self.log(prompt)
-        response = openai.chat.completions.create(
+        response = chat_completions_create(
+            openai,
             model=self.model,
             messages=[{"role": "user", "content": prompt}],
-            n=n_samples
+            n=n_samples,
+            token_usage_tracker=self.token_usage_tracker,
+            token_usage_context={
+                "agent": "cdsapi_download_agent",
+                "subtask_idx": subtask_idx,
+                "attempt": orchestrator_attempt,
+                "stage": "generate_code",
+            },
         )
         code_samples = []
         for choice in response.choices:
@@ -64,7 +74,7 @@ Return only the Python code, with all explanations and context provided through 
             code_samples.append(code)
         return code_samples
 
-    def _get_dataset_name_with_llm(self, task_description):
+    def _get_dataset_name_with_llm(self, task_description, *, subtask_idx=None, orchestrator_attempt=None):
         """
         Use LLM to determine the most appropriate CDS dataset name for the given task description,
         providing the list of available datasets for selection.
@@ -82,12 +92,20 @@ You are an expert in the Copernicus Data Store (CDS). Given the following task d
 - Only choose from the provided list. Do not invent new dataset names.
 - Do not include any explanation or extra text.
 
-Available datasets:\n{dataset_list_str}\n\nTask description:\n{task_description}
+        Available datasets:\n{dataset_list_str}\n\nTask description:\n{task_description}
 """
         self.log(f"LLM dataset name prompt: {prompt}")
-        response = openai.chat.completions.create(
+        response = chat_completions_create(
+            openai,
             model=self.model,
-            messages=[{"role": "user", "content": prompt}]
+            messages=[{"role": "user", "content": prompt}],
+            token_usage_tracker=self.token_usage_tracker,
+            token_usage_context={
+                "agent": "cdsapi_download_agent",
+                "subtask_idx": subtask_idx,
+                "attempt": orchestrator_attempt,
+                "stage": "get_dataset_name",
+            },
         )
         dataset_name = response.choices[0].message.content.strip()
         return dataset_name
@@ -170,7 +188,7 @@ Available datasets:\n{dataset_list_str}\n\nTask description:\n{task_description}
         self.log(f"Saved metadata JSON to {json_path}")
         return json_path
 
-    def run(self, task_description: str, subtask_idx: int) -> dict:
+    def run(self, task_description: str, subtask_idx: int, *, orchestrator_attempt: int = 1) -> dict:
         """
         Multi-step robust workflow: extract params, fetch metadata, generate code with context.
         Now generates multiple code samples, validates each, and executes all valid samples in an ensemble/hybrid fashion.
@@ -185,7 +203,11 @@ Available datasets:\n{dataset_list_str}\n\nTask description:\n{task_description}
         logs = []
         try:
             self.log("Step 1: Getting dataset name with LLM...")
-            dataset_name = self._get_dataset_name_with_llm(task_description)
+            dataset_name = self._get_dataset_name_with_llm(
+                task_description,
+                subtask_idx=subtask_idx,
+                orchestrator_attempt=orchestrator_attempt,
+            )
             logs.append(f"Identified dataset: {dataset_name}")
 
             self.log("Step 2: Extracting dataset metadata with Selenium...")
@@ -194,7 +216,13 @@ Available datasets:\n{dataset_list_str}\n\nTask description:\n{task_description}
             logs.append(f"Extracted metadata for dataset: {dataset_name}")
 
             self.log("Step 3: Generating multiple download code samples with LLM (with metadata)...")
-            code_samples = self._generate_code_with_llm(task_description, metadata=metadata, n_samples=4)
+            code_samples = self._generate_code_with_llm(
+                task_description,
+                metadata=metadata,
+                n_samples=4,
+                subtask_idx=subtask_idx,
+                orchestrator_attempt=orchestrator_attempt,
+            )
             code_files = []
             validation_results = []
             valid_code_samples = []

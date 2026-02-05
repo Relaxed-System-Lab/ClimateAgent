@@ -11,6 +11,7 @@ from typing import List, Dict, Optional
 from data_download_agent.extract_ecmwf_metadata import PARAMS
 from .utils import format_available_params
 from .base import BaseAgent
+from .token_usage import chat_completions_create
 
 AVAILABLE_PARAMS_TEXT = format_available_params(PARAMS)
 
@@ -22,7 +23,7 @@ CDS_DATASETS_TEXT = '\n'.join([f"- {d['dataset']} (URL: {d['url']})" for d in CD
 
 class PlanningAgent(BaseAgent):
     # def __init__(self, client=None, model="o4-mini"):
-    def __init__(self, client=None, model="gpt-5"):
+    def __init__(self, client=None, model="gpt-5", token_usage_tracker=None):
         """
         Initialize the PlanningAgent.
         Args:
@@ -31,6 +32,7 @@ class PlanningAgent(BaseAgent):
         """
         load_dotenv()
         self.model = model
+        self.token_usage_tracker = token_usage_tracker
         if client is not None:
             self.client = client
         else:
@@ -114,9 +116,17 @@ Output format:
         with open(debug_log_path, 'w', encoding='utf-8') as f:
             f.write(prompt)
         
-        response = self.client.chat.completions.create(
+        response = chat_completions_create(
+            self.client,
             model=self.model,
-            messages=[{"role": "user", "content": prompt}]
+            messages=[{"role": "user", "content": prompt}],
+            token_usage_tracker=self.token_usage_tracker,
+            token_usage_context={
+                "agent": "planning_agent",
+                "subtask_idx": 0,
+                "attempt": 1,
+                "stage": "generate_plan",
+            },
         )
         content = response.choices[0].message.content
         match = re.search(r'\[.*\]', content, re.DOTALL)

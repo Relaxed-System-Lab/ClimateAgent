@@ -12,9 +12,10 @@ from .utils import get_directory_tree
 from .base import BaseAgent
 from .logger_utils import get_agent_logger
 import hashlib
+from .token_usage import chat_completions_create
 
 class LLMProgrammingAgent(BaseAgent):
-    def __init__(self, output_dir, debug_mode=False):
+    def __init__(self, output_dir, debug_mode=False, token_usage_tracker=None):
         """
         Initialize the LLMProgrammingAgent.
         Args:
@@ -34,13 +35,14 @@ class LLMProgrammingAgent(BaseAgent):
         openai.api_key = os.getenv("OPENAI_API_KEY")
         self.model = "gpt-5" # "o4-mini"
         self.debug_mode = debug_mode
+        self.token_usage_tracker = token_usage_tracker
 
     def resolve_user_data_path(self, relative_path):
         base_dir = os.path.join(os.path.dirname(__file__), "..", "experiments")
         user_data_dir = os.path.join(base_dir, "user_provided_data")
         return os.path.abspath(os.path.join(user_data_dir, os.path.normpath(relative_path)))
 
-    def llm_validate_code(self, code, main_task, subtask):
+    def llm_validate_code(self, code, main_task, subtask, *, subtask_idx=None, orchestrator_attempt=None):
         """
         Use LLM to validate if the code achieves the main task and subtask goal.
         Returns (is_valid, feedback).
@@ -54,9 +56,17 @@ class LLMProgrammingAgent(BaseAgent):
             "Python code:\n" + code + "\n"
             "Respond with either 'VALID' or 'INVALID: <feedback>'."
         )
-        response = openai.chat.completions.create(
+        response = chat_completions_create(
+            openai,
             model=self.model,
-            messages=[{"role": "user", "content": prompt}]
+            messages=[{"role": "user", "content": prompt}],
+            token_usage_tracker=self.token_usage_tracker,
+            token_usage_context={
+                "agent": "programming_agent",
+                "subtask_idx": subtask_idx,
+                "attempt": orchestrator_attempt,
+                "stage": "validate_code",
+            },
         )
         content = response.choices[0].message.content.strip()
         if content.startswith("VALID"):
@@ -68,7 +78,18 @@ class LLMProgrammingAgent(BaseAgent):
             # Fallback: treat as invalid with generic feedback
             return False, "LLM response unclear: " + content
 
-    def run(self, main_task, subtask, subtask_idx, debug_mode=False, error_message=None, previous_code=None, n_candidates=4):
+    def run(
+        self,
+        main_task,
+        subtask,
+        subtask_idx,
+        debug_mode=False,
+        error_message=None,
+        previous_code=None,
+        n_candidates=4,
+        *,
+        orchestrator_attempt: int = 1,
+    ):
         logs = []
         # If subtask is a dict and has input_path, normalize it
         if isinstance(subtask, dict) and "input_path" in subtask:
@@ -91,10 +112,18 @@ class LLMProgrammingAgent(BaseAgent):
 
             # --- Refactored: Generate multiple code candidates in a single LLM call using n parameter ---
             prompt = self._build_prompt(main_task, subtask, previous_codes, dir_tree, all_readmes, debug_mode, error_message, subtask_idx=subtask_idx, previous_code=previous_code)
-            response = openai.chat.completions.create(
+            response = chat_completions_create(
+                openai,
                 model=self.model,
                 messages=[{"role": "user", "content": prompt}],
-                n=n_candidates
+                n=n_candidates,
+                token_usage_tracker=self.token_usage_tracker,
+                token_usage_context={
+                    "agent": "programming_agent",
+                    "subtask_idx": subtask_idx,
+                    "attempt": orchestrator_attempt,
+                    "stage": "generate_candidates",
+                },
             )
             candidates = []
             for idx, choice in enumerate(response.choices):
@@ -118,7 +147,7 @@ class LLMProgrammingAgent(BaseAgent):
                 logs.append("ERROR: All code candidates failed syntax check.")
                 return {"status": "error", "error": "All code candidates failed syntax check.", "logs": logs}
             # LLM-rank candidates
-            candidates = self.llm_rank_candidates(candidates, main_task, subtask, subtask_idx)
+            candidates = self.llm_rank_candidates(candidates, main_task, subtask, subtask_idx, orchestrator_attempt=orchestrator_attempt)
             # Ensure we use 'candidates' consistently, not 'ranked_candidates'
             if not candidates or not isinstance(candidates, list) or not candidates[0].get('code'):
                 logs.append("No valid code candidates after ranking.")
@@ -130,7 +159,7 @@ class LLMProgrammingAgent(BaseAgent):
             best_candidate = candidates[0]
             code = best_candidate['code']
             max_goal_validation_attempts = 3
-            for attempt in range(max_goal_validation_attempts):
+            for goal_validation_attempt in range(max_goal_validation_attempts):
                 if code is None or not isinstance(code, str) or not code.strip():
                     logs.append("No valid code generated in goal validation loop.")
                     return {
@@ -138,7 +167,13 @@ class LLMProgrammingAgent(BaseAgent):
                         "error": "No valid code generated in goal validation loop.",
                         "logs": logs
                     }
-                is_valid, feedback = self.llm_validate_code(code, main_task, subtask)
+                is_valid, feedback = self.llm_validate_code(
+                    code,
+                    main_task,
+                    subtask,
+                    subtask_idx=subtask_idx,
+                    orchestrator_attempt=orchestrator_attempt,
+                )
                 if is_valid:
                     break
                 else:
@@ -148,9 +183,17 @@ class LLMProgrammingAgent(BaseAgent):
                         main_task, subtask, previous_codes=None, dir_tree=None, readme_summary=None,
                         debug_mode=True, error_message=feedback, subtask_idx=subtask_idx, previous_code=code
                     )
-                    response = openai.chat.completions.create(
+                    response = chat_completions_create(
+                        openai,
                         model=self.model,
-                        messages=[{"role": "user", "content": prompt}]
+                        messages=[{"role": "user", "content": prompt}],
+                        token_usage_tracker=self.token_usage_tracker,
+                        token_usage_context={
+                            "agent": "programming_agent",
+                            "subtask_idx": subtask_idx,
+                            "attempt": orchestrator_attempt,
+                            "stage": f"goal_validation_regen_{goal_validation_attempt + 1}",
+                        },
                     )
                     code = response.choices[0].message.content if response.choices and response.choices[0].message.content else None
             else:
@@ -219,9 +262,17 @@ class LLMProgrammingAgent(BaseAgent):
                             "If the error is unclear, add extra logging to help diagnose the issue. "
                             "Do not change working parts of the code.\n")
                         self.log(f"subtask_{subtask_idx}_{cand['subtask_hash']}", f"Debug attempt {debug_attempts}: Regenerating code with error: {last_error}")
-                        response = openai.chat.completions.create(
+                        response = chat_completions_create(
+                            openai,
                             model=self.model,
-                            messages=[{"role": "user", "content": debug_prompt}]
+                            messages=[{"role": "user", "content": debug_prompt}],
+                            token_usage_tracker=self.token_usage_tracker,
+                            token_usage_context={
+                                "agent": "programming_agent",
+                                "subtask_idx": subtask_idx,
+                                "attempt": orchestrator_attempt,
+                                "stage": f"debug_regen_{debug_attempts}",
+                            },
                         )
                         new_code = response.choices[0].message.content
                         if new_code.strip().startswith('```python'):
@@ -404,7 +455,7 @@ README.md summary:
                         readmes.append(f"# {relpath}\n[Error reading file: {e}]\n")
         return '\n'.join(readmes)
 
-    def llm_rank_candidates(self, candidates, main_task, subtask, subtask_idx):
+    def llm_rank_candidates(self, candidates, main_task, subtask, subtask_idx, *, orchestrator_attempt: int = 1):
         """
         Use LLM to rank code candidates for quality, correctness, and robustness.
         Args:
@@ -428,9 +479,17 @@ README.md summary:
         for i, cand in enumerate(candidates):
             prompt += f"\nCandidate {i}:\n" + cand["code"]
         prompt += "\nRespond with a JSON list of indices, e.g. [2,0,1]. Do not explain."
-        response = openai.chat.completions.create(
+        response = chat_completions_create(
+            openai,
             model=self.model,
-            messages=[{"role": "user", "content": prompt}]
+            messages=[{"role": "user", "content": prompt}],
+            token_usage_tracker=self.token_usage_tracker,
+            token_usage_context={
+                "agent": "programming_agent",
+                "subtask_idx": subtask_idx,
+                "attempt": orchestrator_attempt,
+                "stage": "rank_candidates",
+            },
         )
         import re, json
         match = re.search(r'\[.*?\]', response.choices[0].message.content, re.DOTALL)

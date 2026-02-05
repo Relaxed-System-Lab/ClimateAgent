@@ -11,6 +11,7 @@ from .visualization import LLMVisualizationAgent
 from .cdsapi_download_agent import CDSAPIDownloadAgent
 from .logger_utils import get_agent_logger
 from .user_data_inspect import UserDataInspectAgent
+from .token_usage import TokenUsageTracker
 
 class OrchestratingAgent(BaseAgent):
     """
@@ -106,190 +107,213 @@ class OrchestratingAgent(BaseAgent):
             context = {"main_task": main_task, "subtasks": [], "codes": {}, "results": {}, "user_data_summary": user_data_summary}
             self._save_context(context, task_dir)
 
-        # 1. Planning (only if new run)
-        if not context.get("subtasks"):
-            planning_agent = PlanningAgent()
-            self.log(f"Planning main task: {main_task}")
-            plan_result = planning_agent.run(task=main_task)
-            if plan_result["status"] != "ok":
-                self.log(f"Planning failed: {plan_result['error']}")
-                return None
-            plan = plan_result["result"]
-            context["subtasks"] = plan.get("plan", []) if isinstance(plan, dict) else plan
-            self._save_context(context, task_dir)
+        code_output_dir = os.path.join(task_dir, "code_output")
+        os.makedirs(code_output_dir, exist_ok=True)
+        token_usage_tracker = TokenUsageTracker(os.path.join(code_output_dir, "token_usage.json"))
+        token_usage_tracker.set_subtask_metadata(0, description="Planning", agent="planning_agent")
+        if isinstance(context.get("subtasks"), list):
+            for i, st in enumerate(context["subtasks"]):
+                if isinstance(st, dict):
+                    token_usage_tracker.set_subtask_metadata(i + 1, description=st.get("description"), agent=st.get("agent"))
 
-        # 2. For each subtask, call the appropriate agent and run code
-        for idx, subtask in enumerate(context["subtasks"]):
-            if idx < start_from_idx:
-                continue  # Skip completed tasks
-            # Enforce user_provided_data convention for input_path
-            if "input_path" in subtask:
-                orig_path = subtask["input_path"]
-                resolved_path = self.resolve_user_data_path(orig_path)
-                subtask["input_path"] = resolved_path
-                if not os.path.exists(resolved_path):
-                    self.log(f"ERROR: User-provided data not found: {resolved_path}")
-                    context["results"][str(idx)] = f"User-provided data not found: {resolved_path}"
-                    self._save_context(context, task_dir)
-                    break
-            role = subtask.get("agent")
-            retrial = 0
-            error_trace = None
-            previous_code = None
-            subtask_hash = None
-            if role == "programming_agent":
-                import hashlib
-                subtask_hash = hashlib.md5(subtask["description"].encode("utf-8")).hexdigest()[:8]
-            self.log(f"\n--- Subtask {idx+1}/{len(context['subtasks'])}: {subtask['description']} (agent: {role}) ---")
-            while retrial < self.max_retrial:
-                self.log(f"Attempt {retrial+1} for subtask {idx+1}")
-                if role == "data_download_agent":
-                    download_agent = ECMWFDownloadAgent(output_dir=os.path.join(task_dir, "data"))
-                    result = download_agent.run(subtask["description"], subtask_idx=idx+1)
-                    # Try all valid code samples in order
-                    result_data = result.get("result")
-                    valid_code_files = result_data.get("valid_code_files") if result_data else None
-                    valid_code_samples = result_data.get("valid_code_samples") if result_data else None
-                    code_success = False
-                    if valid_code_files:
-                        for code_file, code in zip(valid_code_files, valid_code_samples):
-                            ret, out, err = self._run_python(code, cwd=task_dir)
-                            if ret == 0:
-                                context["codes"][str(idx)] = code_file
-                                context["results"][str(idx)] = out
-                                self.log(f"Subtask {idx+1} succeeded with code file: {code_file}")
-                                error_trace = None
-                                code_success = True
-                                break
-                            else:
-                                self.log(f"Subtask {idx+1} failed with code file: {code_file}\nError: {err}")
-                                error_trace = err
-                        if code_success:
-                            break
-                        else:
-                            retrial += 1
-                            continue
-                    else:
-                        error_trace = result.get("error")
-                        self.log(f"Subtask {idx+1} failed: {error_trace}")
-                        retrial += 1
-                        continue
-                elif role == "cdsapi_download_agent":
-                    cdsapi_agent = CDSAPIDownloadAgent(output_dir=os.path.join(task_dir, "data"))
-                    result = cdsapi_agent.run(subtask["description"], subtask_idx=idx+1)
-                    # Try all valid code samples in order
-                    result_data = result.get("result")
-                    valid_code_files = result_data.get("valid_code_files") if result_data else None
-                    valid_code_samples = result_data.get("valid_code_samples") if result_data else None
-                    code_success = False
-                    if valid_code_files:
-                        for code_file, code in zip(valid_code_files, valid_code_samples):
-                            ret, out, err = self._run_python(code, cwd=task_dir)
-                            if ret == 0:
-                                context["codes"][str(idx)] = code_file
-                                context["results"][str(idx)] = out
-                                self.log(f"Subtask {idx+1} succeeded with code file: {code_file}")
-                                error_trace = None
-                                code_success = True
-                                break
-                            else:
-                                self.log(f"Subtask {idx+1} failed with code file: {code_file}\nError: {err}")
-                                error_trace = err
-                        if code_success:
-                            break
-                        else:
-                            retrial += 1
-                            continue
-                    else:
-                        error_trace = result.get("error")
-                        self.log(f"Subtask {idx+1} failed: {error_trace}")
-                        retrial += 1
-                        continue
-                elif role == "programming_agent":
-                    # On retrial, load previous code if it exists
-                    if retrial > 0 and subtask_hash:
-                        code_dir = os.path.join(task_dir, "code")
-                        code_file = os.path.join(code_dir, f"subtask_{idx+1}_{subtask_hash}.py")
-                        if os.path.exists(code_file):
-                            with open(code_file, "r", encoding="utf-8") as f:
-                                previous_code = f.read()
-                    programming_agent = LLMProgrammingAgent(output_dir=task_dir)
-                    result = programming_agent.run(
-                        main_task=main_task,
-                        subtask=subtask["description"],
-                        subtask_idx=idx+1,
-                        debug_mode=bool(error_trace),
-                        error_message=error_trace,
-                        previous_code=previous_code
-                    )
-                elif role == "visualization_agent":
-                    visualization_agent = LLMVisualizationAgent(output_dir=task_dir)
-                    result = visualization_agent.run(
-                        main_task=main_task,
-                        subtask=subtask["description"],
-                        subtask_idx=idx+1,
-                        previous_subtasks=context["subtasks"][:idx],
-                        relevant_codes=[context["codes"].get(str(i), "") for i in range(idx)],
-                        output_dir=task_dir
-                    )
-                else:
-                    self.log(f"Unknown agent: {role}")
-                    raise ValueError(f"Unknown agent: {role}")
-                # Save code and outputs for non-download agents
-                if role not in ("data_download_agent", "cdsapi_download_agent"):
-                    context["codes"][str(idx)] = result.get("code_path")
-                    context["results"][str(idx)] = result.get("result")
+        try:
+            # 1. Planning (only if new run)
+            if not context.get("subtasks"):
+                planning_agent = PlanningAgent(token_usage_tracker=token_usage_tracker)
+                self.log(f"Planning main task: {main_task}")
+                plan_result = planning_agent.run(task=main_task)
+                if plan_result["status"] != "ok":
+                    self.log(f"Planning failed: {plan_result['error']}")
+                    return None
+                plan = plan_result["result"]
+                context["subtasks"] = plan.get("plan", []) if isinstance(plan, dict) else plan
+                if isinstance(context.get("subtasks"), list):
+                    for i, st in enumerate(context["subtasks"]):
+                        if isinstance(st, dict):
+                            token_usage_tracker.set_subtask_metadata(i + 1, description=st.get("description"), agent=st.get("agent"))
                 self._save_context(context, task_dir)
-                # Run code if code is present (for non-download agents)
-                if role not in ("data_download_agent", "cdsapi_download_agent") and result.get("code"):
-                    script_result = self._run_python(result["code"], cwd=task_dir)
-                    if script_result is None:
-                        self.log(f"Script execution returned None; cannot process outputs.")
-                        context["results"][str(idx)] = "Script execution returned None; cannot process outputs."
+
+            # 2. For each subtask, call the appropriate agent and run code
+            for idx, subtask in enumerate(context["subtasks"]):
+                if idx < start_from_idx:
+                    continue  # Skip completed tasks
+                # Enforce user_provided_data convention for input_path
+                if "input_path" in subtask:
+                    orig_path = subtask["input_path"]
+                    resolved_path = self.resolve_user_data_path(orig_path)
+                    subtask["input_path"] = resolved_path
+                    if not os.path.exists(resolved_path):
+                        self.log(f"ERROR: User-provided data not found: {resolved_path}")
+                        context["results"][str(idx)] = f"User-provided data not found: {resolved_path}"
                         self._save_context(context, task_dir)
                         break
-                    ret, out, err = script_result
-                    if ret == 0:
-                        context["results"][str(idx)] = out
-                        self.log(f"Subtask {idx+1} succeeded.")
-                        error_trace = None
-                        break
+                role = subtask.get("agent")
+                token_usage_tracker.set_subtask_metadata(idx + 1, description=subtask.get("description"), agent=role)
+                retrial = 0
+                error_trace = None
+                previous_code = None
+                subtask_hash = None
+                if role == "programming_agent":
+                    import hashlib
+                    subtask_hash = hashlib.md5(subtask["description"].encode("utf-8")).hexdigest()[:8]
+                self.log(f"\n--- Subtask {idx+1}/{len(context['subtasks'])}: {subtask['description']} (agent: {role}) ---")
+                while retrial < self.max_retrial:
+                    self.log(f"Attempt {retrial+1} for subtask {idx+1}")
+                    if role == "data_download_agent":
+                        download_agent = ECMWFDownloadAgent(output_dir=os.path.join(task_dir, "data"), token_usage_tracker=token_usage_tracker)
+                        result = download_agent.run(subtask["description"], subtask_idx=idx+1, orchestrator_attempt=retrial + 1)
+                        # Try all valid code samples in order
+                        result_data = result.get("result")
+                        valid_code_files = result_data.get("valid_code_files") if result_data else None
+                        valid_code_samples = result_data.get("valid_code_samples") if result_data else None
+                        code_success = False
+                        if valid_code_files:
+                            for code_file, code in zip(valid_code_files, valid_code_samples):
+                                ret, out, err = self._run_python(code, cwd=task_dir)
+                                if ret == 0:
+                                    context["codes"][str(idx)] = code_file
+                                    context["results"][str(idx)] = out
+                                    self.log(f"Subtask {idx+1} succeeded with code file: {code_file}")
+                                    error_trace = None
+                                    code_success = True
+                                    break
+                                else:
+                                    self.log(f"Subtask {idx+1} failed with code file: {code_file}\nError: {err}")
+                                    error_trace = err
+                            if code_success:
+                                break
+                            else:
+                                retrial += 1
+                                continue
+                        else:
+                            error_trace = result.get("error")
+                            self.log(f"Subtask {idx+1} failed: {error_trace}")
+                            retrial += 1
+                            continue
+                    elif role == "cdsapi_download_agent":
+                        cdsapi_agent = CDSAPIDownloadAgent(output_dir=os.path.join(task_dir, "data"), token_usage_tracker=token_usage_tracker)
+                        result = cdsapi_agent.run(subtask["description"], subtask_idx=idx+1, orchestrator_attempt=retrial + 1)
+                        # Try all valid code samples in order
+                        result_data = result.get("result")
+                        valid_code_files = result_data.get("valid_code_files") if result_data else None
+                        valid_code_samples = result_data.get("valid_code_samples") if result_data else None
+                        code_success = False
+                        if valid_code_files:
+                            for code_file, code in zip(valid_code_files, valid_code_samples):
+                                ret, out, err = self._run_python(code, cwd=task_dir)
+                                if ret == 0:
+                                    context["codes"][str(idx)] = code_file
+                                    context["results"][str(idx)] = out
+                                    self.log(f"Subtask {idx+1} succeeded with code file: {code_file}")
+                                    error_trace = None
+                                    code_success = True
+                                    break
+                                else:
+                                    self.log(f"Subtask {idx+1} failed with code file: {code_file}\nError: {err}")
+                                    error_trace = err
+                            if code_success:
+                                break
+                            else:
+                                retrial += 1
+                                continue
+                        else:
+                            error_trace = result.get("error")
+                            self.log(f"Subtask {idx+1} failed: {error_trace}")
+                            retrial += 1
+                            continue
+                    elif role == "programming_agent":
+                        # On retrial, load previous code if it exists
+                        if retrial > 0 and subtask_hash:
+                            code_dir = os.path.join(task_dir, "code")
+                            code_file = os.path.join(code_dir, f"subtask_{idx+1}_{subtask_hash}.py")
+                            if os.path.exists(code_file):
+                                with open(code_file, "r", encoding="utf-8") as f:
+                                    previous_code = f.read()
+                        programming_agent = LLMProgrammingAgent(output_dir=task_dir, token_usage_tracker=token_usage_tracker)
+                        result = programming_agent.run(
+                            main_task=main_task,
+                            subtask=subtask["description"],
+                            subtask_idx=idx+1,
+                            debug_mode=bool(error_trace),
+                            error_message=error_trace,
+                            previous_code=previous_code,
+                            orchestrator_attempt=retrial + 1,
+                        )
+                    elif role == "visualization_agent":
+                        visualization_agent = LLMVisualizationAgent(output_dir=task_dir, token_usage_tracker=token_usage_tracker)
+                        result = visualization_agent.run(
+                            main_task=main_task,
+                            subtask=subtask["description"],
+                            subtask_idx=idx+1,
+                            previous_subtasks=context["subtasks"][:idx],
+                            relevant_codes=[context["codes"].get(str(i), "") for i in range(idx)],
+                            output_dir=task_dir,
+                            orchestrator_attempt=retrial + 1,
+                        )
                     else:
-                        error_trace = err
-                        self.log(f"Subtask {idx+1} failed with error:\n{err}")
-                        retrial += 1
-                elif role not in ("data_download_agent", "cdsapi_download_agent"):
-                    # If no code to run, treat as success if status is ok
-                    if result["status"] == "ok":
-                        self.log(f"Subtask {idx+1} succeeded (no code to run).")
-                        error_trace = None
-                        break
-                    else:
-                        error_trace = result.get("error")
-                        self.log(f"Subtask {idx+1} failed with error:\n{error_trace}")
-                        retrial += 1
-            if error_trace:
-                context["results"][str(idx)] = f"Failed after {self.max_retrial} attempts. Last error:\n{error_trace}"
-                self.log(f"Subtask {idx+1} failed after {self.max_retrial} attempts.")
+                        self.log(f"Unknown agent: {role}")
+                        raise ValueError(f"Unknown agent: {role}")
+                    # Save code and outputs for non-download agents
+                    if role not in ("data_download_agent", "cdsapi_download_agent"):
+                        context["codes"][str(idx)] = result.get("code_path")
+                        context["results"][str(idx)] = result.get("result")
+                    self._save_context(context, task_dir)
+                    # Run code if code is present (for non-download agents)
+                    if role not in ("data_download_agent", "cdsapi_download_agent") and result.get("code"):
+                        script_result = self._run_python(result["code"], cwd=task_dir)
+                        if script_result is None:
+                            self.log(f"Script execution returned None; cannot process outputs.")
+                            context["results"][str(idx)] = "Script execution returned None; cannot process outputs."
+                            self._save_context(context, task_dir)
+                            break
+                        ret, out, err = script_result
+                        if ret == 0:
+                            context["results"][str(idx)] = out
+                            self.log(f"Subtask {idx+1} succeeded.")
+                            error_trace = None
+                            break
+                        else:
+                            error_trace = err
+                            self.log(f"Subtask {idx+1} failed with error:\n{err}")
+                            retrial += 1
+                    elif role not in ("data_download_agent", "cdsapi_download_agent"):
+                        # If no code to run, treat as success if status is ok
+                        if result["status"] == "ok":
+                            self.log(f"Subtask {idx+1} succeeded (no code to run).")
+                            error_trace = None
+                            break
+                        else:
+                            error_trace = result.get("error")
+                            self.log(f"Subtask {idx+1} failed with error:\n{error_trace}")
+                            retrial += 1
+                if error_trace:
+                    context["results"][str(idx)] = f"Failed after {self.max_retrial} attempts. Last error:\n{error_trace}"
+                    self.log(f"Subtask {idx+1} failed after {self.max_retrial} attempts.")
+                    self._save_context(context, task_dir)
+                    self.log(f"Stopping workflow due to failure in subtask {idx+1}.")
+                    break
                 self._save_context(context, task_dir)
-                self.log(f"Stopping workflow due to failure in subtask {idx+1}.")
-                break
-            self._save_context(context, task_dir)
 
-        # 3. Final report is generated by the visualization agent and saved in the code output directory.
-        # Attempt to find the final report path from the last visualization agent result
-        final_report_path = None
-        for idx in reversed(range(len(context["subtasks"]))):
-            if context["subtasks"][idx].get("agent") == "visualization_agent":
-                code_path = context["codes"].get(str(idx))
-                if code_path:
-                    # Assume final report is in the same directory as code_path, named final_report.md
-                    report_candidate = os.path.join(os.path.dirname(code_path), "final_report.md")
-                    if os.path.exists(report_candidate):
-                        final_report_path = report_candidate
-                        break
-        if final_report_path:
-            self.log(f"Final report generated by visualization agent: {final_report_path}")
-        else:
-            self.log("Final report generated by visualization agent. See code output directory for details.")
-        return final_report_path
+            # 3. Final report is generated by the visualization agent and saved in the code output directory.
+            # Attempt to find the final report path from the last visualization agent result
+            final_report_path = None
+            for idx in reversed(range(len(context["subtasks"]))):
+                if context["subtasks"][idx].get("agent") == "visualization_agent":
+                    code_path = context["codes"].get(str(idx))
+                    if code_path:
+                        # Assume final report is in the same directory as code_path, named final_report.md
+                        report_candidate = os.path.join(os.path.dirname(code_path), "final_report.md")
+                        if os.path.exists(report_candidate):
+                            final_report_path = report_candidate
+                            break
+            if final_report_path:
+                self.log(f"Final report generated by visualization agent: {final_report_path}")
+            else:
+                self.log("Final report generated by visualization agent. See code output directory for details.")
+            return final_report_path
+        finally:
+            try:
+                token_usage_tracker.write()
+                self.log(f"Token usage saved to {token_usage_tracker.output_path}")
+            except Exception as e:
+                self.log(f"Failed to write token usage file: {e}", level="error")

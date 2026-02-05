@@ -10,7 +10,9 @@ To run the full climate-report workflow and generate results (including code, da
 2. **Run the main workflow script:**
 
 	```bash
+    cd app/report-generate/new-approach
 	python main.py --prompt ./baselines/prompts/SST/task1.txt
+    python main.py --prompt ./baselines/prompts/DR/task1.txt
 	```
 
 	- This will start the OrchestratingAgent, which will plan, generate code, download data, analyze, and produce a final report for the given task.
