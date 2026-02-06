@@ -1,0 +1,239 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue
+}
+
+\lstdefinestyle{code}{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  columns=fullflexible,
+  frame=single,
+  framerule=0.4pt,
+  xleftmargin=0.7em,
+  xrightmargin=0.7em,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{teal},
+  showstringspaces=false
+}
+
+\title{Deep Agents for Climate Report Generation:\\A Deep-Native Baseline and a Tool-Driven Supervisor}
+\author{Project Note (Overleaf-ready)}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document describes how we integrated ``Deep Agents'' (via the \texttt{deepagents} package, built on LangGraph)
+into our climate report generation system, and how this differs from our legacy orchestrator.
+We implement \emph{two} deep-agent pipelines in the repository: (i) a \textbf{tool-driven deep supervisor} that keeps the
+workflow deterministic by calling a small, explicit tool set that wraps our existing domain agents, and (ii) a
+\textbf{deep-native baseline} where the deep agent performs planning natively (TODO tracking) and delegates work to
+named subagents using the deep agent's native subagent tool.
+Both pipelines preserve our evaluation/output contract by writing artifacts into
+\path{app/report-generate/new-approach/experiments/task_*/} and producing a non-empty
+\path{code_output/final_report.md}.
+\end{abstract}
+
+\section{Background: Legacy Orchestration Pipeline}
+\subsection{What the legacy system does}
+Our legacy pipeline is implemented in \path{app/report-generate/new-approach/agents/orchestrating.py}.
+It uses an LLM-based \texttt{OrchestratingAgent} that deterministically executes a scientific workflow:
+\begin{itemize}[leftmargin=*]
+  \item Create (or resume) an experiment directory under \path{new-approach/experiments/}.
+  \item Maintain a persistent \path{context.json} containing \texttt{main\_task}, \texttt{subtasks}, \texttt{codes}, and \texttt{results}.
+  \item Call specialized domain agents in a fixed order: planning \(\rightarrow\) data download \(\rightarrow\) programming \(\rightarrow\) visualization/report.
+  \item Execute generated Python scripts and retry on failure up to \texttt{max\_retrial}.
+\end{itemize}
+
+\subsection{Evaluation/output contract (must not break)}
+The evaluation script \path{app/report-generate/new-approach/eval_scripts/evaluate_system.py} expects a stable output layout.
+In particular:
+\begin{itemize}[leftmargin=*]
+  \item \path{context.json} should contain at least \texttt{main\_task}, \texttt{subtasks}, \texttt{codes}. (The evaluator uses \texttt{codes} to locate scripts, and may fall back to filesystem search.)
+  \item The final report is prioritized at \path{code_output/final_report.md}.
+  \item Prompts and downstream steps assume the \path{data/} vs.\ \path{code_output/} convention.
+\end{itemize}
+
+\section{What Is a ``Deep Agent''?}
+\subsection{Core idea}
+In our context, a \emph{deep agent} is an LLM-driven supervisor built as a LangGraph runnable that can:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Plan}: keep an explicit TODO list (e.g., via default planning tools such as \texttt{write\_todos}/\texttt{read\_todos}).
+  \item \textbf{Use tools}: call project-defined tools (Python functions exposed as LangChain tools).
+  \item \textbf{Operate on a scoped filesystem}: use a filesystem backend that maps virtual paths (e.g.\ \texttt{/code/foo.py})
+        into an OS directory, enforcing a root boundary.
+  \item \textbf{Delegate to subagents}: call a native subagent tool (named \texttt{task} in our tracing) to route work to
+        specialized helper agents that have their own system prompts and a restricted subset of tools.
+\end{itemize}
+
+\subsection{How native subagent scheduling works (conceptually)}
+We define a set of subagents (name, description, system prompt, tool subset) at deep-agent creation time.
+During execution, the supervisor decides \emph{when} to delegate by calling the native subagent tool (``\texttt{task}'').
+Each subagent then runs its own tool-calling loop (within the same filesystem scope), and returns a result to the supervisor.
+This forms a hierarchical agent where:
+\[
+\text{Supervisor} \rightarrow \text{(task tool)} \rightarrow \text{Subagent} \rightarrow \text{(project tools)} \rightarrow \text{Artifacts}
+\]
+
+\section{Design Goals for Deep-Agent Baselines}
+We designed our deep-agent experiments to be a \textbf{fair, low-risk comparison} against the legacy system:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Keep the legacy pipeline unchanged.} The original entry point \path{app/report-generate/new-approach/main.py} remains intact.
+  \item \textbf{Preserve the evaluation contract.} Always produce \path{context.json} and \path{code_output/final_report.md}.
+  \item \textbf{Scope side effects.} Use \texttt{FilesystemBackend(root\_dir=task\_dir)} so the agent cannot read/write outside a single experiment folder.
+  \item \textbf{Avoid uncontrolled execution.} Do not expose a general shell/execute tool; use a controlled \texttt{python\_run} tool for Python execution.
+  \item \textbf{Make behavior observable.} Emit detailed logs so we can compare planning, delegation, and tool usage.
+\end{itemize}
+
+\section{Repository Implementation}
+\subsection{Dependencies}
+Deep-agent pipelines use:
+\begin{itemize}[leftmargin=*]
+  \item \path{app/report-generate/new-approach/requirements.deep_agent.txt}: \texttt{deepagents}, \texttt{langgraph},
+        \texttt{langchain-core}, \texttt{langchain-openai}, \texttt{python-dotenv}.
+  \item A model specified by \texttt{DEEP\_AGENT\_MODEL} (default in code: \texttt{gpt-5}), overrideable via CLI.
+\end{itemize}
+
+\subsection{Scheme B: Tool-driven deep supervisor (minimum risk)}
+\paragraph{Intent.} Use a deep agent mainly as a \emph{tool caller} while keeping orchestration logic deterministic in code.
+This makes outputs maximally compatible with the legacy system.
+
+\paragraph{Code map.}
+\begin{itemize}[leftmargin=*]
+  \item Entry: \path{app/report-generate/new-approach/deep_main.py}
+  \item Runner: \path{app/report-generate/new-approach/deep_agent_runner.py} (\texttt{DeepSupervisorRunner})
+  \item API wrapper: \path{app/report-generate/new-approach/deep_agent/orchestrating.py} (\texttt{DeepOrchestratingAgent})
+\end{itemize}
+
+\paragraph{Mechanism.}
+\begin{enumerate}[leftmargin=*]
+  \item Create or resume \texttt{task\_dir} under \path{experiments/}.
+  \item Create a deep agent with \texttt{include\_default\_tools=True} and a scoped filesystem backend rooted at \texttt{task\_dir}.
+  \item Prompt the supervisor to call a specific tool (one at a time), and parse the tool output.
+  \item Run the subtask loop in Python and implement retries (\texttt{max\_retrial}) at the runner layer.
+\end{enumerate}
+
+\paragraph{Tools (Scheme B).}
+These tools wrap the existing domain agents for compatibility:
+\begin{itemize}[leftmargin=*]
+  \item \texttt{init\_task\_dir(task\_dir, main\_task, no\_context)}
+  \item \texttt{inspect\_user\_data(task\_dir)} (wraps \texttt{UserDataInspectAgent})
+  \item \texttt{generate\_plan(task\_dir)} (wraps \texttt{PlanningAgent})
+  \item \texttt{run\_download\_ecmwf(task\_dir, subtask, attempt)} (wraps \texttt{ECMWFDownloadAgent})
+  \item \texttt{run\_download\_cds(task\_dir, subtask, attempt)} (wraps \texttt{CDSAPIDownloadAgent})
+  \item \texttt{run\_programming(task\_dir, subtask, attempt)} (wraps \texttt{LLMProgrammingAgent})
+  \item \texttt{run\_visualization(task\_dir, subtask, attempt)} (wraps \texttt{LLMVisualizationAgent})
+\end{itemize}
+
+\subsection{Scheme A: Deep-native baseline (generic agent + native subagents)}
+\paragraph{Intent.} Provide a baseline where the deep agent uses its \emph{native} capabilities:
+planning via TODO tools, filesystem tools, and native subagent delegation.
+Compared to Scheme B, the orchestration is less prescriptive: the deep agent decides its plan and calls subagents/tools as needed.
+
+\paragraph{Code map.}
+\begin{itemize}[leftmargin=*]
+  \item Entry: \path{app/report-generate/new-approach/deep_native_main.py}
+  \item Runner: \path{app/report-generate/new-approach/deep_native_runner.py} (\texttt{DeepNativeRunner})
+\end{itemize}
+
+\paragraph{Filesystem scoping.} The deep agent is created with \texttt{FilesystemBackend(root\_dir=task\_dir)}.
+All default file tool paths are treated as \emph{virtual} paths rooted at \texttt{task\_dir} (e.g.\ \texttt{/context.json},
+\texttt{/code/...}, \texttt{/code\_output/final\_report.md}).
+
+\paragraph{Project tools (Scheme A).} We expose small, explicit tools that update \path{context.json}, run controlled Python, and validate outputs:
+\begin{itemize}[leftmargin=*]
+  \item \texttt{init\_task\_dir}, \texttt{inspect\_user\_data}
+  \item \texttt{context\_patch} (deep-merge updates into \path{context.json})
+  \item \texttt{register\_code}, \texttt{register\_result} (update \texttt{context.json['codes']} and \texttt{context.json['results']})
+  \item \texttt{python\_run} (execute a Python file or code string under \texttt{task\_dir}, with a timeout)
+  \item \texttt{validate\_contract} (checks required keys and \path{code_output/final_report.md})
+  \item \texttt{get\_cds\_datasets} (returns curated CDS dataset identifiers)
+\end{itemize}
+
+\paragraph{Optional download wrappers.} To reduce friction for obtaining data, Scheme A also exposes:
+\begin{itemize}[leftmargin=*]
+  \item \texttt{run\_download\_cds(task\_dir, subtask, attempt)}
+  \item \texttt{run\_download\_ecmwf(task\_dir, subtask, attempt)} (may require extra dependencies such as \texttt{selenium})
+\end{itemize}
+These wrappers reuse the existing LLM-backed download agents but still execute the generated scripts via controlled Python execution.
+
+\paragraph{Native subagents (Scheme A).}
+We define four named subagents with restricted tool subsets:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{planner}: writes a structured \texttt{subtasks} list into \path{context.json} (via \texttt{context\_patch}).
+  \item \textbf{downloader}: acquires datasets under \path{data/}, registers scripts/results in context.
+  \item \textbf{analyst}: writes analysis scripts under \path{code/}, produces intermediate artifacts under \path{code_output/}.
+  \item \textbf{reporter}: produces \path{code_output/final_report.md} and validates the contract.
+\end{itemize}
+
+\subsection{Feature comparison}
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}p{0.24\linewidth}p{0.24\linewidth}p{0.24\linewidth}p{0.24\linewidth}@{}}
+\toprule
+\textbf{Capability} & \textbf{Legacy} & \textbf{Scheme B} & \textbf{Scheme A} \\
+\midrule
+Planning & \texttt{PlanningAgent} & \texttt{PlanningAgent} (tool) & Native TODOs + \texttt{planner} subagent \\
+Delegation & Fixed role loop & Tool calls per role & Native \texttt{task} subagents \\
+Filesystem safety & Implicit via code & Scoped backend & Scoped backend \\
+Execution & Orchestrator runs Python & Tools run Python & Controlled \texttt{python\_run} tool \\
+Retries & Runner-level (\texttt{max\_retrial}) & Runner-level (\texttt{max\_retrial}) & Agent-driven (tools return errors; agent chooses recovery) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Observability: What We Log}
+To support analysis of ``generic'' agent behavior, Scheme A adds detailed tracing:
+\begin{itemize}[leftmargin=*]
+  \item \path{task_*/log/deep_native.log}: high-level runner logs.
+  \item \path{task_*/log/deep_native_trace.jsonl}: structured events (messages, tool calls, subagent start/end, TODO writes).
+  \item \path{task_*/log/deep_native_trace.txt}: a human-readable timeline (\texttt{[SUBAGENT\_START]}, \texttt{[TOOL\_CALL]}, \texttt{[TODO]}, etc.).
+\end{itemize}
+Tracing is implemented by streaming the deep agent when available, and falling back to a single \texttt{invoke} call otherwise.
+
+\section{How to Run (Reproducibility)}
+In the project environment (e.g., \texttt{conda activate climate-agent}):
+\begin{lstlisting}[style=code,language=bash]
+pip install -r app/report-generate/new-approach/requirements.deep_agent.txt
+\end{lstlisting}
+
+From \path{app/report-generate/new-approach/}:
+\begin{lstlisting}[style=code,language=bash]
+# Scheme B: tool-driven deep supervisor
+python deep_main.py --prompt <path/to/task.txt>
+
+# Scheme A: deep-native baseline (native planning + native subagents)
+python deep_native_main.py --prompt <path/to/task.txt>
+
+# Legacy pipeline (unchanged)
+python main.py --prompt <path/to/task.txt>
+\end{lstlisting}
+
+\section{Discussion: What This Comparison Measures}
+The legacy pipeline encodes domain structure via specialized agents and a deterministic orchestrator.
+Deep-agent baselines instead emphasize \emph{general agent capabilities}: explicit planning state, flexible tool selection, and hierarchical delegation.
+By enforcing the same output contract and filesystem scope, we can compare:
+\begin{itemize}[leftmargin=*]
+  \item Planning quality (plan granularity and stability under errors),
+  \item Tool efficiency (which tools are invoked, and when),
+  \item Delegation behavior (how often, and for what kinds of work, subagents are spawned),
+  \item End-to-end report quality under the same evaluator.
+\end{itemize}
+
+\end{document}
+

@@ -43,5 +43,20 @@
     "task_name": "TC/task1",
     "system_generated_answer": "../task_TC_1_no_context/code_output/final_report.md",
     "golden_answer": "../experiments_reference/task_TC_1/report.md"
+  },
+  {
+    "task_name": "TC/task1",
+    "system_generated_answer": "../task_HW_1_deep_agent/code_output/final_report.md",
+    "golden_answer": "../experiments_reference/task_HW_1/report.md"
+  },
+    {
+    "task_name": "SST/task1",
+    "system_generated_answer": "../task_SST_1_deep_agent/code_output/final_report.md",
+    "golden_answer": "../experiments_reference/task_SST_1/report.md"
+  },
+    {
+    "task_name": "AR/task1",
+    "system_generated_answer": "../task_AR_1_deep_agent/code_output/final_report.md",
+    "golden_answer": "../experiments_reference/task_AR_1/report.md"
   }
 ]

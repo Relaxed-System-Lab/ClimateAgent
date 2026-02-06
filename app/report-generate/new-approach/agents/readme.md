@@ -94,6 +94,10 @@ print(code)
 
 Implements the `OrchestratingAgent`, which coordinates the entire workflow to achieve a main scientific task. It creates a unique experiment folder, tracks all context in context.json, uses the PlanningAgent to generate subtasks, calls the appropriate agent for each subtask, runs generated code with error handling and retrials, and assembles the final multimodal report as report.md.
 
+## deep_agent/
+
+`new-approach/deep_agent/` contains `DeepOrchestratingAgent`, a deep-agent based orchestrator (LangGraph Deep Agents) that runs an experimental pipeline while keeping the same output structure under `new-approach/experiments/` (run via `deep_main.py`).
+
 **Usage:**
 
 ```python
