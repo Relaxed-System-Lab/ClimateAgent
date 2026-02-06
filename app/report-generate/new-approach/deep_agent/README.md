@@ -122,8 +122,3 @@ Retries are implemented by this project (the supervisor runner), not automatical
 - Compatibility wrapper: `new-approach/deep_agent/orchestrating.py` (`DeepOrchestratingAgent`)
 - Deep-native runner: `new-approach/deep_native_runner.py`
 - Entry point (recommended): `new-approach/deep_native_main.py`
-
-## Overleaf (English)
-
-Overleaf-ready LaTeX write-up:
-- `new-approach/deep_agent/overleaf/main.tex`

@@ -178,7 +178,7 @@ def plot_AR_freq(AR_frequency, lon, lat, initial_date, validity_start, validity_
     ax.set_title(f'Validity: {validity_start.strftime("%Y-%m-%d")} to {validity_end.strftime("%Y-%m-%d")}', loc='right')
     
     # Before saving, check and create the target directory
-    save_dir = '/Users/dengwen/research/AI4EarthScience/AR-Agent/AR/AR_IAP_week_freq/'
+    save_dir = os.environ.get("AR_IAP_WEEK_FREQ_DIR", os.path.join("AR", "AR_IAP_week_freq"))
     if not os.path.exists(save_dir):
         os.makedirs(save_dir)
     plt.savefig(os.path.join(save_dir, f'AR_frequency_week{lead_week}_{initial_date.strftime("%Y-%m-%d")}.png'))
