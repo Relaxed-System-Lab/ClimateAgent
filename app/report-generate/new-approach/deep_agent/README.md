@@ -1,13 +1,17 @@
-# Deep Agent (Tool-Driven Supervisor)
+# Deep Agents (Experimental)
 
-This folder contains an **experimental pipeline** that integrates **LangGraph Deep Agents** as a *supervisor* while keeping the legacy pipeline unchanged.
+This project contains **experimental Deep Agents pipelines** while keeping the legacy pipeline unchanged.
 
 Key points:
 - **Legacy stays unchanged**: `new-approach/main.py` still runs `agents/orchestrating.py` (`OrchestratingAgent.run()`), untouched.
-- Deep pipeline entry point: `new-approach/deep_main.py`
+- Deep pipeline entry point (recommended): `new-approach/deep_native_main.py`
 - Outputs are written into the same experiments layout: `new-approach/experiments/task_YYYYMMDD_HHMMSS/`
 
-The deep pipeline is implemented as:
+This repo currently includes two variants:
+- **Deep-native (recommended):** `new-approach/deep_native_main.py` + `new-approach/deep_native_runner.py`
+- **Tool-driven supervisor:** `new-approach/deep_agent_runner.py` + `new-approach/deep_agent/orchestrating.py`
+
+The tool-driven supervisor variant is implemented as:
 - A **Deep Supervisor Runner** (`new-approach/deep_agent_runner.py`) that deterministically drives the workflow.
 - A **Deep Agent** created via `deepagents.create_deep_agent(...)` whose job is to **call a small, explicit tool set**.
 - Tools that **reuse existing domain agents** (planning / download / programming / visualization), so outputs remain evaluation-compatible.
@@ -23,12 +27,6 @@ pip install -r app/report-generate/new-approach/requirements.deep_agent.txt
 ## Run
 
 From `app/report-generate/new-approach/`:
-
-```bash
-python deep_main.py --prompt <path/to/task.txt>
-```
-
-Deep-native baseline (Scheme A: generic agent + native subagents):
 
 ```bash
 python deep_native_main.py --prompt <path/to/task.txt>
@@ -66,7 +64,7 @@ Compatibility constraints we preserve:
 - Final report is `code_output/final_report.md` (the evaluator prioritizes this path).
 - Planner + viz prompts assume the `data/` vs `code_output/` write conventions.
 
-## How It Works (Phase 1: Minimum Risk)
+## How It Works (Tool-Driven Supervisor)
 
 `DeepSupervisorRunner` performs only the minimal “supervisor” responsibilities:
 1) Choose/create `task_dir` under `experiments/`
@@ -122,7 +120,8 @@ Retries are implemented by this project (the supervisor runner), not automatical
 
 - Deep supervisor runner: `new-approach/deep_agent_runner.py`
 - Compatibility wrapper: `new-approach/deep_agent/orchestrating.py` (`DeepOrchestratingAgent`)
-- Entry point: `new-approach/deep_main.py`
+- Deep-native runner: `new-approach/deep_native_runner.py`
+- Entry point (recommended): `new-approach/deep_native_main.py`
 
 ## Overleaf (English)
 

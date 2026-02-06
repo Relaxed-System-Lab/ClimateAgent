@@ -1,6 +1,7 @@
 """
-Entry point for running the deep-agent orchestrator (experimental pipeline).
+Legacy entry point for running the tool-driven deep-agent orchestrator (experimental pipeline).
 
+Prefer `deep_native_main.py` unless you specifically need the tool-driven supervisor variant.
 This does NOT modify or replace the legacy `main.py` pipeline.
 
 Usage:
@@ -35,4 +36,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

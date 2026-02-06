@@ -96,7 +96,7 @@ Implements the `OrchestratingAgent`, which coordinates the entire workflow to ac
 
 ## deep_agent/
 
-`new-approach/deep_agent/` contains `DeepOrchestratingAgent`, a deep-agent based orchestrator (LangGraph Deep Agents) that runs an experimental pipeline while keeping the same output structure under `new-approach/experiments/` (run via `deep_main.py`).
+`new-approach/deep_agent/` contains experimental Deep Agents integrations that keep the same output structure under `new-approach/experiments/` (recommended entry point: `deep_native_main.py`).
 
 **Usage:**
 
