@@ -1,3 +1,14 @@
+# Climate Agent
+
+## Report Generation Pipeline (Climate Agent)
+For report generation pipeline (Climate Agent), please refer to the `readme.md` file in the `app/report-generate/` directory.
+
+
+
+
+
+## System Design
+
 Welcome to the Climate Report Demo repository! Here is the brief overview of the current system design.
 
 <!-- ## System Design (Before)
@@ -65,4 +76,4 @@ npm i
 npm run dev
 ```
 
-For report generation pipeline, please refer to the `readme.md` file in the `app/report-generate/` directory.
+
