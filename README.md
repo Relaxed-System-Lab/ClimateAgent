@@ -192,3 +192,9 @@ The previous root README described an early prototype whose entry-point files
 no longer exist. It and the historical diagrams not reused above are archived
 under [`docs/archive/legacy-readme/`](docs/archive/legacy-readme/) and are not
 current usage instructions.
+
+## License
+
+Except for third-party material identified in
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), this repository is licensed
+under the [Apache License 2.0](LICENSE).
