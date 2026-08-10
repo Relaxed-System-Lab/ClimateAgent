@@ -43,18 +43,19 @@ The benchmark tasks and reference outputs are committed to this repository.
 
 | Code | Domain | Tasks |
 | --- | --- | ---: |
-| AR | Atmospheric rivers | 15 |
-| DR | Drought | 15 |
-| EP | Extreme precipitation | 15 |
-| HW | Heat waves | 10 |
-| SST | Sea surface temperature | 15 |
-| TC | Tropical cyclones | 15 |
+| AR | [Atmospheric rivers](docs/benchmark/atmospheric-rivers.md) | 15 |
+| DR | [Drought](docs/benchmark/drought.md) | 15 |
+| EP | [Extreme precipitation](docs/benchmark/extreme-precipitation.md) | 15 |
+| HW | [Heat waves](docs/benchmark/heat-waves.md) | 10 |
+| SST | [Sea surface temperature](docs/benchmark/sea-surface-temperature.md) | 15 |
+| TC | [Tropical cyclones](docs/benchmark/tropical-cyclones.md) | 15 |
 |  | **Total** | **85** |
 
 Each task prompt is stored as
 `baselines/prompts/<DOMAIN>/task<NUMBER>.txt`. Its reference output is stored
 under `experiments_reference/task_<DOMAIN>_<NUMBER>/` as `report.md` and
-`image.png`.
+`image.png`. Follow a domain link in the table above for an introduction and
+the complete task list for that domain.
 
 > Some baseline files retain the earlier internal name
 > **Climate-Workflow-85**. It refers to the benchmark published as
