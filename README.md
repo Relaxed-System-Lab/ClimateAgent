@@ -1,5 +1,7 @@
 # ClimateAgent
 
+[**English**](README.md) | [简体中文](README.zh-CN.md)
+
 **ClimateAgent: Multi-Agent Orchestration for Complex Climate Data Science Workflows**
 
 Published in **Transactions on Machine Learning Research (TMLR), 2026**.
